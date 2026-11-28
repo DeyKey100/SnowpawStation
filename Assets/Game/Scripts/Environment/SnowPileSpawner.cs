@@ -9,7 +9,9 @@ using UnityEngine.SceneManagement;
 /// Resources/Prefabs/SnowPile, точки берёт из расставленных в сцене SnowSpawnPoint
 /// (если их нет — создаёт набор по умолчанию). Сугробов ровно столько, сколько требуют
 /// утренние задачи дня; точки каждый день выбираются случайно и к конкретным местам
-/// (дверь, колонка) не привязаны.
+/// (дверь, колонка) не привязаны. Работает ровно один экземпляр: в StationMain спавнер
+/// висит на GameSystems, и Day1WorldBootstrap добавляет его же на StoryDirector —
+/// без защиты каждый ставил бы свой комплект сугробов.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class SnowPileSpawner : MonoBehaviour
@@ -30,20 +32,26 @@ public sealed class SnowPileSpawner : MonoBehaviour
     // Набор по умолчанию: используется, пока в StationMain не расставлены SnowSpawnPoint,
     // и как шаблон для меню Snowpaw/Snow Piles/Create Default Spawn Points.
     // X/Z заданы в мировых координатах; Y — минимальная высота pivot, Terrain может поднять её.
+    // Точки разнесены вокруг магазина (юг, запад, север); под навесом, в полосах машин
+    // (x от -14.7 до -5.3), у трассы и перед дверью дома точек нет.
     private static readonly Vector3[] DefaultPositions =
     {
-        new Vector3(-19.244f, 0.891f, -2.3f), // 0: у двери магазина (проверка без запаса на обход)
-        new Vector3(-15.5f, 0.75f, -6.5f),   // 1: подход к FuelPump_1 за краем навеса
-        new Vector3(-15.5f, 0.75f, -9.5f),   // 2: продолжение подхода к той же колонке №1
-        new Vector3(-27.0f, 0.75f, -6.5f),   // 3: западный двор, в стороне от WoodPile
-        new Vector3(-22.0f, 0.75f, -6.5f),   // 4: двор за магазином
-        new Vector3(-12.0f, 0.75f, -12.0f),  // 5: свободный угол двора
-        new Vector3(-24.0f, 0.75f, -10.0f),  // 6: двор
-        new Vector3(-16.0f, 0.75f, -14.0f),  // 7: двор
-        new Vector3(-23.5f, 0.75f, 10.5f),   // 8: с другой стороны магазина
-        new Vector3(-29.0f, 0.75f, -2.0f),   // 9: западнее магазина и колоды
+        new Vector3(-19.244f, 0.891f, -2.3f), // 0: у двери магазина, юго-восточный угол (проверка без запаса на обход)
+        new Vector3(-16.3f, 0.75f, -6.5f),   // 1: подход к колонке №1 за краем навеса (машины едут по x≈-13.7)
+        new Vector3(-22.0f, 0.75f, -6.5f),   // 2: южный двор за углом магазина
+        new Vector3(-27.5f, 0.75f, -6.5f),   // 3: юго-западный двор
+        new Vector3(-24.5f, 0.75f, -11.0f),  // 4: южный двор, дальняя часть
+        new Vector3(-17.5f, 0.75f, -12.5f),  // 5: юг, у въезда машин
+        new Vector3(-30.5f, 0.75f, -3.5f),   // 6: запад, южнее дровника и колоды
+        new Vector3(-31.0f, 0.75f, 6.0f),    // 7: северо-запад, за пристройкой
+        new Vector3(-22.0f, 0.75f, 11.5f),   // 8: север, за магазином (не перед подходом к двери дома)
+        new Vector3(-28.0f, 0.75f, 12.0f),   // 9: северо-западный двор
+        new Vector3(-19.5f, 0.75f, 14.5f),   // 10: север, дальняя часть
+        new Vector3(-17.5f, 0.75f, 7.0f),    // 11: у двери магазина с северной стороны, между стеной и полосой машин
     };
     private const int DefaultTightCheckIndex = 0;
+
+    private static SnowPileSpawner activeInstance;
 
     private readonly Collider[] overlapResults = new Collider[64];
     private readonly List<GameObject> sceneRoots = new List<GameObject>();
@@ -71,6 +79,18 @@ public sealed class SnowPileSpawner : MonoBehaviour
 
     private void Awake()
     {
+        // Первый созданный спавнер остаётся, лишний отключается до OnEnable/Start,
+        // чтобы не завести второй пул и не подписаться на DayStarted.
+        if (activeInstance != null && activeInstance != this)
+        {
+            Debug.Log("[Snowpaw Station] SnowPileSpawner уже работает на объекте '" + activeInstance.name +
+                      "', дубль на '" + name + "' удалён.", this);
+            enabled = false;
+            Destroy(this);
+            return;
+        }
+        activeInstance = this;
+
         for (int i = 0; i < MaxPileCount; i++)
         {
             int slot = i;
@@ -113,6 +133,10 @@ public sealed class SnowPileSpawner : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (activeInstance == this)
+        {
+            activeInstance = null;
+        }
         if (manager != null)
         {
             manager.DayStarted -= OnDayStarted;
