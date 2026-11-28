@@ -3,8 +3,8 @@ using UnityEngine;
 /// <summary>
 /// Заготовленная точка для сугроба в StationMain. Расставляется в сцене руками
 /// (стартовый набор создаёт меню Snowpaw/Snow Piles), SnowPileSpawner в начале каждого
-/// дня занимает часть точек. Пустой taskId — свободная точка для «визуальных» сугробов,
-/// заполненный (snow_door, snow_pump1, snow_yard) — точка для обязательной утренней задачи.
+/// дня случайно занимает часть точек. Рамка в Scene View — зона, которая должна быть
+/// свободна от стен, машин и пропов, иначе точка в этот день пропускается.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class SnowSpawnPoint : MonoBehaviour
@@ -12,51 +12,42 @@ public sealed class SnowSpawnPoint : MonoBehaviour
     [Tooltip("Выключенная точка остаётся в сцене, но в спавне не участвует")]
     [SerializeField] private bool isActive = true;
 
-    [Tooltip("Id утренней задачи, под которую зарезервирована точка (snow_door, snow_pump1, snow_yard). Пусто — свободная точка")]
-    [SerializeField] private string taskId = "";
+    [Tooltip("Точка вплотную к стене или двери: проверять только сам сугроб, без запаса на обход игроком")]
+    [SerializeField] private bool tightCheck;
 
     public bool IsActive => isActive;
 
-    public string TaskId => taskId;
-
-    public bool HasTask => !string.IsNullOrEmpty(taskId);
-
-    public bool ServesTask(string id)
+    public bool TightCheck
     {
-        return HasTask && string.Equals(taskId, id, System.StringComparison.Ordinal);
+        get => tightCheck;
+        internal set => tightCheck = value;
     }
 
-    public void Configure(string assignedTaskId, bool active = true)
-    {
-        taskId = assignedTaskId ?? "";
-        isActive = active;
-    }
+    private Vector3 CheckSize =>
+        (tightCheck ? SnowPileSpawner.TightCheckHalfExtents : SnowPileSpawner.CheckHalfExtents) * 2f;
 
     private void OnDrawGizmos()
     {
         Gizmos.color = GizmoColor(1f);
         Vector3 position = transform.position;
-        Gizmos.DrawWireCube(CheckCenter(position), SnowPileSpawner.CheckHalfExtents * 2f);
+        Gizmos.DrawWireCube(CheckCenter(position), CheckSize);
         Gizmos.DrawLine(position, position + Vector3.up);
     }
 
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = GizmoColor(0.25f);
-        Gizmos.DrawCube(CheckCenter(transform.position), SnowPileSpawner.CheckHalfExtents * 2f);
+        Gizmos.DrawCube(CheckCenter(transform.position), CheckSize);
     }
 
     private Color GizmoColor(float alpha)
     {
-        if (!isActive)
-        {
-            return new Color(0.5f, 0.5f, 0.5f, alpha);
-        }
-        return HasTask ? new Color(1f, 0.75f, 0.2f, alpha) : new Color(0.55f, 0.85f, 1f, alpha);
+        return isActive ? new Color(0.55f, 0.85f, 1f, alpha) : new Color(0.5f, 0.5f, 0.5f, alpha);
     }
 
     private static Vector3 CheckCenter(Vector3 position)
     {
-        return new Vector3(position.x, SnowPileSpawner.GroundY + 0.26f, position.z);
+        // Та же зона, что проверяет спавнер (Terrain в игре может приподнять её).
+        return position + Vector3.up * 0.01f;
     }
 }
