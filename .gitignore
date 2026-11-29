@@ -507,3 +507,4 @@ FodyWeavers.xsd
 *.rar
 *.zip
 *.7z
+/Assets/RawAssets/Models/gas-station/source/
