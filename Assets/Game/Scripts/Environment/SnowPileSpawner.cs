@@ -9,7 +9,8 @@ using UnityEngine.SceneManagement;
 /// Resources/Prefabs/SnowPile, точки берёт из расставленных в сцене SnowSpawnPoint
 /// (если их нет — создаёт набор по умолчанию). Сугробов ровно столько, сколько требуют
 /// утренние задачи дня; точки каждый день выбираются случайно и к конкретным местам
-/// (дверь, колонка) не привязаны. Работает ровно один экземпляр: в StationMain спавнер
+/// (дверь, колонка) не привязаны; в пределах дня выбранные места не меняются, в том числе
+/// после возврата из магазина. Работает ровно один экземпляр: в StationMain спавнер
 /// висит на GameSystems, и Day1WorldBootstrap добавляет его же на StoryDirector —
 /// без защиты каждый ставил бы свой комплект сугробов.
 /// </summary>
@@ -180,6 +181,13 @@ public sealed class SnowPileSpawner : MonoBehaviour
         // из магазина в тот же день сугробы остались на своих местах.
         daySeed = UnityEngine.Random.Range(0, int.MaxValue);
         Array.Clear(clearedSlots, 0, clearedSlots.Length);
+        // Привязка слот → точка живёт весь день: после возврата из магазина сугроб встаёт
+        // на своё место, а место уже расчищенного остаётся пустым (иначе второй сугроб
+        // «переезжал» на точку первого). Сбрасывается только с новым днём.
+        for (int i = 0; i < occupiedPoints.Length; i++)
+        {
+            occupiedPoints[i] = -1;
+        }
         refreshPending = true;
         nextRetryTime = 0f;
     }
@@ -363,10 +371,8 @@ public sealed class SnowPileSpawner : MonoBehaviour
         {
             pool[i].gameObject.SetActive(false);
         }
-        for (int i = 0; i < occupiedPoints.Length; i++)
-        {
-            occupiedPoints[i] = -1;
-        }
+        // occupiedPoints здесь не трогаем: при перезагрузке StationMain в тот же день
+        // слоты возвращаются на уже выбранные точки.
         dayOrder = BuildDayOrder(daySeed);
         nextRetryTime = 0f;
     }
@@ -414,10 +420,24 @@ public sealed class SnowPileSpawner : MonoBehaviour
             {
                 continue;
             }
-            int pointIndex = FindFreePoint(out Vector3 position);
-            if (pointIndex < 0)
+            // Слот с уже выбранной точкой ждёт именно её (например, пока отъедет машина),
+            // а не переезжает на другую; новую точку ищут только слоты без привязки.
+            int pointIndex = occupiedPoints[slot];
+            Vector3 position;
+            if (pointIndex >= 0)
             {
-                continue;
+                if (!TryPlaceAt(pointIndex, slot, out position))
+                {
+                    continue;
+                }
+            }
+            else
+            {
+                pointIndex = FindFreePoint(slot, out position);
+                if (pointIndex < 0)
+                {
+                    continue;
+                }
             }
             // Id задачи нужен только для зачёта расчистки; место сугроба от задачи не зависит.
             string taskId = slot < requiredTasks.Count ? requiredTasks[slot] : null;
@@ -434,27 +454,42 @@ public sealed class SnowPileSpawner : MonoBehaviour
     }
 
     /// <summary>Первая незанятая и свободная от пропов точка в случайном порядке дня.</summary>
-    private int FindFreePoint(out Vector3 position)
+    private int FindFreePoint(int slot, out Vector3 position)
     {
         for (int i = 0; i < dayOrder.Length && i < spawnPoints.Count; i++)
         {
             int pointIndex = dayOrder[i];
-            SnowSpawnPoint point = spawnPoints[pointIndex];
-            if (!IsUsable(point) || IsPointOccupied(pointIndex))
+            if (!IsPointOccupied(pointIndex) && TryPlaceAt(pointIndex, slot, out position))
             {
-                continue;
-            }
-            Vector3 candidate = point.transform.position;
-            candidate.y = Mathf.Max(candidate.y, GetGroundHeight(candidate) + PilePivotHeight);
-            Vector3 halfExtents = point.TightCheck ? TightCheckHalfExtents : CheckHalfExtents;
-            if (IsClear(candidate, halfExtents))
-            {
-                position = candidate;
                 return pointIndex;
             }
         }
         position = default;
         return -1;
+    }
+
+    /// <summary>Точка существует, включена и вокруг неё пусто (кроме самого слота).</summary>
+    private bool TryPlaceAt(int pointIndex, int slot, out Vector3 position)
+    {
+        position = default;
+        if (pointIndex < 0 || pointIndex >= spawnPoints.Count)
+        {
+            return false;
+        }
+        SnowSpawnPoint point = spawnPoints[pointIndex];
+        if (!IsUsable(point))
+        {
+            return false;
+        }
+        Vector3 candidate = point.transform.position;
+        candidate.y = Mathf.Max(candidate.y, GetGroundHeight(candidate) + PilePivotHeight);
+        Vector3 halfExtents = point.TightCheck ? TightCheckHalfExtents : CheckHalfExtents;
+        if (!IsClear(candidate, halfExtents, slot))
+        {
+            return false;
+        }
+        position = candidate;
+        return true;
     }
 
     private static bool IsUsable(SnowSpawnPoint point)
@@ -533,7 +568,7 @@ public sealed class SnowPileSpawner : MonoBehaviour
         return height;
     }
 
-    private bool IsClear(Vector3 position, Vector3 halfExtents)
+    private bool IsClear(Vector3 position, Vector3 halfExtents, int ignoreSlot)
     {
         float groundHeight = position.y - PilePivotHeight;
         Vector3 center = position + Vector3.up * 0.01f;
@@ -562,10 +597,11 @@ public sealed class SnowPileSpawner : MonoBehaviour
             }
         }
         // Новые экземпляры ещё не синхронизированы с Physics: проверяем принятые места сами.
+        // Место расчищенного слота тоже считается занятым — оно остаётся пустым до конца дня.
         for (int i = 0; i < pileCount; i++)
         {
             int occupied = occupiedPoints[i];
-            if (occupied < 0 || occupied >= spawnPoints.Count || spawnPoints[occupied] == null)
+            if (i == ignoreSlot || occupied < 0 || occupied >= spawnPoints.Count || spawnPoints[occupied] == null)
             {
                 continue;
             }
