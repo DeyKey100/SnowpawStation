@@ -486,3 +486,24 @@ FodyWeavers.xsd
 *.blend2
 *.blend1.meta
 *.blend2.meta
+
+### Локальные инструменты и сгенерированные файлы (в репозиторий не нужны) ###
+# ИИ-ассистенты: у каждого разработчика свои настройки и MCP-подключения
+/.ai-game-dev/
+/.dsh/
+/opencode.json
+
+# JetBrains Rider
+/.idea/
+
+# Решение генерируется Unity/IDE заново из .csproj (который тоже не коммитится)
+*.slnx
+
+# DLL-зависимости com.ivanmurzak.unity.mcp — восстанавливаются автоматически при открытии проекта
+/Assets/Plugins/NuGet
+/Assets/Plugins/NuGet.meta
+
+# Исходные архивы ассетов — Unity их не использует
+*.rar
+*.zip
+*.7z
