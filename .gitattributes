@@ -37,7 +37,7 @@
 
 # Unity YAML files
 *.anim                  unity-yaml
-*.asset                 -text
+*.asset                 unity-yaml
 *.brush                 unity-yaml
 *.controller            unity-yaml
 *.flare                 unity-yaml
@@ -78,7 +78,7 @@ Packages/packages-lock.json linguist-generated
 *.3dm                   lfs
 *.3ds                   lfs
 *.blend                 lfs
-*.blend1                lfs
+*.glb                   lfs
 *.c4d                   lfs
 *.collada               lfs
 *.dae                   lfs
@@ -169,3 +169,10 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+
+# Unity-asset 
+*LightingData.asset         lfs !eol !linguist-language
+*Terrain*.asset             lfs !eol !linguist-language
+NavMesh.asset               lfs !eol !linguist-language
+*NavMeshData*.asset         lfs !eol !linguist-language
+OcclusionCullingData.asset  lfs !eol !linguist-language
