@@ -89,6 +89,7 @@
   <Project Path="Unity.InputSystem.ForUI.Editor.csproj" />
   <Project Path="Unity.CollabProxy.Editor.csproj" />
   <Project Path="Unity.RenderPipeline.Universal.ShaderLibrary.csproj" />
+  <Project Path="Zimennik.BayerDitherURP.csproj" />
   <Project Path="HeyHeyThere.PSXGasStationKitFree.csproj" />
   <Project Path="com.IvanMurzak.Unity.MCP.Editor.Rql.Lighting.csproj" />
   <Project Path="Unity.Cloud.AppLinking.Editor.Embedded.csproj" />
