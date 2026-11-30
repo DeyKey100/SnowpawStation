@@ -61,7 +61,6 @@ public static class SnowSpawnPointTools
             SnowSpawnPoint point = points[i];
             report.Append("  ").Append(point.name)
                 .Append(point.IsActive ? "" : " (выключена)")
-                .Append(point.TightCheck ? " (без запаса на обход)" : "")
                 .Append(" @ ").Append(point.transform.position).AppendLine();
         }
         Debug.Log(report.ToString());

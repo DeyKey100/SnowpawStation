@@ -16,13 +16,8 @@ using UnityEngine.SceneManagement;
 [DisallowMultipleComponent]
 public sealed class SnowPileSpawner : MonoBehaviour
 {
-    internal const float GroundY = 0.5f; // Верх SnowFloor под всей площадкой станции.
-    internal const float PilePivotHeight = 0.25f; // Половина высоты шаблона (scale.y = 0.5).
-
-    // Запас по X/Z включает место для обхода игроком; нижняя грань выше поверхности.
-    internal static readonly Vector3 CheckHalfExtents = new Vector3(1.5f, 0.24f, 1.25f);
-    // Точка вплотную к стене или двери: проверяем сам сугроб без запаса для обхода.
-    internal static readonly Vector3 TightCheckHalfExtents = new Vector3(1.01f, 0.24f, 0.75f);
+    private const float GroundY = 0.5f; // Верх SnowFloor под всей площадкой станции.
+    private const float PilePivotHeight = 0.25f; // Половина высоты шаблона (scale.y = 0.5).
 
     private const string StationSceneName = "StationMain";
     private const string PilePrefabPath = "Prefabs/SnowPile"; // Assets/Game/Resources/Prefabs/SnowPile.prefab
@@ -36,7 +31,7 @@ public sealed class SnowPileSpawner : MonoBehaviour
     // (x от -14.7 до -5.3), у трассы и перед дверью дома точек нет.
     private static readonly Vector3[] DefaultPositions =
     {
-        new Vector3(-19.244f, 0.891f, -2.3f), // 0: у двери магазина, юго-восточный угол (проверка без запаса на обход)
+        new Vector3(-19.244f, 0.891f, -2.3f), // 0: у двери магазина, юго-восточный угол
         new Vector3(-16.3f, 0.75f, -6.5f),   // 1: подход к колонке №1 за краем навеса (машины едут по x≈-13.7)
         new Vector3(-22.0f, 0.75f, -6.5f),   // 2: южный двор за углом магазина
         new Vector3(-27.5f, 0.75f, -6.5f),   // 3: юго-западный двор
@@ -49,12 +44,9 @@ public sealed class SnowPileSpawner : MonoBehaviour
         new Vector3(-19.5f, 0.75f, 14.5f),   // 10: север, дальняя часть
         new Vector3(-17.5f, 0.75f, 7.0f),    // 11: у двери магазина с северной стороны, между стеной и полосой машин
     };
-    private const int DefaultTightCheckIndex = 0;
 
-    private readonly Collider[] overlapResults = new Collider[64];
     private readonly List<GameObject> sceneRoots = new List<GameObject>();
     private readonly List<SnowPileInteractable> pool = new List<SnowPileInteractable>(MaxPileCount);
-    private readonly List<Renderer> scenery = new List<Renderer>();
     private readonly List<Terrain> terrains = new List<Terrain>();
     private readonly List<Terrain> terrainBuffer = new List<Terrain>();
     private readonly List<string> requiredTasks = new List<string>(MaxPileCount);
@@ -70,7 +62,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
     private Transform poolRoot;
     private int[] dayOrder = Array.Empty<int>();
     private int daySeed;
-    private int currentDay = -1;
     private int pileCount;
     private bool refreshPending;
     private float nextRetryTime;
@@ -157,7 +148,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
                 pool[i].gameObject.SetActive(false);
             }
         }
-        currentDay = day;
         // Новый день — новый случайный порядок точек. Seed хранится, чтобы при возврате
         // из магазина в тот же день сугробы остались на своих местах.
         daySeed = UnityEngine.Random.Range(0, int.MaxValue);
@@ -240,7 +230,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
             pointObject.transform.SetParent(parent, false);
             pointObject.transform.position = DefaultPositions[i];
             SnowSpawnPoint point = pointObject.AddComponent<SnowSpawnPoint>();
-            point.TightCheck = i == DefaultTightCheckIndex;
             created?.Add(point);
         }
     }
@@ -299,7 +288,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
         pool.Clear();
         spawnPoints.Clear();
         dayOrder = Array.Empty<int>();
-        scenery.Clear();
         terrains.Clear();
         sceneRoots.Clear();
         Array.Clear(placedSlots, 0, placedSlots.Length);
@@ -308,8 +296,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
 
     private void FixedUpdate()
     {
-        // При async-загрузке игрок перемещается ПОСЛЕ sceneLoaded. Проверяем уже
-        // конечную позицию игрока, а не позицию капсулы из сохранённой сцены.
         if (SceneLoadingScreen.IsLoading || !BindManager() || !stationScene.IsValid() ||
             !stationScene.isLoaded || poolRoot == null || spawnPoints.Count == 0)
         {
@@ -392,55 +378,49 @@ public sealed class SnowPileSpawner : MonoBehaviour
             return;
         }
 
-        CollectScenery();
-        // sceneLoaded и предыдущие SetActive/SetPosition уже отражены в физических запросах.
-        Physics.SyncTransforms();
         for (int slot = 0; slot < pileCount; slot++)
         {
             if (clearedSlots[slot] || placedSlots[slot])
             {
                 continue;
             }
-            // Слот с уже выбранной точкой ждёт именно её (например, пока отъедет машина),
-            // а не переезжает на другую; новую точку ищут только слоты без привязки.
+            // Слот с уже выбранной точкой возвращается на неё;
+            // новую точку ищут только слоты без привязки.
             int pointIndex = occupiedPoints[slot];
             Vector3 position;
             if (pointIndex >= 0)
             {
-                if (!TryPlaceAt(pointIndex, slot, out position))
+                if (!TryPlaceAt(pointIndex, out position))
                 {
                     continue;
                 }
             }
             else
             {
-                pointIndex = FindFreePoint(slot, out position);
+                pointIndex = FindFreePoint(out position);
                 if (pointIndex < 0)
                 {
                     continue;
                 }
             }
             // Id задачи нужен только для зачёта расчистки; место сугроба от задачи не зависит.
-            string taskId = slot < requiredTasks.Count ? requiredTasks[slot] : null;
             SnowPileInteractable pile = pool[slot];
             // Reset восстанавливает позицию шаблона, поэтому конфигурация ПЕРЕД размещением.
-            pile.ConfigureSpawn(manager, taskId, clearCallbacks[slot]);
+            pile.ConfigureSpawn(manager, requiredTasks[slot], clearCallbacks[slot]);
             pile.transform.SetPositionAndRotation(position, Quaternion.identity);
             occupiedPoints[slot] = pointIndex;
             placedSlots[slot] = true;
             pile.gameObject.SetActive(true);
         }
-        // Занятая игроком/новым пропом точка не используется: незаспавненные слоты
-        // повторяют попытку раз в секунду, не сбрасывая уже активные/расчищаемые сугробы.
     }
 
-    /// <summary>Первая незанятая и свободная от пропов точка в случайном порядке дня.</summary>
-    private int FindFreePoint(int slot, out Vector3 position)
+    /// <summary>Первая незанятая точка в случайном порядке дня.</summary>
+    private int FindFreePoint(out Vector3 position)
     {
         for (int i = 0; i < dayOrder.Length && i < spawnPoints.Count; i++)
         {
             int pointIndex = dayOrder[i];
-            if (!IsPointOccupied(pointIndex) && TryPlaceAt(pointIndex, slot, out position))
+            if (!IsPointOccupied(pointIndex) && TryPlaceAt(pointIndex, out position))
             {
                 return pointIndex;
             }
@@ -449,8 +429,8 @@ public sealed class SnowPileSpawner : MonoBehaviour
         return -1;
     }
 
-    /// <summary>Точка существует, включена и вокруг неё пусто (кроме самого слота).</summary>
-    private bool TryPlaceAt(int pointIndex, int slot, out Vector3 position)
+    /// <summary>Точка существует и включена.</summary>
+    private bool TryPlaceAt(int pointIndex, out Vector3 position)
     {
         position = default;
         if (pointIndex < 0 || pointIndex >= spawnPoints.Count)
@@ -464,11 +444,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
         }
         Vector3 candidate = point.transform.position;
         candidate.y = Mathf.Max(candidate.y, GetGroundHeight(candidate) + PilePivotHeight);
-        Vector3 halfExtents = point.TightCheck ? TightCheckHalfExtents : CheckHalfExtents;
-        if (!IsClear(candidate, halfExtents, slot))
-        {
-            return false;
-        }
         position = candidate;
         return true;
     }
@@ -488,43 +463,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
             }
         }
         return false;
-    }
-
-    private void CollectScenery()
-    {
-        scenery.Clear();
-        sceneRoots.Clear();
-        stationScene.GetRootGameObjects(sceneRoots);
-        for (int i = 0; i < sceneRoots.Count; i++)
-        {
-            CollectRenderers(sceneRoots[i].transform);
-        }
-    }
-
-    private void CollectRenderers(Transform node)
-    {
-        if (node == poolRoot || !node.gameObject.activeInHierarchy)
-        {
-            return;
-        }
-        if (node.TryGetComponent(out Renderer renderer) && renderer.enabled)
-        {
-            // Общий AABB навеса включает пустоту под крышей. Если коллайдер
-            // использует тот же mesh, точнее проверить его через OverlapBox ниже.
-            bool hasMatchingCollider = renderer is MeshRenderer &&
-                node.TryGetComponent(out MeshFilter filter) &&
-                node.TryGetComponent(out MeshCollider meshCollider) &&
-                meshCollider.enabled && !meshCollider.isTrigger &&
-                filter.sharedMesh != null && meshCollider.sharedMesh == filter.sharedMesh;
-            if (!hasMatchingCollider)
-            {
-                scenery.Add(renderer);
-            }
-        }
-        for (int i = 0; i < node.childCount; i++)
-        {
-            CollectRenderers(node.GetChild(i));
-        }
     }
 
     private float GetGroundHeight(Vector3 position)
@@ -547,60 +485,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
             height = Mathf.Max(height, terrain.SampleHeight(position) + origin.y);
         }
         return height;
-    }
-
-    private bool IsClear(Vector3 position, Vector3 halfExtents, int ignoreSlot)
-    {
-        float groundHeight = position.y - PilePivotHeight;
-        Vector3 center = position + Vector3.up * 0.01f;
-        Bounds check = new Bounds(center, halfExtents * 2f);
-        // Bounds пропов тоже проверяются: WoodenWithAxe/новые модели могут не иметь Collider.
-        for (int i = 0; i < scenery.Count; i++)
-        {
-            Bounds bounds = scenery[i].bounds;
-            if (bounds.max.y > groundHeight + 0.01f && check.Intersects(bounds))
-            {
-                return false;
-            }
-        }
-        int count = Physics.OverlapBoxNonAlloc(center, halfExtents, overlapResults,
-            Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
-        if (count == overlapResults.Length)
-        {
-            return false; // переполненный буфер не считается свободным местом
-        }
-        for (int i = 0; i < count; i++)
-        {
-            Collider collider = overlapResults[i];
-            if (collider == null || collider.transform.IsChildOf(poolRoot))
-            {
-                continue;
-            }
-            // Terrain — земля, а не препятствие: высоту сугроба задаёт GetGroundHeight, а мелкие
-            // неровности рельефа внутри рамки (колея у колонки №1 — 3–4 см) точку блокировать не должны.
-            if (collider is TerrainCollider)
-            {
-                continue;
-            }
-            return false;
-        }
-        // Новые экземпляры ещё не синхронизированы с Physics: проверяем принятые места сами.
-        // Место расчищенного слота тоже считается занятым — оно остаётся пустым до конца дня.
-        for (int i = 0; i < pileCount; i++)
-        {
-            int occupied = occupiedPoints[i];
-            if (i == ignoreSlot || occupied < 0 || occupied >= spawnPoints.Count || spawnPoints[occupied] == null)
-            {
-                continue;
-            }
-            Vector3 other = spawnPoints[occupied].transform.position;
-            if (Mathf.Abs(position.x - other.x) < CheckHalfExtents.x * 2f &&
-                Mathf.Abs(position.z - other.z) < CheckHalfExtents.z * 2f)
-            {
-                return false;
-            }
-        }
-        return true;
     }
 
     private void OnPileCleared(int slot)
