@@ -15,18 +15,18 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.105, g: 0.125, b: 0.165, a: 1}
+  m_FogColor: {r: 0.55, g: 0.58, b: 0.63, a: 1}
   m_FogMode: 3
-  m_FogDensity: 0.0011
+  m_FogDensity: 0.0026
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.12726949, g: 0.22321114, b: 0.41509432, a: 1.75}
-  m_AmbientEquatorColor: {r: 0.46991813, g: 0.5145366, b: 0.6037736, a: 1.75}
-  m_AmbientGroundColor: {r: 0.07875, g: 0.0875, b: 0.113749996, a: 1.75}
+  m_AmbientSkyColor: {r: 0.34, g: 0.38, b: 0.46, a: 1}
+  m_AmbientEquatorColor: {r: 0.42, g: 0.42, b: 0.44, a: 1}
+  m_AmbientGroundColor: {r: 0.14, g: 0.14, b: 0.15, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: 7878bd39e37eea74da19cfbd23fd89c4, type: 2}
+  m_SkyboxMaterial: {fileID: 1594135254}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -14812,7 +14812,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 227820545}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 11
   m_Type: 0
   m_Color: {r: 1, g: 0.88, b: 0.72, a: 1}
@@ -25565,8 +25565,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 1
-  m_Color: {r: 0.21698111, g: 0.21698111, b: 0.21698111, a: 1}
-  m_Intensity: 1
+  m_Color: {r: 1, g: 0.88, b: 0.72, a: 1}
+  m_Intensity: 2
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -25575,7 +25575,7 @@ Light:
     m_Type: 2
     m_Resolution: 3
     m_CustomResolution: -1
-    m_Strength: 0.35
+    m_Strength: 0.45
     m_Bias: 0.06
     m_NormalBias: 0.35
     m_NearPlane: 0.2
@@ -25628,7 +25628,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 410087039}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.052970167, y: 0.92332584, z: -0.3544316, w: -0.137992}
+  m_LocalRotation: {x: 0.07956437, y: 0.9036906, z: -0.19208537, w: 0.37432092}
   m_LocalPosition: {x: 0.28, y: 3.23, z: -0.49}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -26188,6 +26188,7 @@ GameObject:
   - component: {fileID: 420484903}
   - component: {fileID: 420484904}
   - component: {fileID: 420484905}
+  - component: {fileID: 420484906}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -26300,6 +26301,91 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5eda84eeac74009499576f14a4e6897e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &420484906
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 420484898}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26dab582d04f22a48863be9fb3cf1b3e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sun: {fileID: 410087040}
+  targetCamera: {fileID: 1572513108}
+  skyboxTemplate: {fileID: 2100000, guid: 7878bd39e37eea74da19cfbd23fd89c4, type: 2}
+  stationSceneName: StationMain
+  transitionSeconds: 20
+  morning:
+    label: "\u0420\u0408\u0421\u201A\u0421\u0402\u0420\u0455"
+    sunColor: {r: 1, g: 0.88, b: 0.72, a: 1}
+    sunIntensity: 2
+    sunEuler: {x: 24, y: 135, z: 0}
+    shadowStrength: 0.45
+    ambientSky: {r: 0.34, g: 0.38, b: 0.46, a: 1}
+    ambientEquator: {r: 0.42, g: 0.42, b: 0.44, a: 1}
+    ambientGround: {r: 0.14, g: 0.14, b: 0.15, a: 1}
+    ambientIntensity: 1
+    fogColor: {r: 0.55, g: 0.58, b: 0.63, a: 1}
+    fogDensity: 0.0026
+    skyTexture: {fileID: 2800000, guid: 3b0667fca5b3a7e4482177b20aeaa03a, type: 3}
+    skyExposure: 0.85
+    skyTint: {r: 1, g: 1, b: 1, a: 1}
+    cameraBackground: {r: 0.45, g: 0.5, b: 0.58, a: 1}
+    stationLights: 0
+  shift:
+    label: "\u0420\u040E\u0420\u0458\u0420\xB5\u0420\u0405\u0420\xB0"
+    sunColor: {r: 0.95, g: 0.96, b: 0.98, a: 1}
+    sunIntensity: 2.1
+    sunEuler: {x: 55, y: 190, z: 0}
+    shadowStrength: 0.55
+    ambientSky: {r: 0.44, g: 0.49, b: 0.6, a: 1}
+    ambientEquator: {r: 0.5, g: 0.52, b: 0.57, a: 1}
+    ambientGround: {r: 0.16, g: 0.165, b: 0.185, a: 1}
+    ambientIntensity: 1
+    fogColor: {r: 0.6, g: 0.64, b: 0.7, a: 1}
+    fogDensity: 0.002
+    skyTexture: {fileID: 2800000, guid: 0ce27a5ddeb9a7e4ab8da0815e5c26dc, type: 3}
+    skyExposure: 0.85
+    skyTint: {r: 1, g: 1, b: 1, a: 1}
+    cameraBackground: {r: 0.55, g: 0.6, b: 0.68, a: 1}
+    stationLights: 0
+  evening:
+    label: "\u0420\u2019\u0420\xB5\u0421\u2021\u0420\xB5\u0421\u0402"
+    sunColor: {r: 1, g: 0.8, b: 0.62, a: 1}
+    sunIntensity: 1.5
+    sunEuler: {x: 38, y: 235, z: 0}
+    shadowStrength: 0.5
+    ambientSky: {r: 0.34, g: 0.3, b: 0.34, a: 1}
+    ambientEquator: {r: 0.44, g: 0.35, b: 0.3, a: 1}
+    ambientGround: {r: 0.15, g: 0.13, b: 0.13, a: 1}
+    ambientIntensity: 1
+    fogColor: {r: 0.36, g: 0.28, b: 0.26, a: 1}
+    fogDensity: 0.0018
+    skyTexture: {fileID: 2800000, guid: 00bc5494f2b0ab74dbff45c56d9d93bc, type: 3}
+    skyExposure: 0.95
+    skyTint: {r: 1, g: 1, b: 1, a: 1}
+    cameraBackground: {r: 0.26, g: 0.19, b: 0.19, a: 1}
+    stationLights: 1
+  night:
+    label: "\u0420\u045C\u0420\u0455\u0421\u2021\u0421\u040A"
+    sunColor: {r: 0.217, g: 0.217, b: 0.217, a: 1}
+    sunIntensity: 1
+    sunEuler: {x: 42, y: 197, z: 0}
+    shadowStrength: 0.35
+    ambientSky: {r: 0.127, g: 0.223, b: 0.415, a: 1}
+    ambientEquator: {r: 0.47, g: 0.515, b: 0.604, a: 1}
+    ambientGround: {r: 0.079, g: 0.088, b: 0.114, a: 1}
+    ambientIntensity: 1
+    fogColor: {r: 0.105, g: 0.125, b: 0.165, a: 1}
+    fogDensity: 0.0011
+    skyTexture: {fileID: 2800000, guid: 52d76b9fbff646c449578b8469988777, type: 3}
+    skyExposure: 1
+    skyTint: {r: 0.9, g: 0.9, b: 0.9, a: 1}
+    cameraBackground: {r: 0.075, g: 0.089, b: 0.12, a: 1}
+    stationLights: 1
 --- !u!1001 &421384003
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -26634,7 +26720,7 @@ GameObject:
   - component: {fileID: 424211736}
   - component: {fileID: 424211735}
   - component: {fileID: 424211734}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: InvisibleWall1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -26723,7 +26809,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 424211733}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1ca002da428252441b92f28d83c8a65f, type: 3}
   m_Name: 
@@ -29955,7 +30041,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &471374079
 Transform:
   m_ObjectHideFlags: 0
@@ -31313,7 +31399,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &490302020
 Transform:
   m_ObjectHideFlags: 0
@@ -42374,7 +42460,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 680873530}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 11
   m_Type: 0
   m_Color: {r: 1, g: 0.88, b: 0.72, a: 1}
@@ -51567,7 +51653,7 @@ GameObject:
   - component: {fileID: 836226355}
   - component: {fileID: 836226354}
   - component: {fileID: 836226353}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: InvisibleWall2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -51656,7 +51742,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 836226352}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1ca002da428252441b92f28d83c8a65f, type: 3}
   m_Name: 
@@ -54703,7 +54789,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8762286023885395322, guid: 9c489a8547f4d9e4387da15a4ff82c81, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -18.64
+      value: -16.59
       objectReference: {fileID: 0}
     - target: {fileID: 8762286023885395322, guid: 9c489a8547f4d9e4387da15a4ff82c81, type: 3}
       propertyPath: m_LocalPosition.y
@@ -54711,7 +54797,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8762286023885395322, guid: 9c489a8547f4d9e4387da15a4ff82c81, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 15.87
+      value: -2.2800002
       objectReference: {fileID: 0}
     - target: {fileID: 8762286023885395322, guid: 9c489a8547f4d9e4387da15a4ff82c81, type: 3}
       propertyPath: m_LocalRotation.w
@@ -94418,7 +94504,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1506753859}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 11
   m_Type: 0
   m_Color: {r: 1, g: 0.88, b: 0.72, a: 1}
@@ -95820,7 +95906,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1529433219
 Transform:
   m_ObjectHideFlags: 0
@@ -96560,7 +96646,7 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1536478704}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 11
   m_Type: 0
   m_Color: {r: 1, g: 0.88, b: 0.72, a: 1}
@@ -98639,7 +98725,7 @@ GameObject:
   - component: {fileID: 1565746969}
   - component: {fileID: 1565746968}
   - component: {fileID: 1565746967}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: InvisibleWall4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -98728,7 +98814,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1565746966}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1ca002da428252441b92f28d83c8a65f, type: 3}
   m_Name: 
@@ -99307,7 +99393,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 9005220659476430818, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -18.64
+      value: -16.59
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430818, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_LocalPosition.y
@@ -99315,7 +99401,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430818, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 15.87
+      value: -2.2800002
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430818, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_LocalRotation.w
@@ -99363,15 +99449,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430821, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_BackGroundColor.b
-      value: 0.12
+      value: 0.58
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430821, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_BackGroundColor.g
-      value: 0.089
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430821, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_BackGroundColor.r
-      value: 0.075
+      value: 0.45
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430823, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_Name
@@ -101135,6 +101221,46 @@ CapsuleCollider:
   m_Height: 4
   m_Direction: 1
   m_Center: {x: 0, y: 2, z: 0}
+--- !u!21 &1594135254
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Env_Sky_Runtime
+  m_Shader: {fileID: 108, guid: 0000000000000000f000000000000000, type: 0}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords:
+  - _MAPPING_LATITUDE_LONGITUDE_LAYOUT
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 3b0667fca5b3a7e4482177b20aeaa03a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Exposure: 0.85
+    - _ImageType: 0
+    - _Layout: 0
+    - _Mapping: 1
+    - _MirrorOnBack: 0
+    - _Rotation: 0
+    m_Colors:
+    - _Tint: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
 --- !u!1001 &1595053523
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -105005,7 +105131,7 @@ GameObject:
   - component: {fileID: 1670880235}
   - component: {fileID: 1670880234}
   - component: {fileID: 1670880233}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: InvisibleWall3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -105094,7 +105220,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1670880232}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1ca002da428252441b92f28d83c8a65f, type: 3}
   m_Name: 
@@ -120671,7 +120797,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1880288447
 Transform:
   m_ObjectHideFlags: 0
@@ -128527,7 +128653,7 @@ MonoBehaviour:
   plateWorldOffsetY: 1.2
   targetSceneName: GasStationInterior
   movePlayerToSpawn: 1
-  spawnPosition: {x: 0, y: 0.2, z: -8.4}
+  spawnPosition: {x: 2.15, y: 0.2, z: -7}
   spawnYaw: 180
   playerTag: Player
   activateDistance: 1.5
@@ -134842,11 +134968,11 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2116809421}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 11
   m_Type: 1
   m_Color: {r: 0.22, g: 0.28, b: 0.42, a: 1}
-  m_Intensity: 0.12
+  m_Intensity: 0.1
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -136436,7 +136562,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6188541686207102565, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -18.38
+      value: -16.33
       objectReference: {fileID: 0}
     - target: {fileID: 6188541686207102565, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
       propertyPath: m_LocalPosition.y
@@ -136444,7 +136570,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6188541686207102565, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 10.67
+      value: -7.48
       objectReference: {fileID: 0}
     - target: {fileID: 6188541686207102565, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
       propertyPath: m_LocalRotation.w
