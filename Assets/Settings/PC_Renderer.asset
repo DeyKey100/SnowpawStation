@@ -18,7 +18,7 @@ MonoBehaviour:
     colorDepth: 31
     ditherStrength: 0.329
     pixelSize: 7
-    desaturation: 0.256
+    desaturation: 0.221
     darkness: 0.013
     warmthShift: 0.128
     noiseAmount: 0
