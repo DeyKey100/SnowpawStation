@@ -42,6 +42,13 @@ public sealed class FixedCornerCameraTests
     }
 
     [Test]
+    public void AsymmetricYawLimits_RestrictLeftMoreThanRight()
+    {
+        Assert.That(FixedCornerCamera.ClampLookOffset(new Vector2(-10f, 10f), 3f, 6f, 4f),
+            Is.EqualTo(new Vector2(-3f, 4f)));
+    }
+
+    [Test]
     public void MouseDelta_DoesNotDependOnFrameDuration()
     {
         camera.ApplyLookInput(Vector2.one, true, 0.01f);

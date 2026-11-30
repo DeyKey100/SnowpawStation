@@ -22,6 +22,7 @@ public sealed class FixedCornerCamera : MonoBehaviour
 
     [Header("Look corridor (degrees)")]
     [SerializeField, Range(0f, 30f)] private float yawLimit = 6f;
+    [SerializeField, Range(0f, 30f)] private float yawLeftLimit = 6f;
     [SerializeField, Range(0f, 20f)] private float pitchLimit = 4f;
     [SerializeField, Min(0f)] private float smoothing = 12f;
 
@@ -112,17 +113,24 @@ public sealed class FixedCornerCamera : MonoBehaviour
     {
         float scale = isMouse ? Mathf.Max(0f, mouseSensitivity) :
             Mathf.Max(0f, gamepadSpeed) * Mathf.Max(0f, deltaTime);
-        lookOffset = ClampLookOffset(lookOffset + input * scale, yawLimit, pitchLimit);
+        lookOffset = ClampLookOffset(lookOffset + input * scale, yawLeftLimit, yawLimit, pitchLimit);
         lookOffset.y = Mathf.Clamp(basePitch + lookOffset.y, MinimumPitch, MaximumPitch) - basePitch;
     }
 
     /// <summary>Pure clamp: x is yaw, y is pitch; negative limits disable that axis.</summary>
     public static Vector2 ClampLookOffset(Vector2 offset, float yawLimit, float pitchLimit)
     {
-        yawLimit = Mathf.Max(0f, yawLimit);
+        return ClampLookOffset(offset, yawLimit, yawLimit, pitchLimit);
+    }
+
+    /// <summary>x yaw is negative to the left and positive to the right.</summary>
+    public static Vector2 ClampLookOffset(Vector2 offset, float yawLeftLimit, float yawRightLimit, float pitchLimit)
+    {
+        yawLeftLimit = Mathf.Max(0f, yawLeftLimit);
+        yawRightLimit = Mathf.Max(0f, yawRightLimit);
         pitchLimit = Mathf.Max(0f, pitchLimit);
         return new Vector2(
-            Mathf.Clamp(offset.x, -yawLimit, yawLimit),
+            Mathf.Clamp(offset.x, -yawLeftLimit, yawRightLimit),
             Mathf.Clamp(offset.y, -pitchLimit, pitchLimit));
     }
 
