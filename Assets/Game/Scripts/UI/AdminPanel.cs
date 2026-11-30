@@ -43,7 +43,7 @@ public sealed class AdminPanel : MonoBehaviour
             Close();
         }
         else if (!PauseMenu.IsPaused && !SceneLoadingScreen.IsLoading &&
-                 !PlayerControlLock.IsHeldBy("chopping"))
+                 !PlayerControlLock.IsHeldBy("chopping") && !FuelingMinigame.IsActive)
         {
             // DayLoopManager живёт в уличной сцене и в интерьере, запущенном
             // напрямую, его нет — панель всё равно должна открываться.
@@ -199,7 +199,7 @@ public sealed class AdminPanel : MonoBehaviour
             }
         }
 
-        // PS1-разрешение: переключатель для дебага, чтобы сравнивать вид на ходу.
+        // Bayer Dither включён в PC_Renderer.asset; старый PS1-переключатель удалён.
         PsxLowResolution psx = PsxLowResolution.Instance;
         if (psx != null)
         {
