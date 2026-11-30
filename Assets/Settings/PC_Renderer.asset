@@ -16,11 +16,11 @@ MonoBehaviour:
   _shader: {fileID: 4800000, guid: 33990011223344aabbcc33dd44ee55f2, type: 3}
   settings:
     colorDepth: 31
-    ditherStrength: 0.152
+    ditherStrength: 0.329
     pixelSize: 7
-    desaturation: 0.062
-    darkness: 0.042
-    warmthShift: 0.388
+    desaturation: 0.256
+    darkness: 0.013
+    warmthShift: 0.128
     noiseAmount: 0
     vignetteStrength: 0
     renderPassEvent: 600
