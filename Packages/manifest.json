@@ -57,7 +57,8 @@
     "com.ivanmurzak.unity.mcp.terrain": "2.1.10",
     "com.ivanmurzak.unity.mcp.animation": "2.1.10",
     "com.ivanmurzak.unity.mcp.tilemap": "2.1.10",
-    "com.ivanmurzak.unity.mcp.timeline": "2.1.10"
+    "com.ivanmurzak.unity.mcp.timeline": "2.1.10",
+    "com.ivanmurzak.unity.mcp.splines": "2.1.10"
   },
   "scopedRegistries": [
     {

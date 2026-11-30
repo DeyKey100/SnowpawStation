@@ -50,6 +50,16 @@
       },
       "url": "https://package.openupm.com"
     },
+    "com.ivanmurzak.unity.mcp.splines": {
+      "version": "2.1.10",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.ivanmurzak.unity.mcp": "1.17.0",
+        "com.unity.splines": "2.8.4"
+      },
+      "url": "https://package.openupm.com"
+    },
     "com.ivanmurzak.unity.mcp.terrain": {
       "version": "2.1.10",
       "depth": 0,

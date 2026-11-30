@@ -33,9 +33,10 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Brightness: 1
-    - _Detail: 0.45
-    - _SnowTiling: 0.55
-    m_Colors: []
+    - _Brightness: 0.62
+    - _Detail: 0.5
+    - _SnowTiling: 1.5
+    m_Colors:
+    - _SnowSlope: {r: 0.42, g: 0.85, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
