@@ -22,8 +22,10 @@ public class BedInteractable : MonoBehaviour, IInteractable
     private bool sleeping;
     private float fadeAlpha;
     private float sleepStartedAt;
+    private int sleepingDay;
     private GUIStyle sleepCaptionStyle;
     private readonly GUIContent sleepCaption = new GUIContent("zzz...");
+    private readonly GUIContent dayThreeSleepCaption = new GUIContent("zzz\nПродолжение следует...");
 
     private void OnDisable()
     {
@@ -87,6 +89,7 @@ public class BedInteractable : MonoBehaviour, IInteractable
     private IEnumerator SleepRoutine()
     {
         sleeping = true;
+        sleepingDay = DayLoopManager.Instance != null ? DayLoopManager.Instance.CurrentDay : 0;
         sleepStartedAt = Time.time;
         InteractionLock.Add("sleeping");
         PlayerControlLock.Add("sleeping");
@@ -123,6 +126,12 @@ public class BedInteractable : MonoBehaviour, IInteractable
         else if (DayLoopManager.Instance != null)
         {
             DayLoopManager.Instance.NotifyNightCompleted();
+        }
+
+        // Финал третьего дня остаётся на заставке: персонаж не просыпается.
+        if (sleepingDay == 3)
+        {
+            yield break;
         }
 
         if (!sleeping || !isActiveAndEnabled)
@@ -199,10 +208,11 @@ public class BedInteractable : MonoBehaviour, IInteractable
         float scale = UiTheme.Scale;
         sleepCaptionStyle.fontSize = Mathf.RoundToInt(38f * scale);
         float bob = Mathf.Round(Mathf.Sin((Time.time - sleepStartedAt) * 2.5f) * 6f * scale);
-        float height = 56f * scale;
+        bool isDayThree = sleepingDay == 3;
+        float height = (isDayThree ? 112f : 56f) * scale;
         Rect rect = new Rect(0f, Screen.height * 0.5f - height * 0.5f + bob, Screen.width, height);
         GUI.color = new Color(1f, 1f, 1f, alpha);
-        GUI.Label(rect, sleepCaption, sleepCaptionStyle);
+        GUI.Label(rect, isDayThree ? dayThreeSleepCaption : sleepCaption, sleepCaptionStyle);
     }
 
     private static bool HasShiftLogNote(string note)
