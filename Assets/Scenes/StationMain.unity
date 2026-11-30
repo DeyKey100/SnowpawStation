@@ -4562,7 +4562,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isActive: 1
-  tightCheck: 0
 --- !u!1001 &577811862
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4764,7 +4763,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isActive: 1
-  tightCheck: 0
 --- !u!1001 &596256973
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5235,7 +5233,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isActive: 1
-  tightCheck: 0
 --- !u!1001 &662939553
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8779,7 +8776,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isActive: 1
-  tightCheck: 0
 --- !u!1001 &1146526035
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10418,7 +10414,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isActive: 1
-  tightCheck: 0
 --- !u!1 &1321585732
 GameObject:
   m_ObjectHideFlags: 0
@@ -10464,7 +10459,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isActive: 1
-  tightCheck: 0
 --- !u!1001 &1321661461
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13337,7 +13331,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isActive: 1
-  tightCheck: 0
 --- !u!1001 &1738741564
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13539,7 +13532,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isActive: 1
-  tightCheck: 0
 --- !u!1001 &1777795373
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13722,7 +13714,7 @@ Transform:
   m_GameObject: {fileID: 1785965519}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -19.244, y: 0.891, z: -2.3}
+  m_LocalPosition: {x: -19.244, y: 0.75, z: -2.3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -13741,7 +13733,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isActive: 1
-  tightCheck: 1
 --- !u!1001 &1791748732
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14553,7 +14544,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isActive: 1
-  tightCheck: 0
 --- !u!1 &1893112180
 GameObject:
   m_ObjectHideFlags: 0
@@ -14599,7 +14589,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isActive: 1
-  tightCheck: 0
 --- !u!1001 &1894382536
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16855,7 +16844,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   isActive: 1
-  tightCheck: 0
 --- !u!1001 &2103463580
 PrefabInstance:
   m_ObjectHideFlags: 0
