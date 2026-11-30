@@ -591,10 +591,17 @@ public sealed class SnowPileSpawner : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             Collider collider = overlapResults[i];
-            if (collider != null && !collider.transform.IsChildOf(poolRoot))
+            if (collider == null || collider.transform.IsChildOf(poolRoot))
             {
-                return false;
+                continue;
             }
+            // Terrain — земля, а не препятствие: высоту сугроба задаёт GetGroundHeight, а мелкие
+            // неровности рельефа внутри рамки (колея у колонки №1 — 3–4 см) точку блокировать не должны.
+            if (collider is TerrainCollider)
+            {
+                continue;
+            }
+            return false;
         }
         // Новые экземпляры ещё не синхронизированы с Physics: проверяем принятые места сами.
         // Место расчищенного слота тоже считается занятым — оно остаётся пустым до конца дня.
