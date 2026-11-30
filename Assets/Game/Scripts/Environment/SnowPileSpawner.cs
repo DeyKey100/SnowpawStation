@@ -6,8 +6,8 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// Runtime-only спавнер StationMain. Живёт рядом с Day1WorldBootstrap и сохраняет
 /// очищенные слоты при посещении магазина. Сугробы создаёт из префаба
-/// Resources/Prefabs/SnowPile, точки берёт из расставленных в сцене SnowSpawnPoint
-/// (если их нет — создаёт набор по умолчанию). Сугробов ровно столько, сколько требуют
+/// Resources/Prefabs/SnowPile, точки берёт из расставленных в сцене SnowSpawnPoint.
+/// Сугробов ровно столько, сколько требуют
 /// утренние задачи дня; точки каждый день выбираются случайно и к конкретным местам
 /// (дверь, колонка) не привязаны; в пределах дня выбранные места не меняются, в том числе
 /// после возврата из магазина. Спавнер создаётся на StoryDirector через Day1WorldBootstrap
@@ -23,27 +23,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
     private const string PilePrefabPath = "Prefabs/SnowPile"; // Assets/Game/Resources/Prefabs/SnowPile.prefab
     private const float RetryInterval = 1f;
     private const int MaxPileCount = 6;
-
-    // Набор по умолчанию: используется, пока в StationMain не расставлены SnowSpawnPoint,
-    // и как шаблон для меню Snowpaw/Snow Piles/Create Default Spawn Points.
-    // X/Z заданы в мировых координатах; Y — минимальная высота pivot, Terrain может поднять её.
-    // Точки разнесены вокруг магазина (юг, запад, север); под навесом, в полосах машин
-    // (x от -14.7 до -5.3), у трассы и перед дверью дома точек нет.
-    private static readonly Vector3[] DefaultPositions =
-    {
-        new Vector3(-19.244f, 0.891f, -2.3f), // 0: у двери магазина, юго-восточный угол
-        new Vector3(-16.3f, 0.75f, -6.5f),   // 1: подход к колонке №1 за краем навеса (машины едут по x≈-13.7)
-        new Vector3(-22.0f, 0.75f, -6.5f),   // 2: южный двор за углом магазина
-        new Vector3(-27.5f, 0.75f, -6.5f),   // 3: юго-западный двор
-        new Vector3(-24.5f, 0.75f, -11.0f),  // 4: южный двор, дальняя часть
-        new Vector3(-17.5f, 0.75f, -12.5f),  // 5: юг, у въезда машин
-        new Vector3(-30.5f, 0.75f, -3.5f),   // 6: запад, южнее дровника и колоды
-        new Vector3(-31.0f, 0.75f, 6.0f),    // 7: северо-запад, за пристройкой
-        new Vector3(-22.0f, 0.75f, 11.5f),   // 8: север, за магазином (не перед подходом к двери дома)
-        new Vector3(-28.0f, 0.75f, 12.0f),   // 9: северо-западный двор
-        new Vector3(-19.5f, 0.75f, 14.5f),   // 10: север, дальняя часть
-        new Vector3(-17.5f, 0.75f, 7.0f),    // 11: у двери магазина с северной стороны, между стеной и полосой машин
-    };
 
     private readonly List<GameObject> sceneRoots = new List<GameObject>();
     private readonly List<SnowPileInteractable> pool = new List<SnowPileInteractable>(MaxPileCount);
@@ -182,6 +161,11 @@ public sealed class SnowPileSpawner : MonoBehaviour
         scene.GetRootGameObjects(sceneRoots);
         CollectTerrains();
         CollectSpawnPoints();
+        if (spawnPoints.Count == 0)
+        {
+            Debug.LogWarning("[Snowpaw Station] В сцене StationMain нет SnowSpawnPoint — сугробы не будут созданы.", this);
+            return;
+        }
 
         // Пул создаётся из префаба один раз на загрузку сцены; сугробы в самой сцене не нужны.
         GameObject holder = new GameObject("DailySnowPiles");
@@ -196,10 +180,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
             pool.Add(pile);
         }
 
-        if (spawnPoints.Count == 0)
-        {
-            CreateDefaultSpawnPoints(scene);
-        }
         refreshPending = true;
         nextRetryTime = 0f;
     }
@@ -219,19 +199,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
             return null;
         }
         return pile;
-    }
-
-    /// <summary>Создаёт набор точек по умолчанию под parent (используется и меню редактора).</summary>
-    public static void PopulateDefaultPoints(Transform parent, List<SnowSpawnPoint> created)
-    {
-        for (int i = 0; i < DefaultPositions.Length; i++)
-        {
-            GameObject pointObject = new GameObject("SnowPoint_" + i.ToString("00"));
-            pointObject.transform.SetParent(parent, false);
-            pointObject.transform.position = DefaultPositions[i];
-            SnowSpawnPoint point = pointObject.AddComponent<SnowSpawnPoint>();
-            created?.Add(point);
-        }
     }
 
     private void CollectTerrains()
@@ -254,13 +221,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
             spawnPoints.AddRange(pointBuffer);
         }
         pointBuffer.Clear();
-    }
-
-    private void CreateDefaultSpawnPoints(Scene scene)
-    {
-        GameObject holder = new GameObject("SnowSpawnPoints");
-        SceneManager.MoveGameObjectToScene(holder, scene);
-        PopulateDefaultPoints(holder.transform, spawnPoints);
     }
 
     internal int ClearActivePilesImmediately()

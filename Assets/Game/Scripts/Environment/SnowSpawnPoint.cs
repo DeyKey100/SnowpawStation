@@ -1,9 +1,9 @@
 using UnityEngine;
 
 /// <summary>
-/// Заготовленная точка для сугроба в StationMain. Расставляется в сцене руками
-/// (стартовый набор создаёт меню Snowpaw/Snow Piles), SnowPileSpawner в начале каждого
-/// дня случайно занимает часть точек. Рамка в Scene View показывает габариты сугроба в этой точке.
+/// Заготовленная точка для сугроба в StationMain. Расставляется в сцене руками;
+/// SnowPileSpawner в начале каждого дня случайно занимает часть точек.
+/// Рамка в Scene View показывает габариты сугроба в этой точке.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class SnowSpawnPoint : MonoBehaviour
