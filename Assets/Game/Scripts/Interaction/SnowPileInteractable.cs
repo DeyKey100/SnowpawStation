@@ -6,14 +6,11 @@ using UnityEngine;
 public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IInteractionAvailability
 {
     [Header("References")]
-    [SerializeField] private DayLoopManager dayLoopManager;
     [SerializeField] private Renderer snowRenderer;
     [SerializeField] private Collider snowCollider;
     [SerializeField] private MeshFilter snowMeshFilter;
 
     [Header("Clearing")]
-    [SerializeField, Tooltip("Id утренней задачи: snow_door (дверь, день 1) или snow_pump1 (колонка №1, день 2).")]
-    private string taskId = "snow_door";
     [SerializeField, Min(0.1f)] private float clearingDuration = 1.25f;
     [SerializeField, Min(0f)] private float sinkDistance = 0.08f;
     [SerializeField] private AnimationCurve clearingEase = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
@@ -25,10 +22,7 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
     private Vector3 initialLocalScale;
     private Coroutine clearingRoutine;
     private bool cleared;
-    private int clearedDay = -1;
-    private int observedDay = -1;
     private bool initialized;
-    private bool managedSpawn;
     private DayLoopManager spawnManager;
     private string assignedTaskId;
     private System.Action onCleared;
@@ -36,8 +30,6 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
     private Vector3 animationStartLocalScale;
     private SnowPileClearingEffects clearingEffects;
     private const int ClearingStrokeCount = 3;
-
-    private DayLoopManager CurrentManager => managedSpawn ? spawnManager : dayLoopManager;
 
     public bool CanInteractNow => Application.IsPlaying(gameObject) && isActiveAndEnabled &&
         !cleared && clearingRoutine == null && GameState.HasShovel &&
@@ -52,19 +44,6 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
         }
 
         EnsureInitialized();
-        if (managedSpawn)
-        {
-            return;
-        }
-
-        if (dayLoopManager == null)
-        {
-            dayLoopManager = DayLoopManager.Instance;
-        }
-        if (dayLoopManager != null)
-        {
-            observedDay = dayLoopManager.CurrentDay;
-        }
     }
 
     private void EnsureInitialized()
@@ -98,7 +77,6 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
             return;
         }
 
-        managedSpawn = true;
         spawnManager = manager;
         this.assignedTaskId = assignedTaskId;
         this.onCleared = onCleared;
@@ -122,8 +100,6 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
 
         clearingEffects?.Reset();
         cleared = false;
-        clearedDay = -1;
-        observedDay = CurrentManager != null ? CurrentManager.CurrentDay : -1;
         visualTransform.localPosition = initialLocalPosition;
         visualTransform.localScale = initialLocalScale;
 
@@ -271,33 +247,12 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
         return mesh;
     }
 
-    private void Update()
-    {
-        if (!Application.IsPlaying(gameObject) || managedSpawn)
-        {
-            return;
-        }
-
-        if (dayLoopManager == null)
-        {
-            dayLoopManager = DayLoopManager.Instance;
-        }
-
-        if (dayLoopManager != null && dayLoopManager.CurrentDay != observedDay)
-        {
-            observedDay = dayLoopManager.CurrentDay;
-            ResetForNewDay();
-        }
-    }
-
     public string GetInteractPrompt()
     {
         if (!Application.IsPlaying(gameObject) || !isActiveAndEnabled)
         {
             return string.Empty;
         }
-
-        RefreshForNewDay();
 
         if (cleared)
         {
@@ -325,23 +280,14 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
             return string.Empty;
         }
 
-        return managedSpawn && string.IsNullOrEmpty(assignedTaskId)
-            ? "[E] Расчистить сугроб (дополнительный)"
-            : "[E] Расчистить сугроб";
+        return "[E] Расчистить сугроб";
     }
 
     /// <summary>Записка — первая задача утра: пока её не прочли, сугробы не считаются.</summary>
     private bool IsUnlocked()
     {
-        DayLoopManager manager = CurrentManager;
-        if (manager == null)
-        {
-            return true;
-        }
-
-        string id = ResolveTaskId();
-        // Сугроба нет в плане дня (лишний сугроб) — записка ему не указ.
-        return string.IsNullOrEmpty(id) || manager.IsMorningTaskUnlocked(id);
+        return spawnManager == null || string.IsNullOrEmpty(assignedTaskId) ||
+               spawnManager.IsMorningTaskUnlocked(assignedTaskId);
     }
 
     public void Interact()
@@ -351,14 +297,12 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
             return;
         }
 
-        RefreshForNewDay();
-
         if (cleared || clearingRoutine != null || !GameState.HasShovel)
         {
             return;
         }
 
-        if (CurrentManager == null)
+        if (spawnManager == null)
         {
             Debug.LogError("SnowPileInteractable не назначил DayLoopManager.", this);
             return;
@@ -381,14 +325,9 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
 
     private bool CanClearDuringCurrentPhase()
     {
-        DayLoopManager manager = CurrentManager;
-        if (manager == null)
-        {
-            return false;
-        }
-
-        return manager.CurrentState == DayLoopManager.DayState.Morning ||
-               manager.MorningTaskCompleted;
+        return spawnManager != null &&
+               (spawnManager.CurrentState == DayLoopManager.DayState.Morning ||
+                spawnManager.MorningTaskCompleted);
     }
 
     private IEnumerator ClearSnowRoutine()
@@ -466,7 +405,6 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
             return false;
         }
 
-        RefreshForNewDay();
         if (cleared || !GameState.HasShovel || !CanClearDuringCurrentPhase() || !IsUnlocked())
         {
             return false;
@@ -485,10 +423,9 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
     {
         clearingEffects?.Reset();
         cleared = true;
-        DayLoopManager manager = CurrentManager;
+        DayLoopManager manager = spawnManager;
         int completedDay = manager != null ? manager.CurrentDay : -1;
-        string completedTaskId = ResolveTaskId();
-        clearedDay = completedDay;
+        string completedTaskId = assignedTaskId;
         clearingRoutine = null;
 
         if (snowCollider != null)
@@ -519,67 +456,6 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
             Debug.Log("[Snowpaw Station] Сугроб расчищен.", this);
             manager.NotifyMorningTaskDone(completedTaskId);
         }
-        else
-        {
-            Debug.Log("[Snowpaw Station] Дополнительный сугроб расчищен.", this);
-        }
-    }
-
-    /// <summary>
-    /// Задача сугроба зависит от дня (день 1 — дверь, день 2 — колонка №1).
-    /// Если заданный id в плане дня отсутствует, берём первую «снежную» задачу дня.
-    /// </summary>
-    private string ResolveTaskId()
-    {
-        if (managedSpawn)
-        {
-            // null/empty explicitly means optional; never fall back to another snow task.
-            return assignedTaskId;
-        }
-
-        if (dayLoopManager == null)
-        {
-            return null;
-        }
-
-        var tasks = dayLoopManager.GetCurrentMorningTasks();
-        if (!string.IsNullOrEmpty(taskId))
-        {
-            for (int i = 0; i < tasks.Count; i++)
-            {
-                if (tasks[i].id == taskId)
-                {
-                    return taskId;
-                }
-            }
-        }
-
-        for (int i = 0; i < tasks.Count; i++)
-        {
-            if (tasks[i].id != null && tasks[i].id.StartsWith("snow"))
-            {
-                return tasks[i].id;
-            }
-        }
-
-        return null;
-    }
-
-    private void RefreshForNewDay()
-    {
-        if (managedSpawn || dayLoopManager == null || clearedDay < 0 ||
-            dayLoopManager.CurrentDay == clearedDay)
-        {
-            return;
-        }
-
-        observedDay = dayLoopManager.CurrentDay;
-        ResetForNewDay();
-    }
-
-    private void ResetForNewDay()
-    {
-        PrepareForSpawn();
     }
 
     private void OnDestroy()

@@ -190,20 +190,6 @@ public class DayLoopManager : MonoBehaviour
         }
     }
 
-    /// <summary>Совместимо со старым API (SnowPileInteractable): закрыть первую незакрытую задачу.</summary>
-    public void CompleteMorningTask()
-    {
-        List<DayPlan.MorningTask> tasks = DayPlans.GetMorningTasks(currentDay);
-        for (int i = 0; i < tasks.Count; i++)
-        {
-            if (tasks[i].required && GetTaskProgress(tasks[i].id) < tasks[i].target)
-            {
-                NotifyMorningTaskDone(tasks[i].id, tasks[i].target);
-                return;
-            }
-        }
-    }
-
     // --- СМЕНА: квота обычных машин и сюжетные гости ---
 
     public void RegisterDayGuests(List<string> guestIds)
