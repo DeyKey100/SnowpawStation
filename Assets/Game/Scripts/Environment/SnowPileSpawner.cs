@@ -21,7 +21,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
 
     private const string StationSceneName = "StationMain";
     private const string PilePrefabPath = "Prefabs/SnowPile"; // Assets/Game/Resources/Prefabs/SnowPile.prefab
-    private const float RetryInterval = 1f;
     private const int MaxPileCount = 6;
 
     private readonly List<GameObject> sceneRoots = new List<GameObject>();
@@ -32,7 +31,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
     private readonly List<SnowSpawnPoint> spawnPoints = new List<SnowSpawnPoint>();
     private readonly List<SnowSpawnPoint> pointBuffer = new List<SnowSpawnPoint>();
     private readonly bool[] clearedSlots = new bool[MaxPileCount];
-    private readonly bool[] placedSlots = new bool[MaxPileCount];
     private readonly int[] occupiedPoints = new int[MaxPileCount];
     private readonly Action[] clearCallbacks = new Action[MaxPileCount];
 
@@ -43,7 +41,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
     private int daySeed;
     private int pileCount;
     private bool refreshPending;
-    private float nextRetryTime;
 
     private void Awake()
     {
@@ -118,7 +115,7 @@ public sealed class SnowPileSpawner : MonoBehaviour
 
     private void OnDayStarted(int day)
     {
-        // Событие может прийти между FixedUpdate и продолжением clearing-корутины.
+        // Событие может прийти до завершения clearing-корутины.
         // Сразу прерываем старые анимации, чтобы они не засчитались уже новому дню.
         for (int i = 0; i < pool.Count; i++)
         {
@@ -139,7 +136,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
             occupiedPoints[i] = -1;
         }
         refreshPending = true;
-        nextRetryTime = 0f;
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -181,7 +177,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
         }
 
         refreshPending = true;
-        nextRetryTime = 0f;
     }
 
     private SnowPileInteractable LoadPilePrefab()
@@ -250,30 +245,21 @@ public sealed class SnowPileSpawner : MonoBehaviour
         dayOrder = Array.Empty<int>();
         terrains.Clear();
         sceneRoots.Clear();
-        Array.Clear(placedSlots, 0, placedSlots.Length);
         // clearedSlots живут до DayStarted, а не до выхода из StationMain.
     }
 
-    private void FixedUpdate()
+    private void Update()
     {
-        if (SceneLoadingScreen.IsLoading || !BindManager() || !stationScene.IsValid() ||
-            !stationScene.isLoaded || poolRoot == null || spawnPoints.Count == 0)
+        if (!refreshPending || SceneLoadingScreen.IsLoading || !BindManager() ||
+            !stationScene.IsValid() || !stationScene.isLoaded || poolRoot == null ||
+            spawnPoints.Count == 0)
         {
             return;
         }
-        if (refreshPending)
-        {
-            PrepareDay();
-        }
-        if (Time.fixedTime < nextRetryTime)
-        {
-            return;
-        }
-        nextRetryTime = Time.fixedTime + RetryInterval;
-        PlacePendingSlots();
+        ApplyDayLayout();
     }
 
-    private void PrepareDay()
+    private void ApplyDayLayout()
     {
         refreshPending = false;
         requiredTasks.Clear();
@@ -293,7 +279,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
         }
         // Дополнительных сугробов сверх задач нет: сколько задач по снегу — столько и сугробов.
         pileCount = requiredTasks.Count;
-        Array.Clear(placedSlots, 0, placedSlots.Length);
         for (int i = 0; i < pool.Count; i++)
         {
             pool[i].gameObject.SetActive(false);
@@ -301,46 +286,10 @@ public sealed class SnowPileSpawner : MonoBehaviour
         // occupiedPoints здесь не трогаем: при перезагрузке StationMain в тот же день
         // слоты возвращаются на уже выбранные точки.
         dayOrder = BuildDayOrder(daySeed);
-        nextRetryTime = 0f;
-    }
-
-    /// <summary>
-    /// Порядок обхода точек на день: случайная перестановка. Seed выбирается в OnDayStarted,
-    /// поэтому каждый день раскладка новая, а в пределах дня (перезагрузка StationMain) — та же.
-    /// </summary>
-    private int[] BuildDayOrder(int seed)
-    {
-        int[] order = new int[spawnPoints.Count];
-        for (int i = 0; i < order.Length; i++)
-        {
-            order[i] = i;
-        }
-        System.Random random = new System.Random(seed);
-        for (int i = order.Length - 1; i > 0; i--)
-        {
-            int j = random.Next(i + 1);
-            int swap = order[i];
-            order[i] = order[j];
-            order[j] = swap;
-        }
-        return order;
-    }
-
-    private void PlacePendingSlots()
-    {
-        bool hasPending = false;
-        for (int i = 0; i < pileCount; i++)
-        {
-            hasPending |= !clearedSlots[i] && !placedSlots[i];
-        }
-        if (!hasPending)
-        {
-            return;
-        }
 
         for (int slot = 0; slot < pileCount; slot++)
         {
-            if (clearedSlots[slot] || placedSlots[slot])
+            if (clearedSlots[slot])
             {
                 continue;
             }
@@ -369,9 +318,30 @@ public sealed class SnowPileSpawner : MonoBehaviour
             pile.ConfigureSpawn(manager, requiredTasks[slot], clearCallbacks[slot]);
             pile.transform.SetPositionAndRotation(position, Quaternion.identity);
             occupiedPoints[slot] = pointIndex;
-            placedSlots[slot] = true;
             pile.gameObject.SetActive(true);
         }
+    }
+
+    /// <summary>
+    /// Порядок обхода точек на день: случайная перестановка. Seed выбирается в OnDayStarted,
+    /// поэтому каждый день раскладка новая, а в пределах дня (перезагрузка StationMain) — та же.
+    /// </summary>
+    private int[] BuildDayOrder(int seed)
+    {
+        int[] order = new int[spawnPoints.Count];
+        for (int i = 0; i < order.Length; i++)
+        {
+            order[i] = i;
+        }
+        System.Random random = new System.Random(seed);
+        for (int i = order.Length - 1; i > 0; i--)
+        {
+            int j = random.Next(i + 1);
+            int swap = order[i];
+            order[i] = order[j];
+            order[j] = swap;
+        }
+        return order;
     }
 
     /// <summary>Первая незанятая точка в случайном порядке дня.</summary>
@@ -450,7 +420,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
     private void OnPileCleared(int slot)
     {
         clearedSlots[slot] = true;
-        placedSlots[slot] = false;
         // Не SetActive(false) внутри завершающейся корутины. Renderer/Collider скрыты
         // самим интерактивом, объект переиспользуется на следующий DayStarted.
     }
