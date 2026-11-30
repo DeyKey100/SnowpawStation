@@ -10,9 +10,8 @@ using UnityEngine.SceneManagement;
 /// (если их нет — создаёт набор по умолчанию). Сугробов ровно столько, сколько требуют
 /// утренние задачи дня; точки каждый день выбираются случайно и к конкретным местам
 /// (дверь, колонка) не привязаны; в пределах дня выбранные места не меняются, в том числе
-/// после возврата из магазина. Работает ровно один экземпляр: в StationMain спавнер
-/// висит на GameSystems, и Day1WorldBootstrap добавляет его же на StoryDirector —
-/// без защиты каждый ставил бы свой комплект сугробов.
+/// после возврата из магазина. Спавнер создаётся на StoryDirector через Day1WorldBootstrap
+/// и не размещается в сцене.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class SnowPileSpawner : MonoBehaviour
@@ -52,8 +51,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
     };
     private const int DefaultTightCheckIndex = 0;
 
-    private static SnowPileSpawner activeInstance;
-
     private readonly Collider[] overlapResults = new Collider[64];
     private readonly List<GameObject> sceneRoots = new List<GameObject>();
     private readonly List<SnowPileInteractable> pool = new List<SnowPileInteractable>(MaxPileCount);
@@ -80,18 +77,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
 
     private void Awake()
     {
-        // Первый созданный спавнер остаётся, лишний отключается до OnEnable/Start,
-        // чтобы не завести второй пул и не подписаться на DayStarted.
-        if (activeInstance != null && activeInstance != this)
-        {
-            Debug.Log("[Snowpaw Station] SnowPileSpawner уже работает на объекте '" + activeInstance.name +
-                      "', дубль на '" + name + "' удалён.", this);
-            enabled = false;
-            Destroy(this);
-            return;
-        }
-        activeInstance = this;
-
         for (int i = 0; i < MaxPileCount; i++)
         {
             int slot = i;
@@ -134,10 +119,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (activeInstance == this)
-        {
-            activeInstance = null;
-        }
         if (manager != null)
         {
             manager.DayStarted -= OnDayStarted;
