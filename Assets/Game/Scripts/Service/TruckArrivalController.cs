@@ -39,8 +39,9 @@ public sealed class TruckArrivalController : MonoBehaviour
 
     // С какой стороны островка стоит здание заправки. Передние к нему колонки
     // встают только с внутренней стороны: пятачок между ними и входом узкий,
-    // и машина там перекрывает проход в магазин.
-    private static readonly Vector3 ShopSide = Vector3.left;
+    // и машина там перекрывает проход в магазин. После разворота станции на 180°
+    // магазин оказался в +X, поэтому и сторона теперь правая.
+    private static readonly Vector3 ShopSide = Vector3.right;
 
     // --- Характер движения. У каждой машины он свой: крейсерская скорость,
     // разгон и рывки выбираются случайно в этих пределах, поэтому две подряд
@@ -68,6 +69,15 @@ public sealed class TruckArrivalController : MonoBehaviour
     private Vector3 approachPoint;
     private Vector3 exitPoint;
     private Vector3 leavePoint;
+    private NpcCarRoute route;
+    private float routeDistance;
+
+    // Руль: машина поворачивает не «поворотом ломаной», а поворотом передних
+    // колёс — курс интегрируется велосипедной моделью (Ackermann).
+    private const float MaxSteerAngle = 0.60f;
+    private const float SteerRate = 2.6f;
+    private float steer;
+    private float wheelBase = 2.7f;
     private Vector3 bodyCenterOffset;
     private Vector3 bodySize;
     private Action arrived;
@@ -196,6 +206,12 @@ public sealed class TruckArrivalController : MonoBehaviour
         ConfigureModel(path, model);
         DisableEmbeddedCameras();
         DisableEmbeddedLights();
+        wheelBase = MeasureWheelBase();
+        steer = 0f;
+        if (wheelSpin != null)
+        {
+            wheelSpin.SetSteer(0f);
+        }
 
         // Точку остановки считаем от реальных габаритов модели: меш внутри fbx смещён,
         // из-за жёсткой константы корпус вставал прямо в колонку.
@@ -206,8 +222,16 @@ public sealed class TruckArrivalController : MonoBehaviour
         exitPoint = approachPoint - travelForward * StartDistance;
         // Отъезд — дальше по ходу движения: машина уезжает вперёд, без разворота.
         leavePoint = approachPoint + travelForward * DepartDistance;
-        truck.position = exitPoint;
-        lastPosition = exitPoint;
+
+        // Одна целая поездка: главная дорога → своя ветка → остановка у колонки →
+        // та же ветка дальше → главная дорога. Остановка — там, где маршрут
+        // проходит рядом с колонкой, а не в конце маршрута.
+        route = NpcCarRouteBuilder.Trip(approachPoint);
+        routeDistance = 0f;
+
+        Vector3 startPosition = route != null ? route.Start : exitPoint;
+        truck.position = startPosition;
+        lastPosition = startPosition;
 
         InteractionLock.Add("truck_arrival");
         motion = Motion.Arriving;
@@ -230,6 +254,8 @@ public sealed class TruckArrivalController : MonoBehaviour
         wheelSpin = null;
         wheelSnow = null;
         bodyPivot = null;
+        route = null;
+        routeDistance = 0f;
         InteractionLock.Remove("truck_arrival");
         motion = Motion.None;
     }
@@ -273,13 +299,23 @@ public sealed class TruckArrivalController : MonoBehaviour
         ConfigureModel(path, model);
         DisableEmbeddedCameras();
         DisableEmbeddedLights();
+        wheelBase = MeasureWheelBase();
+        steer = 0f;
+        if (wheelSpin != null)
+        {
+            wheelSpin.SetSteer(0f);
+        }
 
         approachPoint = ComputeApproachPoint(pump, travelForward);
         exitPoint = approachPoint - travelForward * StartDistance;
         leavePoint = approachPoint + travelForward * DepartDistance;
 
-        truck.position = approachPoint;
-        lastPosition = approachPoint;
+        // Маршрут нужен и после возвращения из магазина: машина уедет по нему же.
+        route = NpcCarRouteBuilder.Trip(approachPoint);
+        routeDistance = route != null ? route.StopDistance : 0f;
+        Vector3 parkedPosition = route != null ? route.Sample(route.StopDistance, out _) : approachPoint;
+        truck.position = parkedPosition;
+        lastPosition = parkedPosition;
         motion = Motion.Parked;
         settleTimer = 0f;
         return true;
@@ -293,6 +329,36 @@ public sealed class TruckArrivalController : MonoBehaviour
     {
         return Quaternion.LookRotation(forward, Vector3.up)
             * Quaternion.Euler(0f, NpcCarModels.YawOffset(modelPath), 0f);
+    }
+
+    /// <summary>
+    /// База машины (расстояние между осями) для велосипедной модели поворота.
+    /// Берём её по найденным колёсам: у разных моделей своя длина.
+    /// </summary>
+    private float MeasureWheelBase()
+    {
+        if (truck == null || wheelSpin == null || wheelSpin.Wheels == null || wheelSpin.Wheels.Length < 2)
+        {
+            return 2.7f;
+        }
+
+        float min = float.MaxValue;
+        float max = float.MinValue;
+        Transform[] wheels = wheelSpin.Wheels;
+        for (int i = 0; i < wheels.Length; i++)
+        {
+            if (wheels[i] == null)
+            {
+                continue;
+            }
+
+            float z = truck.InverseTransformPoint(wheels[i].position).z;
+            min = Mathf.Min(min, z);
+            max = Mathf.Max(max, z);
+        }
+
+        float span = max - min;
+        return span > 1.2f && span < 6.5f ? span : 2.7f;
     }
 
     /// <summary>
@@ -567,6 +633,13 @@ public sealed class TruckArrivalController : MonoBehaviour
 
         departed = onDeparted ?? departed;
         motion = Motion.Leaving;
+        // Маршрут тот же, что и при подъезде: машина продолжает ехать по своей
+        // ветке на север и покидает площадку по главной дороге.
+        if (route != null)
+        {
+            routeDistance = Mathf.Max(routeDistance, route.StopDistance);
+        }
+
         // Трогается не с нуля: водитель уже держал ногу на газе, пока расплачивался.
         speed = cruiseSpeed * 0.25f;
         lastSpeed = speed;
@@ -651,14 +724,27 @@ public sealed class TruckArrivalController : MonoBehaviour
 
         if (motion == Motion.Arriving)
         {
-            Vector3 toTarget = approachPoint - truck.position;
-            if (toTarget.sqrMagnitude <= ArriveTolerance * ArriveTolerance)
+            // Машина встаёт там, где маршрут проходит у колонки: это середина
+            // целой поездки, а не её конец.
+            float stopDistance = route != null ? route.StopDistance : routeDistance;
+            Vector3 arrivalTarget = route != null ? route.Sample(stopDistance, out _) : approachPoint;
+            bool reached = route == null
+                ? (arrivalTarget - truck.position).sqrMagnitude <= ArriveTolerance * ArriveTolerance
+                : routeDistance >= stopDistance - 0.35f;
+
+            if (reached)
             {
-                truck.position = approachPoint;
-                lastPosition = approachPoint;
+                truck.position = arrivalTarget;
+                lastPosition = arrivalTarget;
+                routeDistance = route != null ? stopDistance : 0f;
                 motion = Motion.Parked;
                 speed = 0f;
                 lastSpeed = 0f;
+                steer = 0f;
+                if (wheelSpin != null)
+                {
+                    wheelSpin.SetSteer(0f);
+                }
                 settleTimer = SettleDuration;
                 InteractionLock.Remove("truck_arrival");
                 Action arrivalCallback = arrived;
@@ -669,8 +755,14 @@ public sealed class TruckArrivalController : MonoBehaviour
             return;
         }
 
-        if ((truck.position - leavePoint).sqrMagnitude <= ArriveTolerance * ArriveTolerance)
+        bool gone = route != null
+            ? (truck.position - route.Sample(route.TotalLength, out _)).sqrMagnitude <= 1.0f
+            : (truck.position - leavePoint).sqrMagnitude <= ArriveTolerance * ArriveTolerance;
+
+        if (gone)
         {
+            route = null;
+            routeDistance = 0f;
             Destroy(truck.gameObject);
             truck = null;
             wheelSpin = null;
@@ -695,8 +787,115 @@ public sealed class TruckArrivalController : MonoBehaviour
             return;
         }
 
-        Vector3 target = motion == Motion.Arriving ? approachPoint : leavePoint;
         float desired = motion == Motion.Leaving ? cruiseSpeed * DepartSpeedBoost : cruiseSpeed;
+
+        // Если маршрут по дорогам есть — едем по нему, но поворачиваем рулём:
+        // маршрут задаёт только цель упреждения, а курс считается велосипедной
+        // моделью от угла передних колёс. Поэтому машина реально «рулит».
+        if (route != null && route.IsValid)
+        {
+            // При подъезде цель — остановка у колонки, при отъезде — конец маршрута.
+            float travelTarget = motion == Motion.Leaving ? route.TotalLength : route.StopDistance;
+            float remaining = Mathf.Max(0f, travelTarget - routeDistance);
+            float routeBraking = Mathf.Sqrt(2f * acceleration * Mathf.Max(remaining, 0.0001f));
+            speed = Mathf.MoveTowards(speed, Mathf.Min(desired, routeBraking), acceleration * dt);
+
+            // Скорость гасим в повороте: угол между касательными на участке
+            // упреждения даёт кривизну, а из неё — безопасную скорость.
+            Vector3 tangentNear = route.Sample(Mathf.Min(route.TotalLength, routeDistance + 2f), out _)
+                - route.Sample(routeDistance, out _);
+            Vector3 tangentFar = route.Sample(Mathf.Min(route.TotalLength, routeDistance + 8f), out _)
+                - route.Sample(Mathf.Min(route.TotalLength, routeDistance + 2f), out _);
+            tangentNear.y = 0f;
+            tangentFar.y = 0f;
+            if (tangentNear.sqrMagnitude > 0.01f && tangentFar.sqrMagnitude > 0.01f)
+            {
+                float bend = Vector3.Angle(tangentNear, tangentFar) * Mathf.Deg2Rad;
+                float curvature = bend / 6f;
+                if (curvature > 0.0005f)
+                {
+                    float cornerSpeed = Mathf.Sqrt(3.2f / curvature);
+                    speed = Mathf.Min(speed, cornerSpeed);
+                }
+            }
+
+            float lookAhead = Mathf.Clamp(3.5f + speed * 0.45f, 3.5f, 8f);
+            Vector3 aim = route.Sample(Mathf.Min(travelTarget, routeDistance + lookAhead), out _);
+            Vector3 local = truck.InverseTransformPoint(aim);
+            local.y = 0f;
+
+            float targetSteer = 0f;
+            if (local.sqrMagnitude > 0.25f && speed > 0.15f)
+            {
+                float alpha = Mathf.Atan2(local.x, local.z);
+                targetSteer = Mathf.Atan2(2f * wheelBase * Mathf.Sin(alpha), Mathf.Max(local.magnitude, 0.5f));
+            }
+
+            targetSteer = Mathf.Clamp(targetSteer, -MaxSteerAngle, MaxSteerAngle);
+            steer = Mathf.MoveTowards(steer, targetSteer, SteerRate * dt);
+
+            // Курс меняется от угла руля, а не от касательной ломаной.
+            float yawRate = wheelBase > 0.1f ? speed / wheelBase * Mathf.Tan(steer) : 0f;
+            truck.Rotate(0f, yawRate * Mathf.Rad2Deg * dt, 0f, Space.World);
+
+            Vector3 beforeRoute = truck.position;
+            Vector3 step = truck.forward * (speed * dt);
+            step.y = 0f;
+            truck.position += step;
+            routeDistance = Mathf.Min(travelTarget, routeDistance + step.magnitude);
+
+            // Прогресс по маршруту подтягиваем к ближайшей точке: в повороте
+            // машина срезает дугу и проходит меньше, чем длина ломаной, —
+            // без этого дистанция убегает вперёд и финиш срабатывает раньше.
+            float bestS = routeDistance;
+            float bestDist = float.MaxValue;
+            float fromS = Mathf.Max(0f, routeDistance - 2f);
+            float toS = Mathf.Min(travelTarget, routeDistance + 8f);
+            for (float s = fromS; s <= toS; s += 0.5f)
+            {
+                Vector3 q = route.Sample(s, out _);
+                float dx = q.x - truck.position.x;
+                float dz = q.z - truck.position.z;
+                float d = dx * dx + dz * dz;
+                if (d < bestDist)
+                {
+                    bestDist = d;
+                    bestS = s;
+                }
+            }
+
+            if (bestDist < 16f)
+            {
+                routeDistance = Mathf.Max(0f, bestS);
+            }
+
+            // Высота берётся с полотна маршрута: дорога, ветка, двор.
+            Vector3 onRoute = route.Sample(routeDistance, out _);
+            truck.position = new Vector3(truck.position.x, onRoute.y, truck.position.z);
+
+            if (routeDistance >= travelTarget - 0.02f)
+            {
+                truck.position = route.Sample(travelTarget, out _);
+            }
+
+            lastPosition = truck.position;
+
+            if (wheelSpin != null)
+            {
+                float routeTravelled = Vector3.Distance(beforeRoute, truck.position);
+                wheelSpin.Advance(routeTravelled);
+                wheelSpin.SetSteer(steer * Mathf.Rad2Deg);
+                if (wheelSnow != null)
+                {
+                    Vector3 routeVelocity = dt > 0.0001f ? (truck.position - beforeRoute) / dt : Vector3.zero;
+                    wheelSnow.Advance(routeTravelled, routeVelocity);
+                }
+            }
+
+            return;
+        }
+
+        Vector3 target = motion == Motion.Arriving ? approachPoint : leavePoint;
 
         // Разгон не мгновенный: машина набирает ход и так же плавно гасит его у колонки.
         float distanceLeft = Vector3.Distance(truck.position, target);

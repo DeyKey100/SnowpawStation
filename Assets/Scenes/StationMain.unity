@@ -431,6 +431,572 @@ CapsuleCollider:
   m_Height: 4
   m_Direction: 1
   m_Center: {x: 0, y: 2, z: 0}
+--- !u!1 &7392587
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7392590}
+  - component: {fileID: 7392589}
+  - component: {fileID: 7392588}
+  m_Layer: 0
+  m_Name: CarRoute_road1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &7392588
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7392587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b977d2e66295d154a918337c08be0680, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lift: 0.02
+--- !u!114 &7392589
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7392587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Spline:
+    m_EditModeType: 1
+    m_Knots: []
+    m_MetaData: []
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Splines:
+  - m_EditModeType: 1
+    m_Knots:
+    - Position:
+        x: -37.594162
+        y: 0.77500004
+        z: 45.176853
+      TangentIn:
+        x: -0.20028351
+        y: -0
+        z: 1.0612628
+      TangentOut:
+        x: 0.20028351
+        y: 0
+        z: -1.0612628
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -36.481476
+        y: 0.77500004
+        z: 39.28095
+      TangentIn:
+        x: -0.40368578
+        y: -0
+        z: 2.1219234
+      TangentOut:
+        x: 0.40368578
+        y: 0
+        z: -2.1219234
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -35.351463
+        y: 0.77500004
+        z: 33.38839
+      TangentIn:
+        x: -0.37678576
+        y: -0
+        z: 2.126371
+      TangentOut:
+        x: 0.37678576
+        y: 0
+        z: -2.126371
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -34.38822
+        y: 0.77500004
+        z: 27.467777
+      TangentIn:
+        x: -0.5714978
+        y: 0.02458692
+        z: 2.0354161
+      TangentOut:
+        x: 0.5714978
+        y: -0.02458692
+        z: -2.0354161
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -32.176476
+        y: 0.63840604
+        z: 22.080523
+      TangentIn:
+        x: -0.9967944
+        y: 0.044100013
+        z: 1.8614212
+      TangentOut:
+        x: 0.9967944
+        y: -0.044100013
+        z: -1.8614212
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -28.850475
+        y: 0.53
+        z: 17.126549
+      TangentIn:
+        x: -1.208287
+        y: 0.019513093
+        z: 1.7800506
+      TangentOut:
+        x: 1.208287
+        y: -0.019513093
+        z: -1.7800506
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -25.46377
+        y: 0.53
+        z: 12.191353
+      TangentIn:
+        x: -1.0497372
+        y: -0
+        z: 1.8481604
+      TangentOut:
+        x: 1.0497372
+        y: 0
+        z: -1.8481604
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -23.018602
+        y: 0.53
+        z: 6.858991
+      TangentIn:
+        x: -0.57331127
+        y: -0
+        z: 2.0255742
+      TangentOut:
+        x: 0.57331127
+        y: 0
+        z: -2.0255742
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -22.278708
+        y: 0.53
+        z: 0.93816274
+      TangentIn:
+        x: -0.053874552
+        y: -0
+        z: 2.1384144
+      TangentOut:
+        x: 0.053874552
+        y: 0
+        z: -2.1384144
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -22.7193
+        y: 0.53
+        z: -5.0210876
+      TangentIn:
+        x: 0.45955744
+        y: -0
+        z: 2.071469
+      TangentOut:
+        x: -0.45955744
+        y: 0
+        z: -2.071469
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -24.831804
+        y: 0.53
+        z: -10.569999
+      TangentIn:
+        x: 1.1212565
+        y: -0
+        z: 1.7655321
+      TangentOut:
+        x: -1.1212565
+        y: 0
+        z: -1.7655321
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -28.948502
+        y: 0.53
+        z: -14.829599
+      TangentIn:
+        x: 1.6068834
+        y: -0
+        z: 1.41031
+      TangentOut:
+        x: -1.6068834
+        y: 0
+        z: -1.41031
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -33.758934
+        y: 0.53
+        z: -18.405054
+      TangentIn:
+        x: 1.82204
+        y: -0.01505995
+        z: 1.1381394
+      TangentOut:
+        x: -1.82204
+        y: 0.01505995
+        z: -1.1381394
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -39.070946
+        y: 0.61366636
+        z: -21.152596
+      TangentIn:
+        x: 1.6483723
+        y: -0.044100013
+        z: 1.2592189
+      TangentOut:
+        x: -1.6483723
+        y: 0.044100013
+        z: -1.2592189
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -42.916557
+        y: 0.77500004
+        z: -25.400715
+      TangentIn:
+        x: 1.1465504
+        y: -0.029040063
+        z: 1.7428361
+      TangentOut:
+        x: -1.1465504
+        y: 0.029040063
+        z: -1.7428361
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -45.44067
+        y: 0.77500004
+        z: -30.835018
+      TangentIn:
+        x: 0.9504492
+        y: -0
+        z: 1.9372543
+      TangentOut:
+        x: -0.9504492
+        y: 0
+        z: -1.9372543
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -48.19683
+        y: 0.77500004
+        z: -36.16324
+      TangentIn:
+        x: 1.0331358
+        y: -0
+        z: 1.8959513
+      TangentOut:
+        x: -1.0331358
+        y: 0
+        z: -1.8959513
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -51.180313
+        y: 0.77500004
+        z: -41.36808
+      TangentIn:
+        x: 1.1059854
+        y: -0
+        z: 1.8547491
+      TangentOut:
+        x: -1.1059854
+        y: 0
+        z: -1.8547491
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -54.341194
+        y: 0.77500004
+        z: -46.4674
+      TangentIn:
+        x: 1.1646895
+        y: -0
+        z: 1.8186239
+      TangentOut:
+        x: -1.1646895
+        y: 0
+        z: -1.8186239
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -57.65081
+        y: 0.77500004
+        z: -51.471546
+      TangentIn:
+        x: 1.2261965
+        y: -0
+        z: 1.7773998
+      TangentOut:
+        x: -1.2261965
+        y: 0
+        z: -1.7773998
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -61.153397
+        y: 0.77500004
+        z: -56.341843
+      TangentIn:
+        x: 1.2918344
+        y: -0
+        z: 1.7303872
+      TangentOut:
+        x: -1.2918344
+        y: 0
+        z: -1.7303872
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -64.82767
+        y: 0.77500004
+        z: -61.08481
+      TangentIn:
+        x: 1.337808
+        y: -0
+        z: 1.6956354
+      TangentOut:
+        x: -1.337808
+        y: 0
+        z: -1.6956354
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -68.58566
+        y: 0.77500004
+        z: -65.76204
+      TangentIn:
+        x: 0.9032355
+        y: -0
+        z: 1.1214776
+      TangentOut:
+        x: -0.9032355
+        y: 0
+        z: -1.1214776
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -69.84564
+        y: 0.77500004
+        z: -67.31524
+      TangentIn:
+        x: 0.22679627
+        y: -0
+        z: 0.27957597
+      TangentOut:
+        x: -0.22679627
+        y: 0
+        z: -0.27957597
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    m_MetaData:
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Knots:
+    m_KnotsLink: []
+--- !u!4 &7392590
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7392587}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &7833402
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25279,6 +25845,632 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2124738118147263068, guid: 53ba915987f8b5341b2c607ac779c19d, type: 3}
   m_PrefabInstance: {fileID: 400874022}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &406688544
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 406688547}
+  - component: {fileID: 406688546}
+  - component: {fileID: 406688545}
+  m_Layer: 0
+  m_Name: CarRoute_road3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &406688545
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406688544}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b977d2e66295d154a918337c08be0680, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lift: 0.02
+--- !u!114 &406688546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406688544}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Spline:
+    m_EditModeType: 1
+    m_Knots: []
+    m_MetaData: []
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Splines:
+  - m_EditModeType: 1
+    m_Knots:
+    - Position:
+        x: -37.594162
+        y: 0.77500004
+        z: 45.176853
+      TangentIn:
+        x: -0.20028351
+        y: -0
+        z: 1.0612628
+      TangentOut:
+        x: 0.20028351
+        y: 0
+        z: -1.0612628
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -36.481476
+        y: 0.77500004
+        z: 39.28095
+      TangentIn:
+        x: -0.40368578
+        y: -0
+        z: 2.1219234
+      TangentOut:
+        x: 0.40368578
+        y: 0
+        z: -2.1219234
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -35.351463
+        y: 0.77500004
+        z: 33.38839
+      TangentIn:
+        x: -0.3759412
+        y: -0
+        z: 2.1265776
+      TangentOut:
+        x: 0.3759412
+        y: 0
+        z: -2.1265776
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -34.392914
+        y: 0.77500004
+        z: 27.466629
+      TangentIn:
+        x: -0.43407875
+        y: 0.022829536
+        z: 2.0990164
+      TangentOut:
+        x: 0.43407875
+        y: -0.022829536
+        z: -2.0990164
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -32.939915
+        y: 0.6481693
+        z: 21.727188
+      TangentIn:
+        x: -1.0958568
+        y: 0.044100013
+        z: 1.6267636
+      TangentOut:
+        x: 1.0958568
+        y: -0.044100013
+        z: -1.6267636
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -28.304821
+        y: 0.53
+        z: 18.429054
+      TangentIn:
+        x: -1.7952385
+        y: 0.021270476
+        z: 1.0691135
+      TangentOut:
+        x: 1.7952385
+        y: -0.021270476
+        z: -1.0691135
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -22.966368
+        y: 0.53
+        z: 15.787669
+      TangentIn:
+        x: -1.7886516
+        y: -0
+        z: 1.1600811
+      TangentOut:
+        x: 1.7886516
+        y: 0
+        z: -1.1600811
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -18.367868
+        y: 0.53
+        z: 11.984159
+      TangentIn:
+        x: -1.3142172
+        y: -0
+        z: 1.626733
+      TangentOut:
+        x: 1.3142172
+        y: 0
+        z: -1.626733
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -15.665161
+        y: 0.53
+        z: 6.750264
+      TangentIn:
+        x: -0.5669548
+        y: -0
+        z: 2.0115874
+      TangentOut:
+        x: 0.5669548
+        y: 0
+        z: -2.0115874
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -15.21812
+        y: 0.53
+        z: 0.80867344
+      TangentIn:
+        x: 0.038119316
+        y: 0
+        z: 2.1513267
+      TangentOut:
+        x: -0.02188015
+        y: 0
+        z: -2.1486735
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -15.364
+        y: 0.53
+        z: -5.183
+      TangentIn:
+        x: 0.051751137
+        y: 0
+        z: 2.1532161
+      TangentOut:
+        x: -0.22967075
+        y: 0
+        z: -2.137149
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -16.494068
+        y: 0.53
+        z: -11.064377
+      TangentIn:
+        x: 0.73976856
+        y: -0
+        z: 1.9508911
+      TangentOut:
+        x: -0.73976856
+        y: 0
+        z: -1.9508911
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -19.541576
+        y: 0.53
+        z: -16.0215
+      TangentIn:
+        x: 1.4118407
+        y: -0
+        z: 1.5201948
+      TangentOut:
+        x: -1.4118407
+        y: 0
+        z: -1.5201948
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -24.337627
+        y: 0.53
+        z: -19.509903
+      TangentIn:
+        x: 1.9022512
+        y: -0
+        z: 0.8893014
+      TangentOut:
+        x: -1.9022512
+        y: 0
+        z: -0.8893014
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -30.109638
+        y: 0.53
+        z: -20.962063
+      TangentIn:
+        x: 2.1051674
+        y: -0
+        z: 0.38985914
+      TangentOut:
+        x: -2.1051674
+        y: 0
+        z: -0.38985914
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -36.033
+        y: 0.53
+        z: -21.675787
+      TangentIn:
+        x: 2.0254745
+        y: -0.029066617
+        z: 0.49339876
+      TangentOut:
+        x: -2.0254745
+        y: 0.029066617
+        z: -0.49339876
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -41.362274
+        y: 0.6914812
+        z: -23.703167
+      TangentIn:
+        x: 1.5130949
+        y: -0.044100013
+        z: 1.2717977
+      TangentOut:
+        x: -1.5130949
+        y: 0.044100013
+        z: -1.2717977
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -44.439083
+        y: 0.77500004
+        z: -28.74133
+      TangentIn:
+        x: 1.0327946
+        y: -0.015033396
+        z: 1.8745086
+      TangentOut:
+        x: -1.0327946
+        y: 0.015033396
+        z: -1.8745086
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -47.10002
+        y: 0.77500004
+        z: -34.117104
+      TangentIn:
+        x: 1.0014073
+        y: -0
+        z: 1.912693
+      TangentOut:
+        x: -1.0014073
+        y: 0
+        z: -1.912693
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -50.002457
+        y: 0.77500004
+        z: -39.3674
+      TangentIn:
+        x: 1.079853
+        y: -0
+        z: 1.8699734
+      TangentOut:
+        x: -1.079853
+        y: 0
+        z: -1.8699734
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -53.099205
+        y: 0.77500004
+        z: -44.505844
+      TangentIn:
+        x: 1.1430684
+        y: -0
+        z: 1.8322538
+      TangentOut:
+        x: -1.1430684
+        y: 0
+        z: -1.8322538
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -56.352837
+        y: 0.77500004
+        z: -49.54659
+      TangentIn:
+        x: 1.201024
+        y: -0
+        z: 1.794682
+      TangentOut:
+        x: -1.201024
+        y: 0
+        z: -1.794682
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -59.77156
+        y: 0.77500004
+        z: -54.4763
+      TangentIn:
+        x: 1.2670841
+        y: -0
+        z: 1.7484227
+      TangentOut:
+        x: -1.2670841
+        y: 0
+        z: -1.7484227
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -63.392193
+        y: 0.77500004
+        z: -59.260048
+      TangentIn:
+        x: 1.3237318
+        y: -0
+        z: 1.7064934
+      TangentOut:
+        x: -1.3237318
+        y: 0
+        z: -1.7064934
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -67.125626
+        y: 0.77500004
+        z: -63.956818
+      TangentIn:
+        x: 1.3512148
+        y: -0
+        z: 1.6851106
+      TangentOut:
+        x: -1.3512148
+        y: 0
+        z: -1.6851106
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -70.89894
+        y: 0.77500004
+        z: -68.62177
+      TangentIn:
+        x: 0.7920937
+        y: -0
+        z: 0.97988576
+      TangentOut:
+        x: -0.7920937
+        y: 0
+        z: -0.97988576
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -71.526146
+        y: 0.77500004
+        z: -69.40063
+      TangentIn:
+        x: 0.11289688
+        y: -0
+        z: 0.14019379
+      TangentOut:
+        x: -0.11289688
+        y: 0
+        z: -0.14019379
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    m_MetaData:
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Knots:
+    m_KnotsLink: []
+--- !u!4 &406688547
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406688544}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &407145968
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -60721,6 +61913,592 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 75215406341803021, guid: 2f1cdcdc0c34bf341bff093ca5f6462a, type: 3}
   m_PrefabInstance: {fileID: 980701287}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &982579870
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 982579873}
+  - component: {fileID: 982579872}
+  - component: {fileID: 982579871}
+  m_Layer: 0
+  m_Name: CarRoute_road2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &982579871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982579870}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b977d2e66295d154a918337c08be0680, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lift: 0.02
+--- !u!114 &982579872
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982579870}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Spline:
+    m_EditModeType: 1
+    m_Knots: []
+    m_MetaData: []
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Splines:
+  - m_EditModeType: 1
+    m_Knots:
+    - Position:
+        x: -37.594162
+        y: 0.77500004
+        z: 45.176853
+      TangentIn:
+        x: -0.20028351
+        y: -0
+        z: 1.0612628
+      TangentOut:
+        x: 0.20028351
+        y: 0
+        z: -1.0612628
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -36.481476
+        y: 0.77500004
+        z: 39.28095
+      TangentIn:
+        x: -0.40368578
+        y: -0
+        z: 2.1219234
+      TangentOut:
+        x: 0.40368578
+        y: 0
+        z: -2.1219234
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -35.351463
+        y: 0.77500004
+        z: 33.38839
+      TangentIn:
+        x: -0.37626252
+        y: -0
+        z: 2.126513
+      TangentOut:
+        x: 0.37626252
+        y: 0
+        z: -2.126513
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -34.39113
+        y: 0.77500004
+        z: 27.466988
+      TangentIn:
+        x: -0.49715814
+        y: 0.024514705
+        z: 2.0729272
+      TangentOut:
+        x: 0.49715814
+        y: -0.024514705
+        z: -2.0729272
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -32.589474
+        y: 0.63880724
+        z: 21.872128
+      TangentIn:
+        x: -1.1257578
+        y: 0.044100013
+        z: 1.7028933
+      TangentOut:
+        x: 1.1257578
+        y: -0.044100013
+        z: -1.7028933
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -28.136919
+        y: 0.53
+        z: 18.00647
+      TangentIn:
+        x: -1.6052194
+        y: 0.019585308
+        z: 1.4135817
+      TangentOut:
+        x: 1.6052194
+        y: -0.019585308
+        z: -1.4135817
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -23.671589
+        y: 0.53
+        z: 14.018896
+      TangentIn:
+        x: -1.4373575
+        y: -0
+        z: 1.5802771
+      TangentOut:
+        x: 1.4373575
+        y: 0
+        z: -1.5802771
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -20.1516
+        y: 0.53
+        z: 9.227153
+      TangentIn:
+        x: -0.95291364
+        y: -0
+        z: 1.8860669
+      TangentOut:
+        x: 0.95291364
+        y: 0
+        z: -1.8860669
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -18.377625
+        y: 0.53
+        z: 3.5407472
+      TangentIn:
+        x: -0.38081464
+        y: -0
+        z: 2.0979927
+      TangentOut:
+        x: 0.2276249
+        y: 0
+        z: -2.120747
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -18.036
+        y: 0.53
+        z: -2.96
+      TangentIn:
+        x: 0.063999176
+        y: 0
+        z: 2.131
+      TangentOut:
+        x: -0.024000168
+        y: 0
+        z: -2.13
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -19.176386
+        y: 0.53
+        z: -8.265609
+      TangentIn:
+        x: 0.7881029
+        y: -0
+        z: 1.9464535
+      TangentOut:
+        x: -0.7881029
+        y: 0
+        z: -1.9464535
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -22.414312
+        y: 0.53
+        z: -13.241992
+      TangentIn:
+        x: 1.4083753
+        y: -0
+        z: 1.5812281
+      TangentOut:
+        x: -1.4083753
+        y: 0
+        z: -1.5812281
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -27.000692
+        y: 0.53
+        z: -17.050209
+      TangentIn:
+        x: 1.7995994
+        y: -0
+        z: 1.1369402
+      TangentOut:
+        x: -1.7995994
+        y: 0
+        z: -1.1369402
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -32.412086
+        y: 0.53
+        z: -19.558327
+      TangentIn:
+        x: 2.000132
+        y: -0.00633747
+        z: 0.78354084
+      TangentOut:
+        x: -2.000132
+        y: 0.00633747
+        z: -0.78354084
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -38.112537
+        y: 0.56520814
+        z: -21.403214
+      TangentIn:
+        x: 1.8375438
+        y: -0.044086043
+        z: 0.98081785
+      TangentOut:
+        x: -1.8375438
+        y: 0.044086043
+        z: -0.98081785
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -42.620663
+        y: 0.77492243
+        z: -25.007315
+      TangentIn:
+        x: 1.2798634
+        y: -0.037762545
+        z: 1.6168872
+      TangentOut:
+        x: -1.2798634
+        y: 0.037762545
+        z: -1.6168872
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -45.22289
+        y: 0.77500004
+        z: -30.38592
+      TangentIn:
+        x: 0.9607434
+        y: -0.0000139689455
+        z: 1.9291584
+      TangentOut:
+        x: -0.9607434
+        y: 0.0000139689455
+        z: -1.9291584
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -47.958126
+        y: 0.77500004
+        z: -35.72486
+      TangentIn:
+        x: 1.0263723
+        y: -0
+        z: 1.8995852
+      TangentOut:
+        x: -1.0263723
+        y: 0
+        z: -1.8995852
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -50.924957
+        y: 0.77500004
+        z: -40.93917
+      TangentIn:
+        x: 1.1005892
+        y: -0
+        z: 1.857933
+      TangentOut:
+        x: -1.1005892
+        y: 0
+        z: -1.857933
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -54.07251
+        y: 0.77500004
+        z: -46.04671
+      TangentIn:
+        x: 1.1600863
+        y: -0
+        z: 1.821558
+      TangentOut:
+        x: -1.1600863
+        y: 0
+        z: -1.821558
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -57.36988
+        y: 0.77500004
+        z: -51.058937
+      TangentIn:
+        x: 1.2206813
+        y: -0
+        z: 1.7812251
+      TangentOut:
+        x: -1.2206813
+        y: 0
+        z: -1.7812251
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -60.854073
+        y: 0.77500004
+        z: -55.942406
+      TangentIn:
+        x: 1.2866405
+        y: -0
+        z: 1.7341975
+      TangentOut:
+        x: -1.2866405
+        y: 0
+        z: -1.7341975
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -64.51788
+        y: 0.77500004
+        z: -60.693367
+      TangentIn:
+        x: 1.3349364
+        y: -0
+        z: 1.6975127
+      TangentOut:
+        x: -1.3349364
+        y: 0
+        z: -1.6975127
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -68.270386
+        y: 0.77500004
+        z: -65.37303
+      TangentIn:
+        x: 1.0844399
+        y: -0
+        z: 1.3467247
+      TangentOut:
+        x: -1.0844399
+        y: 0
+        z: -1.3467247
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    - Position:
+        x: -70.54255
+        y: 0.77500004
+        z: -68.17517
+      TangentIn:
+        x: 0.40898943
+        y: -0
+        z: 0.5043851
+      TangentOut:
+        x: -0.40898943
+        y: 0
+        z: -0.5043851
+      Rotation:
+        value:
+          x: 0
+          y: 0
+          z: 0
+          w: 1
+    m_MetaData:
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    - Mode: 4
+      Tension: 0.5
+    m_Closed: 0
+    m_IntData:
+      m_Data: []
+    m_FloatData:
+      m_Data: []
+    m_Float4Data:
+      m_Data: []
+    m_ObjectData:
+      m_Data: []
+  m_Knots:
+    m_KnotsLink: []
+--- !u!4 &982579873
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982579870}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &983659783
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -136641,3 +138419,6 @@ SceneRoots:
   - {fileID: 836226358}
   - {fileID: 1670880238}
   - {fileID: 1565746972}
+  - {fileID: 7392590}
+  - {fileID: 982579873}
+  - {fileID: 406688547}

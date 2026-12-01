@@ -28,10 +28,15 @@ public sealed class CarWheelSpin : MonoBehaviour
 
     private Transform body;
     private Transform[] wheels;
+    private Transform[] frontWheels;
     private float radius = DefaultWheelRadius;
+    private float steerAngle;
 
     /// <summary>Сколько колёс удалось найти (0 — модель без отдельных колёс).</summary>
     public int WheelCount => wheels != null ? wheels.Length : 0;
+
+    /// <summary>Передние колёса, которыми машина рулит (может быть пусто).</summary>
+    public Transform[] FrontWheels => frontWheels;
 
     /// <summary>Радиус колеса, метры (по нему считается угол поворота).</summary>
     public float WheelRadius => radius;
@@ -85,6 +90,30 @@ public sealed class CarWheelSpin : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Повернуть передние колёса на угол руля (градусы, плюс — вправо).
+    /// Колёса крутятся вокруг вертикали машины: накатанный угол катания при этом
+    /// сохраняется, потому что доворот идёт дельтой от предыдущего положения.
+    /// </summary>
+    public void SetSteer(float degrees)
+    {
+        float delta = degrees - steerAngle;
+        steerAngle = degrees;
+        if (frontWheels == null || frontWheels.Length == 0 || Mathf.Abs(delta) < 0.02f)
+        {
+            return;
+        }
+
+        for (int i = 0; i < frontWheels.Length; i++)
+        {
+            Transform wheel = frontWheels[i];
+            if (wheel != null)
+            {
+                wheel.Rotate(Vector3.up, delta, Space.World);
+            }
+        }
+    }
+
     private void Build(Transform carRoot, string assetPath)
     {
         body = carRoot;
@@ -120,6 +149,26 @@ public sealed class CarWheelSpin : MonoBehaviour
 
         wheels = found.ToArray();
         radius = wheels.Length > 0 ? MeasureRadius(wheels[0]) : DefaultWheelRadius;
+
+        // Передние — те, что стоят впереди корня по локальной оси Z (модели
+        // из NpcCars смотрят носом в +Z). Ими и рулим.
+        List<Transform> front = new List<Transform>();
+        for (int i = 0; i < wheels.Length; i++)
+        {
+            if (wheels[i] == null)
+            {
+                continue;
+            }
+
+            Vector3 local = carRoot.InverseTransformPoint(wheels[i].position);
+            if (local.z > 0.05f)
+            {
+                front.Add(wheels[i]);
+            }
+        }
+
+        frontWheels = front.ToArray();
+        steerAngle = 0f;
     }
 
     private static Transform FindByName(Transform[] all, string name)
