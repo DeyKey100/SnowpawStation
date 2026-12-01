@@ -258,7 +258,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6188541686207102565, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 0.23
       objectReference: {fileID: 0}
     - target: {fileID: 6188541686207102565, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
       propertyPath: m_LocalPosition.y
@@ -975,7 +975,7 @@ Transform:
   m_GameObject: {fileID: 1095404039}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.119, y: 0, z: 0}
+  m_LocalPosition: {x: -2.119, y: 0, z: -1.6700001}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1343,7 +1343,7 @@ MonoBehaviour:
   plateWorldOffsetY: 1.6
   targetSceneName: GasStationInterior
   movePlayerToSpawn: 1
-  spawnPosition: {x: 6.6, y: 0.25, z: -13.2}
+  spawnPosition: {x: 7.5, y: 0.25, z: -14}
   spawnYaw: 0
   playerTag: Player
   activateDistance: 1
@@ -1358,7 +1358,7 @@ Transform:
   m_GameObject: {fileID: 1331789012}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 1.083}
+  m_LocalPosition: {x: 0.227, y: 0, z: 1.083}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2205,7 +2205,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4177397144363568909, guid: 16d9f3eceb4331c49968006569d3b3c4, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 0.227
       objectReference: {fileID: 0}
     - target: {fileID: 4177397144363568909, guid: 16d9f3eceb4331c49968006569d3b3c4, type: 3}
       propertyPath: m_LocalPosition.y
@@ -2341,7 +2341,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6320497307936975758, guid: 788a1d5e07d0e524084525684cb6770e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -1.6700001
       objectReference: {fileID: 0}
     - target: {fileID: 6320497307936975758, guid: 788a1d5e07d0e524084525684cb6770e, type: 3}
       propertyPath: m_LocalRotation.w
@@ -2465,7 +2465,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6365285646324954619, guid: 019938696b5a5bd4bb81c2a3b874daf6, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.59
+      value: -2.26
       objectReference: {fileID: 0}
     - target: {fileID: 6365285646324954619, guid: 019938696b5a5bd4bb81c2a3b874daf6, type: 3}
       propertyPath: m_LocalRotation.w
@@ -2701,7 +2701,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 8886837229628858744, guid: 4692765fb2b9fc9478bf6eb9b009dfd2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.59
+      value: -0.36299998
       objectReference: {fileID: 0}
     - target: {fileID: 8886837229628858744, guid: 4692765fb2b9fc9478bf6eb9b009dfd2, type: 3}
       propertyPath: m_LocalPosition.y
