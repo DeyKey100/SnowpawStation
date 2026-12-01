@@ -100,7 +100,7 @@ public sealed class PauseMenu : MonoBehaviour
         }
 
         if (AdminPanel.IsOpen || RadioMusicUI.BlocksPauseInput || FuelingMinigame.BlocksPauseInput ||
-            !IsEscapePressed())
+            SnowClearingMinigame.BlocksPauseInput || !IsEscapePressed())
         {
             return;
         }

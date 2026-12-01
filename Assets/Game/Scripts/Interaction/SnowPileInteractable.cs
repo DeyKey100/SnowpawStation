@@ -1,4 +1,4 @@
-using System.Collections;
+using System;
 using UnityEngine;
 
 [ExecuteAlways]
@@ -11,39 +11,73 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
     [SerializeField] private MeshFilter snowMeshFilter;
 
     [Header("Clearing")]
-    [SerializeField, Min(0.1f)] private float clearingDuration = 1.25f;
     [SerializeField, Min(0f)] private float sinkDistance = 0.08f;
     [SerializeField] private AnimationCurve clearingEase = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
     [SerializeField, Range(8, 24)] private int moundSegments = 12;
     [SerializeField, Range(2, 6)] private int moundRings = 4;
 
+    [Header("Minigame")]
+    [SerializeField] private SnowClearingSettings clearingSettings = new SnowClearingSettings();
+
     private Transform visualTransform;
     private Vector3 initialLocalPosition;
     private Vector3 initialLocalScale;
-    private Coroutine clearingRoutine;
-    private bool cleared;
-    private bool initialized;
-    private DayLoopManager spawnManager;
-    private string assignedTaskId;
-    private System.Action onCleared;
     private Vector3 animationStartLocalPosition;
     private Vector3 animationStartLocalScale;
+    private float baseY;
+    private bool initialized;
+    private bool hasPoseSnapshot;
+
+    private DayLoopManager spawnManager;
+    private string assignedTaskId;
+    private Action onCleared;
+
+    private float clearedFraction;
+    private float visualClearedFraction;
+    private float shrinkStartFraction;
+    private float shrinkElapsed;
+    private bool cleared;
+    private bool minigameActive;
+    private bool finishingAfterShrink;
     private SnowPileClearingEffects clearingEffects;
-    private const int ClearingStrokeCount = 3;
+
+    private SnowClearingSettings Settings => clearingSettings ??= new SnowClearingSettings();
+
+    public bool IsClearedOrFinishing => cleared || finishingAfterShrink;
+    public float RemainingFraction => Mathf.Clamp01(1f - clearedFraction);
 
     public bool CanInteractNow => Application.IsPlaying(gameObject) && isActiveAndEnabled &&
-        !cleared && clearingRoutine == null && GameState.HasShovel &&
+        !cleared && !minigameActive && !finishingAfterShrink && GameState.HasShovel &&
         CanClearDuringCurrentPhase() && IsUnlocked();
 
     private void Awake()
     {
         EnsureMoundMesh();
-        if (!Application.IsPlaying(gameObject))
+        if (Application.IsPlaying(gameObject))
         {
-            return;
+            EnsureInitialized();
+        }
+    }
+
+    private void OnValidate()
+    {
+        EnsureMoundMesh();
+    }
+
+    [ContextMenu("Rebuild Snow Mound Mesh")]
+    private void RebuildMoundMesh()
+    {
+        EnsureMoundMesh(forceRebuild: true);
+    }
+
+    private void EnsureMoundMesh(bool forceRebuild = false)
+    {
+        if (snowMeshFilter == null)
+        {
+            TryGetComponent(out snowMeshFilter);
         }
 
-        EnsureInitialized();
+        SnowMoundMeshBuilder.EnsureMesh(snowMeshFilter, moundSegments, moundRings, forceRebuild);
     }
 
     private void EnsureInitialized()
@@ -70,7 +104,7 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
     }
 
     /// <summary>Configure an inactive pooled pile BEFORE moving it to its spawn point.</summary>
-    public void ConfigureSpawn(DayLoopManager manager, string assignedTaskId, System.Action onCleared)
+    public void ConfigureSpawn(DayLoopManager manager, string assignedTaskId, Action onCleared)
     {
         if (!Application.IsPlaying(gameObject))
         {
@@ -92,179 +126,16 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
         }
 
         EnsureInitialized();
-        if (clearingRoutine != null)
-        {
-            StopCoroutine(clearingRoutine);
-            clearingRoutine = null;
-        }
-
+        CancelMinigameIfActive();
         clearingEffects?.Reset();
         cleared = false;
-        visualTransform.localPosition = initialLocalPosition;
-        visualTransform.localScale = initialLocalScale;
-
-        if (snowRenderer != null)
-        {
-            snowRenderer.enabled = true;
-        }
-        if (snowCollider != null)
-        {
-            snowCollider.enabled = true;
-        }
-    }
-
-    private void OnValidate()
-    {
-        EnsureMoundMesh();
-    }
-
-    private const string MoundMeshName = "SnowPile_Mound_v3";
-
-    private void EnsureMoundMesh()
-    {
-        if (snowMeshFilter == null)
-        {
-            snowMeshFilter = GetComponent<MeshFilter>();
-        }
-
-        if (snowMeshFilter == null)
-        {
-            return;
-        }
-
-        Mesh moundMesh = snowMeshFilter.sharedMesh;
-        if (moundMesh != null && moundMesh.name == MoundMeshName)
-        {
-            return;
-        }
-
-        moundMesh = CreateMoundMesh();
-        moundMesh.name = MoundMeshName;
-        snowMeshFilter.sharedMesh = moundMesh;
-    }
-
-    [ContextMenu("Rebuild Snow Mound Mesh")]
-    private void RebuildMoundMesh()
-    {
-        if (snowMeshFilter == null)
-        {
-            snowMeshFilter = GetComponent<MeshFilter>();
-        }
-
-        if (snowMeshFilter == null)
-        {
-            return;
-        }
-
-        snowMeshFilter.sharedMesh = null;
-        EnsureMoundMesh();
-    }
-
-    private Mesh CreateMoundMesh()
-    {
-        int segments = Mathf.Clamp(moundSegments, 8, 24);
-        int rings = Mathf.Clamp(moundRings, 2, 6);
-        int vertexCount = rings * segments + 2;
-        Vector3[] vertices = new Vector3[vertexCount];
-        Vector2[] uv = new Vector2[vertexCount];
-        int[] triangles = new int[rings * segments * 6];
-
-        int vertexIndex = 0;
-        for (int ring = 0; ring < rings; ring++)
-        {
-            float normalizedHeight = (float)ring / rings;
-            float domeHeight = Mathf.Sin(normalizedHeight * Mathf.PI * 0.5f);
-            float height = Mathf.Lerp(-0.5f, 0.5f, domeHeight);
-            float radius = 0.5f * Mathf.Sqrt(Mathf.Max(0f, 1f - domeHeight * domeHeight));
-
-            for (int segment = 0; segment < segments; segment++)
-            {
-                float angle = segment * Mathf.PI * 2f / segments;
-                float irregularity = 1f + 0.035f * Mathf.Sin(segment * 3.17f + ring * 1.41f);
-                vertices[vertexIndex] = new Vector3(
-                    Mathf.Cos(angle) * radius * irregularity,
-                    height,
-                    Mathf.Sin(angle) * radius * irregularity);
-                uv[vertexIndex] = new Vector2(segment / (float)segments, domeHeight);
-                vertexIndex++;
-            }
-        }
-
-        int topIndex = rings * segments;
-        vertices[topIndex] = new Vector3(0f, 0.5f, 0f);
-        uv[topIndex] = new Vector2(0.5f, 1f);
-
-        int bottomCenterIndex = topIndex + 1;
-        vertices[bottomCenterIndex] = new Vector3(0f, -0.5f, 0f);
-        uv[bottomCenterIndex] = new Vector2(0.5f, 0f);
-
-        int triangleIndex = 0;
-
-        // Боковые грани: обход даёт нормали наружу.
-        for (int ring = 0; ring < rings - 1; ring++)
-        {
-            int currentRingStart = ring * segments;
-            int nextRingStart = (ring + 1) * segments;
-            for (int segment = 0; segment < segments; segment++)
-            {
-                int nextSegment = (segment + 1) % segments;
-                triangles[triangleIndex++] = currentRingStart + segment;
-                triangles[triangleIndex++] = nextRingStart + segment;
-                triangles[triangleIndex++] = nextRingStart + nextSegment;
-                triangles[triangleIndex++] = currentRingStart + segment;
-                triangles[triangleIndex++] = nextRingStart + nextSegment;
-                triangles[triangleIndex++] = currentRingStart + nextSegment;
-            }
-        }
-
-        // Верхняя крышка: полюс -> следующий сегмент -> текущий, нормали смотрят вверх (+Y).
-        int topRingStart = (rings - 1) * segments;
-        for (int segment = 0; segment < segments; segment++)
-        {
-            int nextSegment = (segment + 1) % segments;
-            triangles[triangleIndex++] = topIndex;
-            triangles[triangleIndex++] = topRingStart + nextSegment;
-            triangles[triangleIndex++] = topRingStart + segment;
-        }
-
-        // Нижняя крышка: нормали смотрят вниз (-Y), чтобы меш был замкнутым.
-        for (int segment = 0; segment < segments; segment++)
-        {
-            int nextSegment = (segment + 1) % segments;
-            triangles[triangleIndex++] = bottomCenterIndex;
-            triangles[triangleIndex++] = segment;
-            triangles[triangleIndex++] = nextSegment;
-        }
-
-        Mesh mesh = new Mesh
-        {
-            vertices = vertices,
-            triangles = triangles,
-            uv = uv
-        };
-        mesh.RecalculateNormals();
-        mesh.RecalculateBounds();
-        return mesh;
+        ResetClearingState(initialLocalPosition, initialLocalScale);
     }
 
     public string GetInteractPrompt()
     {
-        if (!Application.IsPlaying(gameObject) || !isActiveAndEnabled)
-        {
-            return string.Empty;
-        }
-
-        if (cleared)
-        {
-            return string.Empty;
-        }
-
-        if (clearingRoutine != null)
-        {
-            return "Расчищаем сугроб...";
-        }
-
-        if (!CanClearDuringCurrentPhase())
+        if (!Application.IsPlaying(gameObject) || !isActiveAndEnabled ||
+            cleared || minigameActive || finishingAfterShrink || !CanClearDuringCurrentPhase())
         {
             return string.Empty;
         }
@@ -275,52 +146,151 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
         }
 
         // Записка остаётся первой задачей утра даже при наличии инструмента.
-        if (!IsUnlocked())
-        {
-            return string.Empty;
-        }
-
-        return "[E] Расчистить сугроб";
-    }
-
-    /// <summary>Записка — первая задача утра: пока её не прочли, сугробы не считаются.</summary>
-    private bool IsUnlocked()
-    {
-        return spawnManager == null || string.IsNullOrEmpty(assignedTaskId) ||
-               spawnManager.IsMorningTaskUnlocked(assignedTaskId);
+        return IsUnlocked() ? "[E] Расчистить сугроб" : string.Empty;
     }
 
     public void Interact()
     {
-        if (!Application.IsPlaying(gameObject) || !isActiveAndEnabled)
+        if (!CanStartInteraction())
         {
             return;
         }
 
-        if (cleared || clearingRoutine != null || !GameState.HasShovel)
+        EnsureInitialized();
+        CapturePoseSnapshotIfNeeded();
+
+        if (SnowClearingMinigame.Begin(this, Settings))
+        {
+            minigameActive = true;
+        }
+    }
+
+    public Bounds GetVisualBounds()
+    {
+        EnsureInitialized();
+        if (snowRenderer != null)
+        {
+            return snowRenderer.bounds;
+        }
+
+        return new Bounds(visualTransform != null ? visualTransform.position : transform.position, Vector3.one * 0.5f);
+    }
+
+    public void ApplyThrow(float throwCharge, float throwPileProgress, Vector2 throwDirectionGui)
+    {
+        if (cleared || finishingAfterShrink || throwPileProgress <= 0f)
         {
             return;
+        }
+
+        EnsureClearingEffects();
+        CapturePoseSnapshotIfNeeded();
+
+        clearedFraction = Mathf.Clamp01(clearedFraction + throwPileProgress);
+        shrinkStartFraction = visualClearedFraction;
+        shrinkElapsed = 0f;
+
+        Vector3 worldDir = ResolveWorldThrowDirection(throwDirectionGui);
+        clearingEffects.PlayThrow(GetVisualBounds(), worldDir, throwCharge, Time.time);
+
+        if (clearedFraction >= 0.9999f)
+        {
+            clearedFraction = 1f;
+            finishingAfterShrink = true;
+        }
+    }
+
+    public void NotifyMinigameClosed()
+    {
+        minigameActive = false;
+    }
+
+    internal bool TryClearImmediately()
+    {
+        if (!Application.IsPlaying(gameObject) || !isActiveAndEnabled ||
+            cleared || !GameState.HasShovel || !CanClearDuringCurrentPhase() || !IsUnlocked())
+        {
+            return false;
+        }
+
+        CancelMinigameIfActive();
+        finishingAfterShrink = false;
+        clearedFraction = 1f;
+        visualClearedFraction = 1f;
+        FinishClearing();
+        return true;
+    }
+
+    private void Update()
+    {
+        if (!Application.IsPlaying(gameObject))
+        {
+            return;
+        }
+
+        clearingEffects?.Advance(Time.time);
+        AdvanceClearingAnimation();
+    }
+
+    private void AdvanceClearingAnimation()
+    {
+        if (cleared || !hasPoseSnapshot || visualClearedFraction >= clearedFraction)
+        {
+            return;
+        }
+
+        shrinkElapsed += Time.deltaTime;
+        float duration = Mathf.Max(0.02f, Settings.pileShrinkDuration);
+        float t = Mathf.Clamp01(shrinkElapsed / duration);
+        float eased = clearingEase != null
+            ? Mathf.Clamp01(clearingEase.Evaluate(t))
+            : Mathf.SmoothStep(0f, 1f, t);
+
+        visualClearedFraction = Mathf.Lerp(shrinkStartFraction, clearedFraction, eased);
+        float finalSink = finishingAfterShrink ? Mathf.InverseLerp(0.7f, 1f, visualClearedFraction) : 0f;
+        ApplyClearingPose(visualClearedFraction, finalSink);
+
+        if (t < 1f)
+        {
+            return;
+        }
+
+        visualClearedFraction = clearedFraction;
+        if (finishingAfterShrink)
+        {
+            finishingAfterShrink = false;
+            ApplyClearingPose(1f, 1f);
+            FinishClearing();
+        }
+    }
+
+    private bool CanStartInteraction()
+    {
+        if (!Application.IsPlaying(gameObject) || !isActiveAndEnabled ||
+            cleared || minigameActive || finishingAfterShrink || !GameState.HasShovel)
+        {
+            return false;
         }
 
         if (spawnManager == null)
         {
             Debug.LogError("SnowPileInteractable не назначил DayLoopManager.", this);
-            return;
+            return false;
         }
 
         if (!CanClearDuringCurrentPhase())
         {
             Debug.Log("Сейчас сугроб нельзя расчищать: дождитесь утренней фазы.", this);
-            return;
+            return false;
         }
 
         if (!IsUnlocked())
         {
             Debug.Log("[Snowpaw Station] Сугроб пока не считается: сначала записка в доме.", this);
-            return;
+            return false;
         }
 
-        clearingRoutine = StartCoroutine(ClearSnowRoutine());
+        return true;
     }
 
     private bool CanClearDuringCurrentPhase()
@@ -330,63 +300,59 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
                 spawnManager.MorningTaskCompleted);
     }
 
-    private IEnumerator ClearSnowRoutine()
+    /// <summary>Записка — первая задача утра: пока её не прочли, сугробы не считаются.</summary>
+    private bool IsUnlocked()
     {
-        EnsureInitialized();
+        return spawnManager == null || string.IsNullOrEmpty(assignedTaskId) ||
+               spawnManager.IsMorningTaskUnlocked(assignedTaskId);
+    }
+
+    private void EnsureClearingEffects()
+    {
         // Lazy creation avoids cloning runtime FX when the spawner copies its template.
         if (clearingEffects == null)
         {
             clearingEffects = new SnowPileClearingEffects(gameObject,
                 snowRenderer != null ? snowRenderer.sharedMaterial : null);
         }
-        clearingEffects.Reset();
-        // The root may have moved since PrepareForSpawn; animate from its spawn pose.
-        animationStartLocalPosition = visualTransform.localPosition;
-        animationStartLocalScale = visualTransform.localScale;
-        float baseY = snowMeshFilter != null && snowMeshFilter.sharedMesh != null
-            ? snowMeshFilter.sharedMesh.bounds.min.y : -0.5f;
-        if (snowCollider != null)
-        {
-            snowCollider.enabled = false;
-        }
-
-        const float extraStrokePause = 0.2f;
-        float strokeDuration = Mathf.Max(0.1f, clearingDuration) / ClearingStrokeCount;
-        float interval = strokeDuration + extraStrokePause;
-        float duration = strokeDuration * ClearingStrokeCount
-            + extraStrokePause * (ClearingStrokeCount - 1);
-        float elapsed = 0f;
-        int lastStroke = -1;
-        while (elapsed < duration)
-        {
-            float strokeTime = elapsed / interval;
-            int stroke = Mathf.Min((int)strokeTime, ClearingStrokeCount - 1);
-            if (stroke != lastStroke)
-            {
-                // Threshold crossing, not a frame equality. A hitch skips stale FX rather
-                // than playing several scrapes on the same frame.
-                Bounds bounds = snowRenderer != null ? snowRenderer.bounds
-                    : new Bounds(visualTransform.position, Vector3.one * 0.5f);
-                clearingEffects.PlayStroke(bounds, visualTransform.forward, stroke, elapsed, strokeDuration);
-                lastStroke = stroke;
-            }
-            // Keep the original stroke speed; only the gaps between strokes are longer.
-            float strokeProgress = Mathf.Clamp01((elapsed - stroke * interval) / (strokeDuration * 0.72f));
-            float eased = clearingEase != null
-                ? Mathf.Clamp01(clearingEase.Evaluate(strokeProgress))
-                : Mathf.SmoothStep(0f, 1f, strokeProgress);
-            ApplyClearingPose(baseY, (stroke + eased) / ClearingStrokeCount,
-                stroke == ClearingStrokeCount - 1 ? eased : 0f);
-            clearingEffects.Advance(elapsed);
-            yield return null;
-            elapsed += Time.deltaTime;
-        }
-
-        ApplyClearingPose(baseY, 1f, 1f);
-        FinishClearing();
     }
 
-    private void ApplyClearingPose(float baseY, float removed, float finalSink)
+    private void CapturePoseSnapshotIfNeeded()
+    {
+        if (hasPoseSnapshot)
+        {
+            return;
+        }
+
+        // The root may have moved since PrepareForSpawn; snapshot the un-squashed spawn pose once.
+        animationStartLocalPosition = visualTransform.localPosition;
+        animationStartLocalScale = visualTransform.localScale;
+        baseY = snowMeshFilter != null && snowMeshFilter.sharedMesh != null
+            ? snowMeshFilter.sharedMesh.bounds.min.y : -0.5f;
+        hasPoseSnapshot = true;
+    }
+
+    private Vector3 ResolveWorldThrowDirection(Vector2 throwDirectionGui)
+    {
+        Camera main = Camera.main;
+        if (main == null)
+        {
+            return visualTransform != null ? visualTransform.forward : transform.forward;
+        }
+
+        Vector3 right = main.transform.right;
+        right.y = 0f;
+        right = right.sqrMagnitude > 0.001f ? right.normalized : Vector3.right;
+
+        Vector3 forward = main.transform.forward;
+        forward.y = 0f;
+        forward = forward.sqrMagnitude > 0.001f ? forward.normalized : Vector3.forward;
+
+        Vector3 world = right * throwDirectionGui.x + forward * (-throwDirectionGui.y);
+        return world.sqrMagnitude > 0.001f ? world.normalized : forward;
+    }
+
+    private void ApplyClearingPose(float removed, float finalSink)
     {
         Vector3 scale = animationStartLocalScale;
         scale.y *= Mathf.Lerp(1f, 0.02f, removed);
@@ -398,35 +364,50 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
             + Vector3.down * (sinkDistance * finalSink);
     }
 
-    internal bool TryClearImmediately()
+    private void CancelMinigameIfActive()
     {
-        if (!Application.IsPlaying(gameObject) || !isActiveAndEnabled)
+        if (!minigameActive)
         {
-            return false;
+            return;
         }
 
-        if (cleared || !GameState.HasShovel || !CanClearDuringCurrentPhase() || !IsUnlocked())
-        {
-            return false;
-        }
+        minigameActive = false;
+        SnowClearingMinigame.CancelActive();
+    }
 
-        if (clearingRoutine != null)
-        {
-            StopCoroutine(clearingRoutine);
-        }
+    private void ResetClearingState(Vector3 restorePosition, Vector3 restoreScale)
+    {
+        finishingAfterShrink = false;
+        hasPoseSnapshot = false;
+        clearedFraction = 0f;
+        visualClearedFraction = 0f;
+        shrinkStartFraction = 0f;
+        shrinkElapsed = 0f;
 
-        FinishClearing();
-        return true;
+        if (visualTransform != null)
+        {
+            visualTransform.localPosition = restorePosition;
+            visualTransform.localScale = restoreScale;
+        }
+        if (snowRenderer != null)
+        {
+            snowRenderer.enabled = true;
+        }
+        if (snowCollider != null)
+        {
+            snowCollider.enabled = true;
+        }
     }
 
     private void FinishClearing()
     {
         clearingEffects?.Reset();
         cleared = true;
+        minigameActive = false;
+        finishingAfterShrink = false;
         DayLoopManager manager = spawnManager;
         int completedDay = manager != null ? manager.CurrentDay : -1;
         string completedTaskId = assignedTaskId;
-        clearingRoutine = null;
 
         if (snowCollider != null)
         {
@@ -438,13 +419,13 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
         }
 
         // Snapshot before the callback: returning to the pool may reconfigure this pile.
-        System.Action callback = onCleared;
+        Action callback = onCleared;
         onCleared = null;
         try
         {
             callback?.Invoke();
         }
-        catch (System.Exception exception)
+        catch (Exception exception)
         {
             Debug.LogException(exception, this);
         }
@@ -467,26 +448,12 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
     private void OnDisable()
     {
         clearingEffects?.Reset();
-        if (clearingRoutine == null)
-        {
-            return;
-        }
+        CancelMinigameIfActive();
 
-        StopCoroutine(clearingRoutine);
-        clearingRoutine = null;
-        if (visualTransform != null)
+        if (!cleared && finishingAfterShrink && hasPoseSnapshot)
         {
-            visualTransform.localPosition = animationStartLocalPosition;
-            visualTransform.localScale = animationStartLocalScale;
+            // Interrupted final clearing is not completion: no callback or task progress.
+            ResetClearingState(animationStartLocalPosition, animationStartLocalScale);
         }
-        if (snowRenderer != null)
-        {
-            snowRenderer.enabled = true;
-        }
-        if (snowCollider != null)
-        {
-            snowCollider.enabled = true;
-        }
-        // Interrupted clearing is not completion: no callback or task progress.
     }
 }

@@ -115,8 +115,6 @@ public sealed class SnowPileSpawner : MonoBehaviour
 
     private void OnDayStarted(int day)
     {
-        // Событие может прийти до завершения clearing-корутины.
-        // Сразу прерываем старые анимации, чтобы они не засчитались уже новому дню.
         for (int i = 0; i < pool.Count; i++)
         {
             if (pool[i] != null)
@@ -420,7 +418,5 @@ public sealed class SnowPileSpawner : MonoBehaviour
     private void OnPileCleared(int slot)
     {
         clearedSlots[slot] = true;
-        // Не SetActive(false) внутри завершающейся корутины. Renderer/Collider скрыты
-        // самим интерактивом, объект переиспользуется на следующий DayStarted.
     }
 }

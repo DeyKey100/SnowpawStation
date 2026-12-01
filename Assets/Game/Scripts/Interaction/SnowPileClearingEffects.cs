@@ -16,6 +16,7 @@ internal sealed class SnowPileClearingEffects
     private int voiceHandle;
     private float burstStart;
     private float burstLifetime;
+    private float burstSizeScale = 1f;
 
     public SnowPileClearingEffects(GameObject owner, Material snowMaterial)
     {
@@ -40,40 +41,45 @@ internal sealed class SnowPileClearingEffects
         audio = AudioManager.EnsureInstance();
     }
 
-    public void PlayStroke(Bounds moundBounds, Vector3 forward, int stroke, float elapsed, float interval)
+    public void PlayThrow(Bounds moundBounds, Vector3 throwDirection, float intensity, float currentTime)
     {
         Reset();
-        burstStart = elapsed;
-        burstLifetime = Mathf.Min(0.32f, interval * 0.85f);
-        forward.y = 0f;
-        forward = forward.sqrMagnitude > 0.001f ? forward.normalized : Vector3.forward;
-        Vector3 side = Vector3.Cross(Vector3.up, forward);
-        Vector3 direction = (forward + side * (stroke == 1 ? -0.45f : 0.45f)).normalized;
+        float clampedIntensity = Mathf.Clamp01(intensity);
+        burstStart = currentTime;
+        burstLifetime = Mathf.Lerp(0.24f, 0.36f, clampedIntensity);
+
+        throwDirection.y = 0f;
+        Vector3 direction = throwDirection.sqrMagnitude > 0.001f ? throwDirection.normalized : Vector3.forward;
+        Vector3 side = Vector3.Cross(Vector3.up, direction);
+        float travelScale = Mathf.Lerp(0.55f, 1.25f, clampedIntensity);
+        burstSizeScale = Mathf.Lerp(0.7f, 1.15f, clampedIntensity);
+
         for (int i = 0; i < ChunkCount; i++)
         {
             float spread = (i - 1.5f) / 1.5f;
             origins[i] = moundBounds.center + Vector3.up * (moundBounds.extents.y * 0.4f)
                 + side * (spread * Mathf.Min(moundBounds.extents.x * 0.55f, 0.45f));
-            travels[i] = direction * (0.25f + 0.065f * i) + side * (spread * 0.16f);
+            travels[i] = direction * ((0.28f + 0.08f * i) * travelScale) + side * (spread * 0.18f * travelScale);
             chunks[i].position = origins[i];
-            chunks[i].rotation = Quaternion.Euler(i * 43f, stroke * 51f + i * 67f, i * 29f);
-            chunks[i].localScale = Vector3.one * (0.07f + 0.012f * i);
+            chunks[i].rotation = Quaternion.Euler(i * 43f, clampedIntensity * 90f + i * 67f, i * 29f);
+            chunks[i].localScale = Vector3.one * ((0.07f + 0.012f * i) * burstSizeScale);
         }
+
         root.SetActive(true);
-        // Small pitch variation, never chipmunk-speed. Short settings cannot overlap voices.
         if (audio == null) { audio = AudioManager.Instance; }
         if (audio != null)
         {
-            float pitch = stroke == 1 ? 0.97f : stroke == 2 ? 1.03f : 1f;
-            voiceHandle = audio.PlaySfx(scrapeClip, moundBounds.center, 0.55f, 1f, pitch,
+            float volume = Mathf.Lerp(0.35f, 0.65f, clampedIntensity);
+            float pitch = Mathf.Lerp(0.95f, 1.05f, clampedIntensity) + Random.Range(-0.02f, 0.02f);
+            voiceHandle = audio.PlaySfx(scrapeClip, moundBounds.center, volume, 1f, pitch,
                 false, 1.5f, 12f);
         }
     }
 
-    public void Advance(float elapsed)
+    public void Advance(float currentTime)
     {
         if (root == null || !root.activeSelf) { return; }
-        float t = Mathf.Clamp01((elapsed - burstStart) / Mathf.Max(0.001f, burstLifetime));
+        float t = Mathf.Clamp01((currentTime - burstStart) / Mathf.Max(0.001f, burstLifetime));
         if (t >= 1f)
         {
             root.SetActive(false);
@@ -84,8 +90,8 @@ internal sealed class SnowPileClearingEffects
         for (int i = 0; i < ChunkCount; i++)
         {
             chunks[i].position = origins[i] + travels[i] * t
-                + Vector3.up * ((0.12f + 0.025f * i) * 4f * t * (1f - t) - 0.04f * t);
-            chunks[i].localScale = Vector3.one * ((0.07f + 0.012f * i) * shrink);
+                + Vector3.up * ((0.14f + 0.03f * i) * 4f * t * (1f - t) - 0.04f * t);
+            chunks[i].localScale = Vector3.one * ((0.07f + 0.012f * i) * burstSizeScale * shrink);
         }
     }
 
