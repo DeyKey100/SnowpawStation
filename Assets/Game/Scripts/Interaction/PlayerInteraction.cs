@@ -54,6 +54,11 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         markers.Remove(marker);
+        if (Focused == marker)
+        {
+            Focused = null;
+            HasFocusedInteractable = false;
+        }
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -112,13 +117,14 @@ public class PlayerInteraction : MonoBehaviour
         // Дверь ближе предмета — [E] и плашку отдаём двери, иначе записка на пороге
         // «съедала» нажатие и войти было нельзя.
         SceneDoorTrigger nearestDoor = SceneDoorTrigger.NearestInRange(playerTransform.position, out float doorDistance);
-        if (nearestDoor != null && doorDistance < focusedDistance)
+        IInteractable target = focused.ResolveTarget();
+        if (nearestDoor != null && doorDistance < focusedDistance &&
+            !(target is KotovInteractable || target is DoorstepLetterInteractable))
         {
             ClearFocus();
             return;
         }
 
-        IInteractable target = focused.ResolveTarget();
         bool canInteract = target != null &&
             (!(target is IInteractionAvailability availability) || availability.CanInteractNow);
         // Keep the private focus for drawing hints, but do not block doors with it.
@@ -221,7 +227,7 @@ public class PlayerInteraction : MonoBehaviour
 
     private void OnGUI()
     {
-        if (focused == null || viewCamera == null || plateBackground == null || SceneLoadingScreen.IsLoading)
+        if (focused == null || !focused.isActiveAndEnabled || viewCamera == null || plateBackground == null || SceneLoadingScreen.IsLoading)
         {
             return;
         }

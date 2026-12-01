@@ -42,6 +42,12 @@ public class FirewoodStorage : MonoBehaviour
         FirewoodChanged?.Invoke(firewoodCount, maxFirewood);
     }
 
+    internal void Clear()
+    {
+        firewoodCount = 0;
+        FirewoodChanged?.Invoke(firewoodCount, maxFirewood);
+    }
+
     public bool TryAddFirewood()
     {
         if (firewoodCount >= maxFirewood)

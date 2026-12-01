@@ -101,9 +101,17 @@ public sealed class StoryDirector : MonoBehaviour
         return true;
     }
 
+    internal void ResetForDayTest()
+    {
+        GameState.ResetRun();
+        FirewoodStorage.Active?.Clear();
+        WoodShedCount = 0;
+        WoodShedChanged?.Invoke(WoodShedCount);
+    }
+
     // ================= ПИСЬМА И НАБЛЮДЕНИЯ =================
 
-    private void GiveLetter(int letterNumber)
+    internal void GiveLetter(int letterNumber)
     {
         if (GameState.HasLetter(letterNumber))
         {
@@ -136,14 +144,9 @@ public sealed class StoryDirector : MonoBehaviour
         DialogueActions.Register("take_letter_1", () => GiveLetter(1));
         DialogueActions.Register("take_letter_2", () => GiveLetter(2));
         DialogueActions.Register("take_letter_3", () => GiveLetter(3));
-        DialogueActions.Register("gaze_break", () => Kotov?.BreakGaze());
+        DialogueActions.Register("gaze_break", () => Kotov?.BreakGaze(leavePostcard: true));
         DialogueActions.Register("notice_bare_paw", () => GameState.SetNoticedBarePaw(true));
-        DialogueActions.Register("kotov_decline", () =>
-        {
-            AddNote("Котов не заходит: «Нельзя мне. Дом выстудишь».");
-            Dialogue?.InsertNextEntry("КОТОВ", "Оставлю тебе письмо у порога...");
-            Kotov?.LeaveLetterAfterDecline();
-        });
+        DialogueActions.Register("kotov_decline", () => AddNote("Котов не заходит: «Нельзя мне. Дом выстудишь»."));
         DialogueActions.Register("danila_legend_answer", () => AddNote("Данила: почтальон приходил в шесть вечера, как по часам. Фамилия на «К»."));
         DialogueActions.Register("pickup_warm_stove", () =>
         {

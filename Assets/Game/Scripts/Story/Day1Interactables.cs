@@ -24,9 +24,8 @@ public sealed class KeeperNoteInteractable : MonoBehaviour, IInteractable
     /// <summary>Записку прочитали: повторно не спавнится после смены сцены.</summary>
     public const string ReadEventId = "keeper_note_read";
 
-    private bool read;
-
-    public string GetInteractPrompt() => read ? "[E] Перечитать записку" : "[E] Прочитать записку";
+    public string GetInteractPrompt() => GameState.IsDayEventDone(ReadEventId)
+        ? "[E] Перечитать записку" : "[E] Прочитать записку";
 
     public void Interact()
     {
@@ -44,12 +43,23 @@ public sealed class KeeperNoteInteractable : MonoBehaviour, IInteractable
             StoryDirector.Instance.Dialogue.Show(s, () => RemoveAfterReading(noteObject));
         }
 
-        if (!read)
+        MarkRead();
+    }
+
+    private static void MarkRead()
+    {
+        GameState.MarkDayEventOnce(ReadEventId);
+        DayLoopManager loop = DayLoopManager.Instance;
+        if (loop != null && loop.CurrentDay == 1)
         {
-            read = true;
-            GameState.MarkDayEventOnce(ReadEventId);
-            DayLoopManager.Instance?.NotifyMorningTaskDone("note_read");
+            loop.NotifyMorningTaskDone("note_read");
         }
+    }
+
+    internal static void SkipReading()
+    {
+        MarkRead();
+        RemoveAfterReading(FindAnyObjectByType<KeeperNoteInteractable>()?.gameObject);
     }
 
     /// <summary>Записка убрана в карман: с земли не валяется.</summary>
@@ -59,6 +69,7 @@ public sealed class KeeperNoteInteractable : MonoBehaviour, IInteractable
 
         if (noteObject != null)
         {
+            noteObject.SetActive(false);
             Destroy(noteObject);
         }
     }

@@ -165,6 +165,21 @@ public sealed class NightEvents : MonoBehaviour
         }
     }
 
+    internal void SkipNightTasks(DayLoopManager loop)
+    {
+        CancelForDaySkip();
+        foreach (NightTaskDef task in DayPlans.GetRawNightTasks(loop.CurrentDay))
+        {
+            int remaining = task.target - loop.GetTaskProgress(task.id);
+            if (task.required && remaining > 0)
+            {
+                loop.NotifyNightTaskDone(task.id, remaining);
+            }
+        }
+
+        GameState.AddShiftLog(StoryDialogues.NightNote(loop.CurrentDay));
+    }
+
     // Заглушки ночи дня 3 (силуэт/следы/финальная карта) — вне текущего этапа (день 1).
     public void HideSilhouette() { }
     public void GoOutAtNight3() { }

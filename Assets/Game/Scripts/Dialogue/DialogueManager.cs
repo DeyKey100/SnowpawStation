@@ -318,22 +318,24 @@ public sealed class DialogueManager : MonoBehaviour
         }
 
         DialogueScript finished = script;
+        Action finishedCallback = onFinished;
+        string abortedId = pendingFinishId;
         script = null;
+        onFinished = null;
+        pendingFinishId = null;
         entryIndex = 0;
         StartCoroutine(RemoveLockNextFrame());
 
         DialogueFinished?.Invoke(finished);
-        onFinished?.Invoke();
-        onFinished = null;
+        finishedCallback?.Invoke();
 
-        if (pendingFinishId != null)
+        if (abortedId != null)
         {
-            Debug.Log($"[Snowpaw Station] Диалог '{pendingFinishId}' прерван.");
-            pendingFinishId = null;
+            Debug.Log($"[Snowpaw Station] Диалог '{abortedId}' прерван.");
         }
 
         // Очередь: показываем отложенный сценарий (приветствие следующей машины и т.п.).
-        if (queue.Count > 0)
+        if (script == null && queue.Count > 0)
         {
             var next = queue.Dequeue();
             Begin(next.script, next.finished);
@@ -360,7 +362,7 @@ public sealed class DialogueManager : MonoBehaviour
 
     private void OnGUI()
     {
-        if (script == null)
+        if (script == null || AdminPanel.IsOpen)
         {
             return;
         }

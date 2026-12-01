@@ -57,6 +57,17 @@ public sealed class Day1WorldBootstrap : MonoBehaviour
     {
         if (day < 3)
         {
+            if (shed != null)
+            {
+                Destroy(shed);
+                shed = null;
+            }
+
+            Scene current = SceneManager.GetActiveScene();
+            if (day == 1 && current.name == "GasStationInterior")
+            {
+                SpawnNote(current);
+            }
             return;
         }
         // Дровник нужен и при переходе Д2 -> Д3 во дворе без перезагрузки сцены.
@@ -99,7 +110,8 @@ public sealed class Day1WorldBootstrap : MonoBehaviour
             return;
         }
 
-        if (FindInScene(scene, "keepernote") != null)
+        Transform existingNote = FindInScene(scene, "keepernote");
+        if (existingNote != null && existingNote.gameObject.activeInHierarchy)
         {
             return;
         }

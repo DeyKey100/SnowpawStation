@@ -37,6 +37,7 @@ public class DayLoopManager : MonoBehaviour
     public event Action<int> SliceCompleted;
 
     private bool sliceCompleted;
+    public bool IsSliceCompleted => sliceCompleted;
 
     private void Awake()
     {
@@ -260,6 +261,18 @@ public class DayLoopManager : MonoBehaviour
         {
             AdvanceTo(DayState.Evening, "принудительный вечер (страховка)");
         }
+    }
+
+    internal void SkipRemainingShift()
+    {
+        if (CurrentState != DayState.WorkShift)
+        {
+            return;
+        }
+
+        CarsServed = Mathf.Max(CarsServed, RegularCarQuota);
+        pendingGuests.Clear();
+        TryAdvanceToEvening();
     }
 
     // --- ВЕЧЕР → НОЧЬ → СЛЕДУЮЩИЙ ДЕНЬ ---

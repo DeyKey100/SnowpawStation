@@ -44,12 +44,12 @@ public class SceneDoorTrigger : MonoBehaviour
     public bool PlayerInRange => playerInRange;
 
     /// <summary>Открытка Котова ещё лежит на пороге — дверь не активна.</summary>
-    private static bool LetterWaitingOnDoorstep
+    private bool LetterWaitingOnDoorstep
     {
         get
         {
             KotovVisit kotov = StoryDirector.Instance != null ? StoryDirector.Instance.Kotov : null;
-            return kotov != null && kotov.IsLetterWaiting;
+            return targetSceneName == "GasStationInterior" && kotov != null && kotov.IsLetterWaiting;
         }
     }
 
@@ -164,9 +164,10 @@ public class SceneDoorTrigger : MonoBehaviour
             return;
         }
 
-        if (PlayerInteraction.Focused != null)
+        ProximityInteractable focused = PlayerInteraction.Focused;
+        if (focused != null)
         {
-            if (!PlayerInteraction.Focused.TryGetRange(playerTransform.position, out float markerDistance) ||
+            if (!focused.TryGetRange(playerTransform.position, out float markerDistance) ||
                 markerDistance < horizontalDistance)
             {
                 return;
@@ -174,7 +175,7 @@ public class SceneDoorTrigger : MonoBehaviour
         }
 
         // Открытка ещё не подобрана — дверь не открывается.
-        if (LetterWaitingOnDoorstep)
+        if (LetterWaitingOnDoorstep || (focused != null && focused.ResolveTarget() is KotovInteractable))
         {
             return;
         }
@@ -237,7 +238,8 @@ public class SceneDoorTrigger : MonoBehaviour
 
         // Пока на пороге лежит открытка Котова, дверь не предлагает войти:
         // сначала подбираем письмо, иначе [E] уводил в другую сцену.
-        if (LetterWaitingOnDoorstep)
+        ProximityInteractable focused = PlayerInteraction.Focused;
+        if (LetterWaitingOnDoorstep || (focused != null && focused.ResolveTarget() is KotovInteractable))
         {
             return;
         }
