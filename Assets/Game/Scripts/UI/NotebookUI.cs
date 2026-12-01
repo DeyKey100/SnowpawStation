@@ -35,6 +35,18 @@ public sealed class NotebookUI : MonoBehaviour
         instance = this;
     }
 
+    /// <summary>Открыть дневник из мирового взаимодействия, не переключая его состояние.</summary>
+    public static bool TryOpen()
+    {
+        if (instance == null || PauseMenu.IsPaused || DialogueManager.IsActive || InteractionLock.IsLocked)
+        {
+            return false;
+        }
+
+        instance.open = true;
+        return true;
+    }
+
     private void OnDestroy()
     {
         if (instance == this) instance = null;

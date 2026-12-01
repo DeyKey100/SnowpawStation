@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -8,20 +7,20 @@ using UnityEngine.SceneManagement;
 /// (без ассетов и правок сцены), следует за активной камерой.
 /// Включается/выключается из настроек меню паузы; состояние сохраняется
 /// в PlayerPrefs между запусками (как у MusicPlayer).
-/// В закрытых сценах (интерьер станции) снег автоматически скрывается.
+/// Снег работает только на улице StationMain и скрывается в остальных сценах.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class BlizzardManager : MonoBehaviour
 {
     private const string EnabledKey = "snowpaw.blizzard.enabled";
     private const string IntensityKey = "snowpaw.blizzard.intensity";
+    private const string SnowSceneName = "StationMain";
     private const float QualitySampleInterval = 0.5f;
 
     public static BlizzardManager Instance { get; private set; }
 
     [Header("Поведение")]
     [SerializeField] private bool enabledByDefault = true;
-    [SerializeField] private List<string> indoorScenes = new List<string> { "GasStationInterior" };
 
     [Header("Сила метели")]
     [SerializeField, Range(0f, 1f)] private float defaultIntensity = 0.7f;
@@ -54,7 +53,7 @@ public sealed class BlizzardManager : MonoBehaviour
     private Transform followTarget;
     private Vector3 windDirection = new Vector3(0.85f, 0f, 0.52f);
     private bool snowEnabled = true;
-    private bool indoorScene;
+    private bool snowScene;
     private float intensity = 0.7f;
     private float qualityScale = 1f;
     private float windScale = 1f;
@@ -101,7 +100,7 @@ public sealed class BlizzardManager : MonoBehaviour
         BuildSnow();
 
         SceneManager.sceneLoaded += HandleSceneLoaded;
-        indoorScene = IsIndoorScene(SceneManager.GetActiveScene().name);
+        snowScene = IsSnowScene(SceneManager.GetActiveScene());
         ApplyIntensity();
     }
 
@@ -251,13 +250,13 @@ public sealed class BlizzardManager : MonoBehaviour
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         followTarget = null;
-        indoorScene = IsIndoorScene(scene.name);
+        snowScene = IsSnowScene(scene);
         Apply();
     }
 
-    private bool IsIndoorScene(string sceneName)
+    private static bool IsSnowScene(Scene scene)
     {
-        return indoorScenes != null && indoorScenes.Contains(sceneName);
+        return scene.IsValid() && scene.isLoaded && scene.name == SnowSceneName;
     }
 
     private void Apply()
@@ -267,7 +266,7 @@ public sealed class BlizzardManager : MonoBehaviour
             return;
         }
 
-        bool shouldSnow = snowEnabled && !indoorScene && intensity > 0.001f;
+        bool shouldSnow = snowEnabled && snowScene && intensity > 0.001f;
         snowObject.SetActive(shouldSnow);
 
         if (shouldSnow && !snowParticles.isEmitting)

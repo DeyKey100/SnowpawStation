@@ -157,21 +157,6 @@ public static class DayPlans
 
     public static int GetRegularCarQuota(int day) => Plans[Clamp(day)].quota;
 
-    /// <summary>
-    /// Сугробы: 1 в обучении, 3 во второй день (2 обязательных), 6 в метель (3 обязательных).
-    /// gameplay-day-by-day.md задаёт минимум 1/2, число дня 3 выбрано для играбельности.
-    /// Это визуальный баланс; обязательные цели остаются в morningTasks.
-    /// </summary>
-    public static int GetSnowPileCount(int day)
-    {
-        switch (Clamp(day))
-        {
-            case 1: return 1;
-            case 2: return 3;
-            default: return 6;
-        }
-    }
-
     public static List<MorningTaskDef> GetRawMorningTasks(int day) => Plans[Clamp(day)].morningTasks;
 
     public static List<DayPlan.MorningTask> GetMorningTasks(int day)
