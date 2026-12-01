@@ -27381,6 +27381,7 @@ GameObject:
   - component: {fileID: 420484904}
   - component: {fileID: 420484905}
   - component: {fileID: 420484906}
+  - component: {fileID: 420484907}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -27578,6 +27579,19 @@ MonoBehaviour:
     skyTint: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     cameraBackground: {r: 0.075, g: 0.089, b: 0.12, a: 1}
     stationLights: 1
+--- !u!114 &420484907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 420484898}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94fed09175139c044b314496a2eb4d21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  warmOnStart: 1
 --- !u!1001 &421384003
 PrefabInstance:
   m_ObjectHideFlags: 0

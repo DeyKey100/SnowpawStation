@@ -62,6 +62,7 @@ public class SplineRoad : MonoBehaviour
 
     void OnSplineChanged(Spline spline, int index, SplineModification modification)
     {
+        if (this == null) return;
         if (container != null && container.Spline == spline) QueueRebuild();
     }
 
@@ -72,6 +73,8 @@ public class SplineRoad : MonoBehaviour
         _rebuildQueued = true;
         UnityEditor.EditorApplication.delayCall += () =>
         {
+            // Сцена могла выгрузиться между постановкой в очередь и отложенным вызовом.
+            if (this == null) return;
             _rebuildQueued = false;
             Rebuild();
         };
