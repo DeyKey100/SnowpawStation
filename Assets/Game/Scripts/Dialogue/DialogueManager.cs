@@ -362,7 +362,7 @@ public sealed class DialogueManager : MonoBehaviour
 
     private void OnGUI()
     {
-        if (script == null)
+        if (script == null || AdminPanel.IsOpen)
         {
             return;
         }

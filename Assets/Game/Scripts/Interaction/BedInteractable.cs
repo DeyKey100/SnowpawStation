@@ -27,7 +27,9 @@ public class BedInteractable : MonoBehaviour, IInteractable
     private readonly GUIContent sleepCaption = new GUIContent("zzz...");
     private readonly GUIContent dayThreeSleepCaption = new GUIContent("zzz\nПродолжение следует...");
 
-    private void OnDisable()
+    private void OnDisable() => CancelSleep();
+
+    internal void CancelSleep()
     {
         StopAllCoroutines();
         if (sleeping)

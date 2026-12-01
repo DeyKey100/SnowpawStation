@@ -54,6 +54,11 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         markers.Remove(marker);
+        if (Focused == marker)
+        {
+            Focused = null;
+            HasFocusedInteractable = false;
+        }
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -222,7 +227,7 @@ public class PlayerInteraction : MonoBehaviour
 
     private void OnGUI()
     {
-        if (focused == null || viewCamera == null || plateBackground == null || SceneLoadingScreen.IsLoading)
+        if (focused == null || !focused.isActiveAndEnabled || viewCamera == null || plateBackground == null || SceneLoadingScreen.IsLoading)
         {
             return;
         }

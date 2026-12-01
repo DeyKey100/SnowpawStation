@@ -15,14 +15,14 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.55, g: 0.58, b: 0.63, a: 1}
+  m_FogColor: {r: 0.62, g: 0.64, b: 0.71, a: 1}
   m_FogMode: 3
-  m_FogDensity: 0.0026
+  m_FogDensity: 0.0038
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.34, g: 0.38, b: 0.46, a: 1}
-  m_AmbientEquatorColor: {r: 0.42, g: 0.42, b: 0.44, a: 1}
-  m_AmbientGroundColor: {r: 0.14, g: 0.14, b: 0.15, a: 1}
+  m_AmbientSkyColor: {r: 0.52, g: 0.56, b: 0.66, a: 1}
+  m_AmbientEquatorColor: {r: 0.49, g: 0.51, b: 0.58, a: 1}
+  m_AmbientGroundColor: {r: 0.31, g: 0.33, b: 0.39, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -37,7 +37,7 @@ RenderSettings:
   m_ReflectionBounces: 1
   m_ReflectionIntensity: 0.558
   m_CustomReflection: {fileID: 0}
-  m_Sun: {fileID: 0}
+  m_Sun: {fileID: 410087040}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -26644,8 +26644,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 1
-  m_Color: {r: 1, g: 0.88, b: 0.72, a: 1}
-  m_Intensity: 3
+  m_Color: {r: 1, g: 0.85, b: 0.72, a: 1}
+  m_Intensity: 1.45
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -26689,7 +26689,7 @@ Light:
   m_AreaSize: {x: 1, y: 1}
   m_BounceIntensity: 1
   m_ColorTemperature: 9463
-  m_UseColorTemperature: 1
+  m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
@@ -26707,13 +26707,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 410087039}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.07956437, y: 0.9036906, z: -0.19208537, w: 0.37432092}
+  m_LocalRotation: {x: 0.06645228, y: 0.9098437, z: -0.16043, w: 0.3768696}
   m_LocalPosition: {x: 0.28, y: 3.23, z: -0.49}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 50, y: -15, z: 0}
+  m_LocalEulerAnglesHint: {x: 20, y: 135, z: 0}
 --- !u!114 &410087042
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27384,33 +27384,33 @@ MonoBehaviour:
   targetCamera: {fileID: 1572513108}
   skyboxTemplate: {fileID: 2100000, guid: 7878bd39e37eea74da19cfbd23fd89c4, type: 2}
   stationSceneName: StationMain
-  transitionSeconds: 20
+  transitionSeconds: 8
   morning:
-    label: "\u0420\u0408\u0421\u201A\u0421\u0402\u0420\u0455"
-    sunColor: {r: 1, g: 0.88, b: 0.72, a: 1}
-    sunIntensity: 2
-    sunEuler: {x: 24, y: 135, z: 0}
+    label: "\u0423\u0442\u0440\u043E"
+    sunColor: {r: 1, g: 0.85, b: 0.72, a: 1}
+    sunIntensity: 1.45
+    sunEuler: {x: 20, y: 135, z: 0}
     shadowStrength: 0.45
-    ambientSky: {r: 0.34, g: 0.38, b: 0.46, a: 1}
-    ambientEquator: {r: 0.42, g: 0.42, b: 0.44, a: 1}
-    ambientGround: {r: 0.14, g: 0.14, b: 0.15, a: 1}
+    ambientSky: {r: 0.52, g: 0.56, b: 0.66, a: 1}
+    ambientEquator: {r: 0.49, g: 0.51, b: 0.58, a: 1}
+    ambientGround: {r: 0.31, g: 0.33, b: 0.39, a: 1}
     ambientIntensity: 1
-    fogColor: {r: 0.55, g: 0.58, b: 0.63, a: 1}
-    fogDensity: 0.0026
+    fogColor: {r: 0.62, g: 0.64, b: 0.71, a: 1}
+    fogDensity: 0.0038
     skyTexture: {fileID: 2800000, guid: 3b0667fca5b3a7e4482177b20aeaa03a, type: 3}
     skyExposure: 0.85
     skyTint: {r: 1, g: 1, b: 1, a: 1}
     cameraBackground: {r: 0.45, g: 0.5, b: 0.58, a: 1}
     stationLights: 0
   shift:
-    label: "\u0420\u040E\u0420\u0458\u0420\xB5\u0420\u0405\u0420\xB0"
+    label: "\u0414\u0435\u043D\u044C"
     sunColor: {r: 0.95, g: 0.96, b: 0.98, a: 1}
-    sunIntensity: 2.1
+    sunIntensity: 1.95
     sunEuler: {x: 55, y: 190, z: 0}
     shadowStrength: 0.55
-    ambientSky: {r: 0.44, g: 0.49, b: 0.6, a: 1}
-    ambientEquator: {r: 0.5, g: 0.52, b: 0.57, a: 1}
-    ambientGround: {r: 0.16, g: 0.165, b: 0.185, a: 1}
+    ambientSky: {r: 0.68, g: 0.73, b: 0.82, a: 1}
+    ambientEquator: {r: 0.61, g: 0.65, b: 0.72, a: 1}
+    ambientGround: {r: 0.39, g: 0.43, b: 0.49, a: 1}
     ambientIntensity: 1
     fogColor: {r: 0.6, g: 0.64, b: 0.7, a: 1}
     fogDensity: 0.002
@@ -27420,34 +27420,34 @@ MonoBehaviour:
     cameraBackground: {r: 0.55, g: 0.6, b: 0.68, a: 1}
     stationLights: 0
   evening:
-    label: "\u0420\u2019\u0420\xB5\u0421\u2021\u0420\xB5\u0421\u0402"
-    sunColor: {r: 1, g: 0.8, b: 0.62, a: 1}
-    sunIntensity: 1.5
-    sunEuler: {x: 38, y: 235, z: 0}
-    shadowStrength: 0.5
-    ambientSky: {r: 0.34, g: 0.3, b: 0.34, a: 1}
-    ambientEquator: {r: 0.44, g: 0.35, b: 0.3, a: 1}
-    ambientGround: {r: 0.15, g: 0.13, b: 0.13, a: 1}
+    label: "\u0412\u0435\u0447\u0435\u0440"
+    sunColor: {r: 1, g: 0.68, b: 0.46, a: 1}
+    sunIntensity: 0.83
+    sunEuler: {x: 14, y: 235, z: 0}
+    shadowStrength: 0.4
+    ambientSky: {r: 0.44, g: 0.43, b: 0.57, a: 1}
+    ambientEquator: {r: 0.45, g: 0.41, b: 0.46, a: 1}
+    ambientGround: {r: 0.28, g: 0.27, b: 0.33, a: 1}
     ambientIntensity: 1
-    fogColor: {r: 0.36, g: 0.28, b: 0.26, a: 1}
-    fogDensity: 0.0018
+    fogColor: {r: 0.44, g: 0.35, b: 0.4, a: 1}
+    fogDensity: 0.003
     skyTexture: {fileID: 2800000, guid: 00bc5494f2b0ab74dbff45c56d9d93bc, type: 3}
-    skyExposure: 0.95
+    skyExposure: 0.86
     skyTint: {r: 1, g: 1, b: 1, a: 1}
     cameraBackground: {r: 0.26, g: 0.19, b: 0.19, a: 1}
     stationLights: 1
   night:
-    label: "\u0420\u045C\u0420\u0455\u0421\u2021\u0421\u040A"
-    sunColor: {r: 0.217, g: 0.217, b: 0.217, a: 1}
-    sunIntensity: 1
+    label: "\u041D\u043E\u0447\u044C"
+    sunColor: {r: 0.58, g: 0.72, b: 1, a: 1}
+    sunIntensity: 0.32
     sunEuler: {x: 42, y: 197, z: 0}
-    shadowStrength: 0.35
-    ambientSky: {r: 0.127, g: 0.223, b: 0.415, a: 1}
-    ambientEquator: {r: 0.47, g: 0.515, b: 0.604, a: 1}
-    ambientGround: {r: 0.079, g: 0.088, b: 0.114, a: 1}
+    shadowStrength: 0.25
+    ambientSky: {r: 0.29, g: 0.37, b: 0.53, a: 1}
+    ambientEquator: {r: 0.3, g: 0.36, b: 0.47, a: 1}
+    ambientGround: {r: 0.19, g: 0.23, b: 0.33, a: 1}
     ambientIntensity: 1
     fogColor: {r: 0.105, g: 0.125, b: 0.165, a: 1}
-    fogDensity: 0.0011
+    fogDensity: 0.0028
     skyTexture: {fileID: 2800000, guid: 52d76b9fbff646c449578b8469988777, type: 3}
     skyExposure: 1
     skyTint: {r: 0.9, g: 0.9, b: 0.9, a: 1}
@@ -36836,7 +36836,7 @@ Transform:
   m_GameObject: {fileID: 574673334}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -19.5, y: 0.75, z: 14.5}
+  m_LocalPosition: {x: -19.86, y: 0.75, z: 15.44}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -38045,7 +38045,7 @@ Transform:
   m_GameObject: {fileID: 595496702}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -22, y: 0.75, z: 11.5}
+  m_LocalPosition: {x: -0.95, y: 0.75, z: -3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -41776,7 +41776,7 @@ Transform:
   m_GameObject: {fileID: 658806542}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -24.5, y: 0.75, z: -11}
+  m_LocalPosition: {x: -15.37, y: 0.75, z: 7.54}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -55453,7 +55453,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8762286023885395322, guid: 9c489a8547f4d9e4387da15a4ff82c81, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -16.59
+      value: -15.032001
       objectReference: {fileID: 0}
     - target: {fileID: 8762286023885395322, guid: 9c489a8547f4d9e4387da15a4ff82c81, type: 3}
       propertyPath: m_LocalPosition.y
@@ -70470,7 +70470,7 @@ Transform:
   m_GameObject: {fileID: 1129189103}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -30.5, y: 0.75, z: -3.5}
+  m_LocalPosition: {x: -4.87, y: 0.75, z: 8.72}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -83390,7 +83390,7 @@ Transform:
   m_GameObject: {fileID: 1319087892}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -28, y: 0.75, z: 12}
+  m_LocalPosition: {x: -6.1, y: 0.75, z: -10.77}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -83521,7 +83521,7 @@ Transform:
   m_GameObject: {fileID: 1321585732}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -22, y: 0.75, z: -6.13}
+  m_LocalPosition: {x: -19.91, y: 0.75, z: -0.13}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -95559,7 +95559,7 @@ GameObject:
   - component: {fileID: 1506753861}
   - component: {fileID: 1506753862}
   m_Layer: 0
-  m_Name: CanopyLamp_0
+  m_Name: CanopyLamp_4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -96984,7 +96984,7 @@ GameObject:
   - component: {fileID: 1529433221}
   - component: {fileID: 1529433220}
   m_Layer: 0
-  m_Name: LampCone_0
+  m_Name: LampCone_4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -100259,7 +100259,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 9005220659476430818, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -16.59
+      value: -15.032001
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430818, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_LocalPosition.y
@@ -110841,7 +110841,7 @@ Transform:
   m_GameObject: {fileID: 1730653916}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -31, y: 0.75, z: 6}
+  m_LocalPosition: {x: -18.33, y: 0.75, z: 4.99}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -113572,7 +113572,7 @@ Transform:
   m_GameObject: {fileID: 1770827031}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -16.3, y: 0.75, z: -7.6}
+  m_LocalPosition: {x: -13.33, y: 0.75, z: -8.78}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -115060,7 +115060,7 @@ Transform:
   m_GameObject: {fileID: 1785965519}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -19.244, y: 0.75, z: -2.3}
+  m_LocalPosition: {x: -10, y: 0.75, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -121793,7 +121793,7 @@ Transform:
   m_GameObject: {fileID: 1889205917}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -17.01, y: 0.75, z: -12.5}
+  m_LocalPosition: {x: -10.22, y: 0.75, z: -12.96}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -121955,7 +121955,7 @@ Transform:
   m_GameObject: {fileID: 1893112180}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -17.5, y: 0.75, z: 7}
+  m_LocalPosition: {x: -17.5, y: 0.75, z: -8.76}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -134861,7 +134861,7 @@ Transform:
   m_GameObject: {fileID: 2102365300}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -27.5, y: 0.75, z: -7.41}
+  m_LocalPosition: {x: -13.41, y: 0.75, z: -13.54}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -137364,7 +137364,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6188541686207102565, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -16.33
+      value: -14.772
       objectReference: {fileID: 0}
     - target: {fileID: 6188541686207102565, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
       propertyPath: m_LocalPosition.y

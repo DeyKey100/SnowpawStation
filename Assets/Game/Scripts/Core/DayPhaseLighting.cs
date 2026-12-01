@@ -4,11 +4,8 @@ using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Плавная смена освещения по фазам <see cref="DayLoopManager"/>: Утро → Смена → Вечер → Ночь.
-/// Каждая фаза — набор настроек (солнце, ambient, туман, скайбокс, фон камеры).
-/// Компонент живёт на персистентном GameSystems, поэтому при входе/выходе из интерьера
-/// освещение улицы не меняется: после загрузки станционной сцены оно мгновенно
-/// восстанавливается из последнего применённого вида, а не сбрасывается к пресету фазы.
+/// Освещение StationMain по фазам <see cref="DayLoopManager"/>: Утро → День → Вечер → Ночь.
+/// Солнце, небо и туман меняются плавно, а лампы переключаются при смене фазы.
 /// </summary>
 [DisallowMultipleComponent]
 [AddComponentMenu("Snowpaw/Day Phase Lighting")]
@@ -37,20 +34,9 @@ public class DayPhaseLighting : MonoBehaviour
 
         public Color cameraBackground = new Color(0.075f, 0.089f, 0.12f);
 
-        [Tooltip("0 — свет заправки выключен, 1 — работает на полную.")]
-        public float stationLights = 1f;
+        [Tooltip("0 — лампы выключены, 1 — включены с началом фазы.")]
+        public float stationLights;
     }
-
-    private static readonly string[] StationLightNames =
-    {
-        "CanopyLamp_0", "CanopyLamp_1", "CanopyLamp_2", "CanopyLamp_3",
-        "MoonFill", "ShopDoorLight", "ShopWindowWash"
-    };
-
-    private static readonly string[] StationGlowNames =
-    {
-        "LampCone_0", "LampCone_1", "LampCone_2", "LampCone_3"
-    };
 
     [Header("Источники")]
     [SerializeField] private Light sun;
@@ -63,21 +49,21 @@ public class DayPhaseLighting : MonoBehaviour
 
     [Header("Переход")]
     [Tooltip("Сколько секунд длится плавная смена освещения между фазами.")]
-    [SerializeField] private float transitionSeconds = 30f;
+    [SerializeField] private float transitionSeconds = 8f;
 
     [Header("Пресеты фаз")]
     [SerializeField] private PhasePreset morning = new PhasePreset
     {
         label = "Утро",
-        sunColor = new Color(1f, 0.88f, 0.72f),
-        sunIntensity = 2.0f,
-        sunEuler = new Vector3(24f, 135f, 0f),
+        sunColor = new Color(1f, 0.85f, 0.72f),
+        sunIntensity = 1.45f,
+        sunEuler = new Vector3(20f, 135f, 0f),
         shadowStrength = 0.45f,
-        ambientSky = new Color(0.340f, 0.380f, 0.460f),
-        ambientEquator = new Color(0.420f, 0.420f, 0.440f),
-        ambientGround = new Color(0.140f, 0.140f, 0.150f),
-        fogColor = new Color(0.55f, 0.58f, 0.63f),
-        fogDensity = 0.0026f,
+        ambientSky = new Color(0.52f, 0.56f, 0.66f),
+        ambientEquator = new Color(0.49f, 0.51f, 0.58f),
+        ambientGround = new Color(0.31f, 0.33f, 0.39f),
+        fogColor = new Color(0.62f, 0.64f, 0.71f),
+        fogDensity = 0.0038f,
         skyExposure = 0.85f,
         skyTint = Color.white,
         cameraBackground = new Color(0.45f, 0.50f, 0.58f),
@@ -86,14 +72,14 @@ public class DayPhaseLighting : MonoBehaviour
 
     [SerializeField] private PhasePreset shift = new PhasePreset
     {
-        label = "Смена",
+        label = "День",
         sunColor = new Color(0.95f, 0.96f, 0.98f),
-        sunIntensity = 2.1f,
+        sunIntensity = 1.95f,
         sunEuler = new Vector3(55f, 190f, 0f),
         shadowStrength = 0.55f,
-        ambientSky = new Color(0.440f, 0.490f, 0.600f),
-        ambientEquator = new Color(0.500f, 0.520f, 0.570f),
-        ambientGround = new Color(0.160f, 0.165f, 0.185f),
+        ambientSky = new Color(0.68f, 0.73f, 0.82f),
+        ambientEquator = new Color(0.61f, 0.65f, 0.72f),
+        ambientGround = new Color(0.39f, 0.43f, 0.49f),
         fogColor = new Color(0.60f, 0.64f, 0.70f),
         fogDensity = 0.0020f,
         skyExposure = 0.85f,
@@ -105,49 +91,47 @@ public class DayPhaseLighting : MonoBehaviour
     [SerializeField] private PhasePreset evening = new PhasePreset
     {
         label = "Вечер",
-        sunColor = new Color(1f, 0.80f, 0.62f),
-        sunIntensity = 1.5f,
-        sunEuler = new Vector3(38f, 235f, 0f),
-        shadowStrength = 0.5f,
-        ambientSky = new Color(0.340f, 0.300f, 0.340f),
-        ambientEquator = new Color(0.440f, 0.350f, 0.300f),
-        ambientGround = new Color(0.150f, 0.130f, 0.130f),
-        fogColor = new Color(0.36f, 0.28f, 0.26f),
-        fogDensity = 0.0018f,
-        skyExposure = 0.95f,
+        sunColor = new Color(1f, 0.68f, 0.46f),
+        sunIntensity = 0.83f,
+        sunEuler = new Vector3(14f, 235f, 0f),
+        shadowStrength = 0.4f,
+        ambientSky = new Color(0.44f, 0.43f, 0.57f),
+        ambientEquator = new Color(0.45f, 0.41f, 0.46f),
+        ambientGround = new Color(0.28f, 0.27f, 0.33f),
+        fogColor = new Color(0.44f, 0.35f, 0.40f),
+        fogDensity = 0.003f,
+        skyExposure = 0.86f,
         skyTint = Color.white,
-        cameraBackground = new Color(0.26f, 0.19f, 0.19f)
+        cameraBackground = new Color(0.26f, 0.19f, 0.19f),
+        stationLights = 1f
     };
 
     [SerializeField] private PhasePreset night = new PhasePreset
     {
         label = "Ночь",
-        sunColor = new Color(0.217f, 0.217f, 0.217f),
-        sunIntensity = 1f,
+        sunColor = new Color(0.58f, 0.72f, 1f),
+        sunIntensity = 0.32f,
         sunEuler = new Vector3(42f, 197f, 0f),
-        shadowStrength = 0.35f,
-        ambientSky = new Color(0.127f, 0.223f, 0.415f),
-        ambientEquator = new Color(0.470f, 0.515f, 0.604f),
-        ambientGround = new Color(0.079f, 0.088f, 0.114f),
+        shadowStrength = 0.25f,
+        ambientSky = new Color(0.29f, 0.37f, 0.53f),
+        ambientEquator = new Color(0.30f, 0.36f, 0.47f),
+        ambientGround = new Color(0.19f, 0.23f, 0.33f),
         fogColor = new Color(0.105f, 0.125f, 0.165f),
-        fogDensity = 0.0011f,
+        fogDensity = 0.0028f,
         skyExposure = 1f,
         skyTint = new Color(0.9f, 0.9f, 0.9f),
-        cameraBackground = new Color(0.075f, 0.089f, 0.12f)
+        cameraBackground = new Color(0.075f, 0.089f, 0.12f),
+        stationLights = 1f
     };
 
     private DayLoopManager dayLoop;
     private Material skyInstance;
+    private Texture defaultSkyTexture;
     private PhasePreset from;
     private PhasePreset to;
 
     private Light[] stationLamps = new Light[0];
     private GameObject[] stationGlow = new GameObject[0];
-    private float appliedStationLevel = 1f;
-
-    /// <summary>Последний вид, реально применённый в сцене улицы — восстанавливается после смены сцен.</summary>
-    private PhasePreset liveLook;
-    private bool hasLiveLook;
     private float blend = 1f;
     private float blendDuration;
     private bool initialised;
@@ -185,7 +169,6 @@ public class DayPhaseLighting : MonoBehaviour
         if (dayLoop != null)
         {
             dayLoop.PhaseChanged -= OnPhaseChanged;
-            dayLoop.DayStarted -= OnDayStarted;
         }
 
         if (skyInstance != null)
@@ -203,32 +186,16 @@ public class DayPhaseLighting : MonoBehaviour
 
         initialised = true;
 
-        sun = FindSun();
-        if (targetCamera == null)
-        {
-            targetCamera = Camera.main;
-        }
-
-        if (skyboxTemplate == null)
-        {
-            skyboxTemplate = RenderSettings.skybox;
-        }
-
-        if (skyboxTemplate != null)
-        {
-            skyInstance = new Material(skyboxTemplate);
-            skyInstance.name = "M_Env_Sky_Runtime";
-            RenderSettings.skybox = skyInstance;
-        }
-
         dayLoop = DayLoopManager.Instance != null ? DayLoopManager.Instance : FindFirstObjectByType<DayLoopManager>();
         if (dayLoop != null)
         {
             dayLoop.PhaseChanged += OnPhaseChanged;
-            dayLoop.DayStarted += OnDayStarted;
         }
 
-        CacheStationLights();
+        if (InStationScene)
+        {
+            BindStationScene();
+        }
 
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
@@ -249,7 +216,7 @@ public class DayPhaseLighting : MonoBehaviour
             Light[] found = root.GetComponentsInChildren<Light>(true);
             for (int i = 0; i < found.Length; i++)
             {
-                if (System.Array.IndexOf(StationLightNames, found[i].gameObject.name) >= 0)
+                if (found[i].name.StartsWith("CanopyLamp_", StringComparison.Ordinal))
                 {
                     lamps.Add(found[i]);
                 }
@@ -258,23 +225,9 @@ public class DayPhaseLighting : MonoBehaviour
             Transform[] transforms = root.GetComponentsInChildren<Transform>(true);
             for (int i = 0; i < transforms.Length; i++)
             {
-                if (System.Array.IndexOf(StationGlowNames, transforms[i].gameObject.name) >= 0)
+                if (transforms[i].name.StartsWith("LampCone_", StringComparison.Ordinal))
                 {
                     glow.Add(transforms[i].gameObject);
-                }
-            }
-        }
-
-        // Лунная подсветка может лежать вне NightLights.
-        if (lamps.Count == 0 || !HasLampNamed(lamps, "MoonFill"))
-        {
-            GameObject moon = GameObject.Find("MoonFill");
-            if (moon != null)
-            {
-                Light moonLight = moon.GetComponent<Light>();
-                if (moonLight != null)
-                {
-                    lamps.Add(moonLight);
                 }
             }
         }
@@ -283,37 +236,8 @@ public class DayPhaseLighting : MonoBehaviour
         stationGlow = glow.ToArray();
     }
 
-    private static bool HasLampNamed(System.Collections.Generic.List<Light> lamps, string name)
-    {
-        for (int i = 0; i < lamps.Count; i++)
-        {
-            if (lamps[i] != null && lamps[i].gameObject.name == name)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static Light FindSun()
-    {
-        Light[] lights = FindObjectsByType<Light>(FindObjectsSortMode.None);
-        for (int i = 0; i < lights.Length; i++)
-        {
-            if (lights[i].type == LightType.Directional)
-            {
-                return lights[i];
-            }
-        }
-
-        return null;
-    }
-
     /// <summary>
-    /// После загрузки любой сцены перецепляемся к новым объектам: сцена улицы при возврате
-    /// из интерьера создаёт новые Directional Light и камеру, а старые ссылки уже уничтожены.
-    /// Вид восстанавливаем мгновенно (под экраном загрузки), без перехода.
+    /// При возврате на станцию восстанавливаем вид, включая незавершённый переход.
     /// </summary>
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
@@ -322,40 +246,35 @@ public class DayPhaseLighting : MonoBehaviour
             return;
         }
 
-        RebindSceneObjects();
-
-        if (hasLiveLook && liveLook != null)
-        {
-            // Apply() без проверки активной сцены: при возврате она ещё может быть старой.
-            Apply(liveLook, liveLook, 1f);
-        }
-        else
-        {
-            SnapTo(GetPreset(CurrentPhase), true);
-        }
+        BindStationScene();
+        PhasePreset target = to ?? GetPreset(CurrentPhase);
+        Apply(from ?? target, target, Mathf.SmoothStep(0f, 1f, blend));
+        ApplyStationLights(target.stationLights);
     }
 
-    private void RebindSceneObjects()
+    private void BindStationScene()
     {
-        sun = FindSun();
-        targetCamera = Camera.main;
+        if (sun == null)
+        {
+            sun = RenderSettings.sun;
+        }
+
+        if (targetCamera == null)
+        {
+            targetCamera = Camera.main;
+        }
+
+        Material template = skyboxTemplate != null ? skyboxTemplate : RenderSettings.skybox;
+        if (skyInstance == null && template != null)
+        {
+            skyInstance = new Material(template) { name = "M_Env_Sky_Runtime" };
+            if (template.HasProperty("_MainTex"))
+            {
+                defaultSkyTexture = template.GetTexture("_MainTex");
+            }
+        }
+
         CacheStationLights();
-
-        if (skyInstance != null)
-        {
-            RenderSettings.skybox = skyInstance;
-        }
-
-        if (RenderSettings.ambientMode != AmbientMode.Trilight)
-        {
-            RenderSettings.ambientMode = AmbientMode.Trilight;
-        }
-    }
-
-    private void OnDayStarted(int day)
-    {
-        CurrentPhase = DayLoopManager.DayState.Morning;
-        TransitionTo(GetPreset(DayLoopManager.DayState.Morning), -1f);
     }
 
     private void OnPhaseChanged(int day, DayLoopManager.DayState state)
@@ -395,26 +314,17 @@ public class DayPhaseLighting : MonoBehaviour
             seconds = transitionSeconds;
         }
 
-        if (seconds <= 0.001f)
+        if (seconds <= 0.001f || !InStationScene)
         {
             SnapTo(preset);
             return;
         }
 
-        // Если фаза меняется, пока игрок в интерьере, за начальную точку берём последний
-        // уличный вид, а не настройки интерьера.
-        if (InStationScene)
-        {
-            from = Capture();
-        }
-        else
-        {
-            from = hasLiveLook && liveLook != null ? liveLook : Capture();
-        }
-
+        from = Capture();
         to = preset;
         blend = 0f;
         blendDuration = Mathf.Max(0.01f, seconds);
+        ApplyStationLights(preset.stationLights);
     }
 
     [ContextMenu("Предпросмотр: Утро")]
@@ -425,7 +335,7 @@ public class DayPhaseLighting : MonoBehaviour
         EditorTouchScene();
     }
 
-    [ContextMenu("Предпросмотр: Смена")]
+    [ContextMenu("Предпросмотр: День")]
     public void PreviewShift()
     {
         CurrentPhase = DayLoopManager.DayState.WorkShift;
@@ -452,6 +362,7 @@ public class DayPhaseLighting : MonoBehaviour
     [ContextMenu("Сохранить текущий вид как пресет 'Ночь'")]
     public void CaptureCurrentAsNight()
     {
+        Initialise();
         night = Capture();
         night.label = "Ночь";
     }
@@ -459,8 +370,10 @@ public class DayPhaseLighting : MonoBehaviour
     private static void EditorTouchScene()
     {
 #if UNITY_EDITOR
-        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(
-            UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        if (!Application.isPlaying)
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        }
 #endif
     }
 
@@ -522,12 +435,12 @@ public class DayPhaseLighting : MonoBehaviour
             p.cameraBackground = targetCamera.backgroundColor;
         }
 
-        p.stationLights = appliedStationLevel;
+        p.stationLights = to?.stationLights ?? 0f;
 
         return p;
     }
 
-    private void SnapTo(PhasePreset preset, bool force = false)
+    private void SnapTo(PhasePreset preset)
     {
         if (preset == null)
         {
@@ -538,19 +451,15 @@ public class DayPhaseLighting : MonoBehaviour
         to = preset;
         blend = 1f;
 
-        if (force || InStationScene)
+        if (InStationScene)
         {
             Apply(preset, preset, 1f);
+            ApplyStationLights(preset.stationLights);
         }
     }
 
     private void Apply(PhasePreset a, PhasePreset b, float t)
     {
-        if (sun == null)
-        {
-            sun = FindSun();
-        }
-
         if (targetCamera == null)
         {
             targetCamera = Camera.main;
@@ -580,9 +489,9 @@ public class DayPhaseLighting : MonoBehaviour
         {
             // Небо меняется в середине перехода (кроссфейд невозможен на одном скайбоксе).
             Texture tex = t < 0.5f ? a.skyTexture : b.skyTexture;
-            if (tex != null && sky.HasProperty("_MainTex"))
+            if (sky.HasProperty("_MainTex"))
             {
-                sky.SetTexture("_MainTex", tex);
+                sky.SetTexture("_MainTex", tex != null ? tex : defaultSkyTexture);
             }
 
             if (sky.HasProperty("_Exposure"))
@@ -602,29 +511,11 @@ public class DayPhaseLighting : MonoBehaviour
         {
             targetCamera.backgroundColor = Color.Lerp(a.cameraBackground, b.cameraBackground, t);
         }
-
-        // Свет заправки: днём и утром выключен, вечером и ночью — на полную.
-        float stationLevel = Mathf.Lerp(a.stationLights, b.stationLights, t);
-        ApplyStationLights(stationLevel);
-
-        // Запоминаем итоговый вид, чтобы восстановить его после возврата из интерьера.
-        if (t >= 0.999f)
-        {
-            liveLook = Capture();
-            hasLiveLook = true;
-        }
     }
 
     private void ApplyStationLights(float level)
     {
-        appliedStationLevel = level;
         bool on = level > 0.01f;
-
-        // Кэш мог не собраться в редакторе/после смены сцен — пробуем ещё раз.
-        if (stationLamps.Length == 0)
-        {
-            CacheStationLights();
-        }
 
         for (int i = 0; i < stationLamps.Length; i++)
         {

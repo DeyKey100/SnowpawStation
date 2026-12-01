@@ -86,8 +86,8 @@ public sealed class KotovVisit : MonoBehaviour
             if (State == VisitState.InProgress && IsVisitDialogueActive)
             {
                 State = VisitState.Vanished;
-                pendingDoorstepLetter = !GameState.HasLetter(visitDay);
                 dialogue.Abort();
+                ReceiveLetterIfMissing();
             }
             pendingDoorstepLetter |= doorstepLetter != null;
             RemoveDoorstepLetter();
@@ -218,7 +218,7 @@ public sealed class KotovVisit : MonoBehaviour
         }
     }
 
-    public void BreakGaze()
+    public void BreakGaze(bool leavePostcard = false)
     {
         if (State != VisitState.InProgress || !IsMainVisitDialogue)
         {
@@ -228,7 +228,14 @@ public sealed class KotovVisit : MonoBehaviour
         State = VisitState.Vanished;
         RemoveKotov();
         dialogue.Abort();
-        SpawnDoorstepLetter();
+        if (leavePostcard)
+        {
+            SpawnDoorstepLetter();
+        }
+        else
+        {
+            ReceiveLetterIfMissing();
+        }
     }
 
     public void OnDialogueFinished(DialogueScript finished)
@@ -241,10 +248,19 @@ public sealed class KotovVisit : MonoBehaviour
         if (finished.id == $"kotov_day{visitDay}")
         {
             string extra = StoryDialogues.KotovGazeHeldLine(visitDay);
-            if (!string.IsNullOrEmpty(extra))
+            bool needsLetter = !GameState.HasLetter(visitDay);
+            if (!string.IsNullOrEmpty(extra) || needsLetter)
             {
                 DialogueScript tail = DialogueBuilder.Create("kotov_gaze");
-                tail.Say("КОТОВ", extra);
+                if (!string.IsNullOrEmpty(extra))
+                {
+                    tail.Say("КОТОВ", extra);
+                }
+                if (needsLetter)
+                {
+                    string label = visitDay == 1 ? "Взять открытку" : "Взять письмо";
+                    tail.Choose(DialogueBuilder.Option(label, null, null, $"take_letter_{visitDay}"));
+                }
                 dialogue.Show(tail);
                 return;
             }
@@ -256,7 +272,6 @@ public sealed class KotovVisit : MonoBehaviour
 
         State = VisitState.Done;
         GameState.SetGazeHeld(visitDay, true);
-        SpawnDoorstepLetter();
         if (kotov != null)
         {
             departing = true;
@@ -334,11 +349,11 @@ public sealed class KotovVisit : MonoBehaviour
 
     public bool IsLetterWaiting => doorstepLetter != null;
 
-    public void LeaveLetterAfterDecline()
+    private void ReceiveLetterIfMissing()
     {
-        if (State == VisitState.InProgress)
+        if (!GameState.HasLetter(visitDay))
         {
-            SpawnDoorstepLetter();
+            StoryDirector.Instance.GiveLetter(visitDay);
         }
     }
 
@@ -396,6 +411,16 @@ public sealed class KotovVisit : MonoBehaviour
 
         OnDoorstepLetterTaken(visitDay);
         return true;
+    }
+
+    internal void SkipVisit(int day)
+    {
+        State = VisitState.Done;
+        pendingVisitDay = 0;
+        pendingDoorstepLetter = false;
+        RemoveKotov();
+        RemoveDoorstepLetter();
+        StoryDirector.Instance.GiveLetter(day);
     }
 
     private void RemoveDoorstepLetter()
