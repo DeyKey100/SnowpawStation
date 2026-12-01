@@ -960,8 +960,8 @@ MonoBehaviour:
   plateWorldOffsetY: 1.6
   targetSceneName: StationMain
   movePlayerToSpawn: 1
-  spawnPosition: {x: -25.13, y: 0.877, z: 4.123}
-  spawnYaw: 0
+  spawnPosition: {x: -3.63, y: 0.52, z: -4}
+  spawnYaw: 180
   playerTag: Player
   activateDistance: 1
   maxVerticalDifference: 3

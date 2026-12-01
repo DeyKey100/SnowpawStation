@@ -28,10 +28,23 @@ public sealed class CarWheelSpin : MonoBehaviour
 
     private Transform body;
     private Transform[] wheels;
+    private Transform[] frontWheels;
     private float radius = DefaultWheelRadius;
+    private float steerAngle;
+
+    // Каждое найденное колесо подвешено под собственный узел-ступицу: у него
+    // локальная ось X смотрит вдоль оси колеса. Накат крутит ступицу вокруг X,
+    // руль — вокруг локальной вертикали машины, поэтому колесо не «гуляет»
+    // из-за произвольных поворотов узлов внутри fbx.
+    private Quaternion[] baseRotation;
+    private float[] roll;
+    private bool[] isFront;
 
     /// <summary>Сколько колёс удалось найти (0 — модель без отдельных колёс).</summary>
     public int WheelCount => wheels != null ? wheels.Length : 0;
+
+    /// <summary>Передние колёса, которыми машина рулит (может быть пусто).</summary>
+    public Transform[] FrontWheels => frontWheels;
 
     /// <summary>Радиус колеса, метры (по нему считается угол поворота).</summary>
     public float WheelRadius => radius;
@@ -74,15 +87,113 @@ public sealed class CarWheelSpin : MonoBehaviour
         }
 
         float degrees = distance / radius * RadiansToDegrees;
-        Vector3 axle = body != null ? body.right : transform.right;
         for (int i = 0; i < wheels.Length; i++)
         {
             Transform wheel = wheels[i];
-            if (wheel != null)
+            if (wheel == null)
             {
-                wheel.Rotate(axle, degrees, Space.World);
+                continue;
+            }
+
+            roll[i] += degrees;
+            Apply(i);
+        }
+    }
+
+    /// <summary>
+    /// Повернуть передние колёса на угол руля (градусы, плюс — вправо).
+    /// Колёса крутятся вокруг вертикали машины: накатанный угол катания при этом
+    /// сохраняется, потому что доворот идёт дельтой от предыдущего положения.
+    /// </summary>
+    public void SetSteer(float degrees)
+    {
+        float delta = degrees - steerAngle;
+        steerAngle = degrees;
+        if (frontWheels == null || frontWheels.Length == 0 || Mathf.Abs(delta) < 0.02f)
+        {
+            return;
+        }
+
+        for (int i = 0; i < wheels.Length; i++)
+        {
+            if (isFront[i] && wheels[i] != null)
+            {
+                Apply(i);
             }
         }
+    }
+
+    /// <summary>Поворот колеса: руль вокруг вертикали, накат вокруг собственной оси.</summary>
+    private void Apply(int index)
+    {
+        if (wheels == null || index < 0 || index >= wheels.Length || wheels[index] == null)
+        {
+            return;
+        }
+
+        float steer = isFront != null && isFront[index] ? steerAngle : 0f;
+        wheels[index].localRotation = Quaternion.AngleAxis(steer, Vector3.up)
+            * baseRotation[index]
+            * Quaternion.AngleAxis(roll[index], Vector3.right);
+    }
+
+    /// <summary>
+    /// Подвесить меш колеса под новый узел в центре ступицы. Ось X узла смотрит
+    /// вдоль оси колеса, поэтому накат всегда идёт в плоскости диска.
+    /// </summary>
+    private static Transform MakeHub(Transform carRoot, Transform wheel)
+    {
+        Vector3 axle = Vector3.right;
+        MeshFilter filter = wheel.GetComponent<MeshFilter>();
+        if (filter == null)
+        {
+            filter = wheel.GetComponentInChildren<MeshFilter>(true);
+        }
+
+        if (filter != null && filter.sharedMesh != null)
+        {
+            Vector3 size = filter.sharedMesh.bounds.size;
+            int smallest = 0;
+            if (Mathf.Abs(size.y) < Mathf.Abs(size[smallest]))
+            {
+                smallest = 1;
+            }
+
+            if (Mathf.Abs(size.z) < Mathf.Abs(size[smallest]))
+            {
+                smallest = 2;
+            }
+
+            Vector3 axis = smallest == 0 ? Vector3.right : (smallest == 1 ? Vector3.up : Vector3.forward);
+            axle = carRoot.InverseTransformDirection(wheel.TransformDirection(axis));
+        }
+
+        if (axle.sqrMagnitude < 0.25f)
+        {
+            axle = Vector3.right;
+        }
+
+        axle.Normalize();
+        if (axle.x < 0f)
+        {
+            axle = -axle;
+        }
+
+        Vector3 forward = Vector3.Cross(axle, Vector3.up);
+        if (forward.sqrMagnitude < 0.0001f)
+        {
+            forward = Vector3.forward;
+        }
+
+        forward.Normalize();
+
+        GameObject hub = new GameObject(wheel.name + "_Hub");
+        hub.transform.SetParent(carRoot, false);
+        hub.transform.localScale = Vector3.one;
+        hub.transform.position = wheel.position;
+        hub.transform.rotation = carRoot.rotation * Quaternion.LookRotation(forward, Vector3.up);
+        wheel.SetParent(hub.transform, true);
+        return hub.transform;
     }
 
     private void Build(Transform carRoot, string assetPath)
@@ -118,8 +229,46 @@ public sealed class CarWheelSpin : MonoBehaviour
             }
         }
 
-        wheels = found.ToArray();
+        List<Transform> hubs = new List<Transform>(found.Count);
+        for (int i = 0; i < found.Count; i++)
+        {
+            if (found[i] != null)
+            {
+                hubs.Add(MakeHub(carRoot, found[i]));
+            }
+        }
+
+        wheels = hubs.ToArray();
+        baseRotation = new Quaternion[wheels.Length];
+        roll = new float[wheels.Length];
+        isFront = new bool[wheels.Length];
+        for (int i = 0; i < wheels.Length; i++)
+        {
+            baseRotation[i] = wheels[i].localRotation;
+        }
+
         radius = wheels.Length > 0 ? MeasureRadius(wheels[0]) : DefaultWheelRadius;
+
+        // Передние — те, что стоят впереди корня по локальной оси Z (модели
+        // из NpcCars смотрят носом в +Z). Ими и рулим.
+        List<Transform> front = new List<Transform>();
+        for (int i = 0; i < wheels.Length; i++)
+        {
+            if (wheels[i] == null)
+            {
+                continue;
+            }
+
+            Vector3 local = carRoot.InverseTransformPoint(wheels[i].position);
+            if (local.z > 0.05f)
+            {
+                isFront[i] = true;
+                front.Add(wheels[i]);
+            }
+        }
+
+        frontWheels = front.ToArray();
+        steerAngle = 0f;
     }
 
     private static Transform FindByName(Transform[] all, string name)
@@ -138,6 +287,11 @@ public sealed class CarWheelSpin : MonoBehaviour
     private static float MeasureRadius(Transform wheel)
     {
         MeshFilter filter = wheel.GetComponent<MeshFilter>();
+        if (filter == null)
+        {
+            filter = wheel.GetComponentInChildren<MeshFilter>(true);
+        }
+
         if (filter == null || filter.sharedMesh == null)
         {
             return DefaultWheelRadius;
@@ -152,7 +306,7 @@ public sealed class CarWheelSpin : MonoBehaviour
             return DefaultWheelRadius;
         }
 
-        Vector3 scale = wheel.lossyScale;
+        Vector3 scale = filter.transform.lossyScale;
         float scaleMax = Mathf.Max(Mathf.Abs(scale.x), Mathf.Max(Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
         if (scaleMax <= 0.0001f)
         {
@@ -338,14 +492,18 @@ public sealed class CarWheelSpin : MonoBehaviour
         }
 
         Vector3[] points = new Vector3[unique.Count];
-        Vector3 sum = Vector3.zero;
+        Vector3 min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+        Vector3 max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
         for (int i = 0; i < unique.Count; i++)
         {
             points[i] = place[unique[i]];
-            sum += points[i];
+            min = Vector3.Min(min, points[i]);
+            max = Vector3.Max(max, points[i]);
         }
 
-        Vector3 pivot = sum / unique.Count;
+        // Пивот — центр габаритов колеса, а не среднее вершин: иначе колесо
+        // при накате чуть «гуляет» вокруг своей оси.
+        Vector3 pivot = (min + max) * 0.5f;
         for (int i = 0; i < points.Length; i++)
         {
             points[i] -= pivot;

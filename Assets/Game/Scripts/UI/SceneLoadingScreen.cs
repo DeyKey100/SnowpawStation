@@ -144,6 +144,9 @@ public class SceneLoadingScreen : MonoBehaviour
         // Дать новой сцене отрисовать первый кадр под чёрным экраном.
         yield return null;
 
+        // Wait for the car shader warmup while the screen is still black.
+        yield return Snowpaw.Service.CarSpawnWarmup.WaitForWarm();
+
         IsLoading = false;
         yield return FadeTo(0f, FadeOutDuration);
 

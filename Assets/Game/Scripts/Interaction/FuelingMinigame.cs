@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using StarterAssets;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
@@ -19,7 +19,7 @@ public readonly struct FuelingResult
 }
 
 /// <summary>
-/// Мини-игра заправки из fueling_v4.html: открыть лючок/крышку, взять пистолет,
+/// Мини-игра заправки: открыть лючок/крышку, взять пистолет,
 /// вставить в горловину, удерживать ЛКМ, вернуть пистолет и закрыть лючок.
 /// Пиксельный кадр 320×180 рисуется процедурно в Texture2D и показывается
 /// IMGUI-оверлеем поверх затемнённого 3D-кадра.
@@ -101,6 +101,13 @@ public sealed partial class FuelingMinigame : MonoBehaviour
     private PixelCanvas frame;
     private Rect panelRect;
     private float panelScale = 1f;
+
+    // ---------- Появление / затухание окна ----------
+    private const float FadeInSeconds = 1.00f;
+    private const float FadeOutSeconds = 1.25f;
+    private const float PopScale = 0.035f;
+    private float fade;
+    private float closing = -1f;
 
     // ---------- Курсор / ввод ----------
     private StarterAssetsInputs playerInputs;
@@ -198,6 +205,9 @@ public sealed partial class FuelingMinigame : MonoBehaviour
 
     private void OnDisable()
     {
+        closing = -1f;
+        fade = 0f;
+
         // Компонент выключили или сцену перезагрузили посреди мини-игры:
         // курсор возвращаем, но заказчика не дёргаем — его замки снимет колонка.
         if (!active)
@@ -219,6 +229,8 @@ public sealed partial class FuelingMinigame : MonoBehaviour
         }
 
         active = true;
+        closing = -1f;
+        fade = 0f;
         onFinished = finished;
         carIndex = Mathf.Clamp(car, 0, Cars.Length - 1);
         currentCar = Cars[carIndex];
@@ -267,6 +279,9 @@ public sealed partial class FuelingMinigame : MonoBehaviour
         active = false;
         done = false;
 
+        // Окно не гаснет мгновенно: оно ещё пару кадров плавно уходит в прозрачность.
+        closing = 0f;
+
         Action<FuelingResult> callback = onFinished;
         onFinished = null;
         float liters = poured;
@@ -279,11 +294,26 @@ public sealed partial class FuelingMinigame : MonoBehaviour
 
     private void Update()
     {
+        // Затухание после закрытия: результат уже отдан, гаснет только окно.
+        if (closing >= 0f)
+        {
+            closing += Time.unscaledDeltaTime;
+            fade = Mathf.Clamp01(1f - closing / FadeOutSeconds);
+            if (fade <= 0f)
+            {
+                closing = -1f;
+                fade = 0f;
+            }
+
+            return;
+        }
+
         if (!active)
         {
             return;
         }
 
+        fade = Mathf.MoveTowards(fade, 1f, Time.unscaledDeltaTime / FadeInSeconds);
         if (SceneLoadingScreen.IsLoading || PauseMenu.IsPaused)
         {
             EndGame(false);
@@ -685,7 +715,8 @@ public sealed partial class FuelingMinigame : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!active || texture == null)
+        bool visible = (active || closing >= 0f) && texture != null;
+        if (!visible || fade <= 0.001f)
         {
             return;
         }
@@ -693,15 +724,30 @@ public sealed partial class FuelingMinigame : MonoBehaviour
         // Мини-игра рисуется поверх HUD и меню.
         GUI.depth = -100;
 
+        float alpha = Mathf.Clamp01(fade);
+
+        // Лёгкий «поп»: окно чуть меньше и доезжает до полного размера, пока проявляется.
+        float scale = 1f - PopScale * (1f - alpha);
+
         // Затемняем мир сильнее, чтобы мини-игра читалась как отдельное окно.
-        UiTheme.Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0.02f, 0.03f, 0.05f, 0.78f));
+        UiTheme.Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0.02f, 0.03f, 0.05f, 0.78f * alpha));
 
         if (Event.current.type == EventType.Repaint)
         {
             Rect r = panelRect;
-            UiTheme.Fill(new Rect(r.x - 6f, r.y - 6f, r.width + 12f, r.height + 12f), new Color(0f, 0f, 0f, 0.55f));
-            UiTheme.Fill(new Rect(r.x - 2f, r.y - 2f, r.width + 4f, r.height + 4f), new Color(0.05f, 0.07f, 0.11f, 1f));
+            r = new Rect(
+                r.center.x - r.width * scale * 0.5f,
+                r.center.y - r.height * scale * 0.5f,
+                r.width * scale,
+                r.height * scale);
+
+            UiTheme.Fill(new Rect(r.x - 6f, r.y - 6f, r.width + 12f, r.height + 12f), new Color(0f, 0f, 0f, 0.55f * alpha));
+            UiTheme.Fill(new Rect(r.x - 2f, r.y - 2f, r.width + 4f, r.height + 4f), new Color(0.05f, 0.07f, 0.11f, alpha));
+
+            Color previous = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, alpha);
             GUI.DrawTexture(r, texture, ScaleMode.StretchToFill, true);
+            GUI.color = previous;
         }
     }
 

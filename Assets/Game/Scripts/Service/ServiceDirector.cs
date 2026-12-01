@@ -340,7 +340,7 @@ public sealed class ServiceDirector : MonoBehaviour
             truckArrival.CancelArrival();
         }
 
-        string carModel = order.isGuest ? NpcCarModels.PlaceholderPath : NpcCarModels.RandomVisitorPath();
+        string carModel = NpcCarModels.RandomVisitorPath();
         if (!truckArrival.Begin(carModel, pump, () =>
         {
             CurrentStage = OrderStage.Refueling;
