@@ -62,7 +62,7 @@ public sealed class SnowClearingMinigameLogic
         }
     }
 
-    private readonly SnowClearingSettings settings;
+    private readonly SnowClearingGameplaySettings settings;
     private SwipeDetector swipeDetector;
     private Phase currentPhase;
     private float charge;
@@ -74,9 +74,9 @@ public sealed class SnowClearingMinigameLogic
     public float Charge => charge;
     public bool IsCursorInsideCircle => isCursorInsideCircle;
 
-    public SnowClearingMinigameLogic(SnowClearingSettings settings)
+    public SnowClearingMinigameLogic(SnowClearingGameplaySettings settings)
     {
-        this.settings = settings ?? new SnowClearingSettings();
+        this.settings = settings ?? new SnowClearingGameplaySettings();
         swipeDetector = new SwipeDetector(32);
         Reset();
     }

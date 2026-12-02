@@ -17,7 +17,8 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
     [SerializeField, Range(2, 6)] private int moundRings = 4;
 
     [Header("Minigame")]
-    [SerializeField] private SnowClearingSettings clearingSettings = new SnowClearingSettings();
+    [SerializeField] private SnowClearingGameplaySettings clearingSettings = new SnowClearingGameplaySettings();
+    [SerializeField] private SnowClearingCameraSettings cameraSettings = new SnowClearingCameraSettings();
 
     private Transform visualTransform;
     private Vector3 initialLocalPosition;
@@ -41,7 +42,8 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
     private bool finishingAfterShrink;
     private SnowPileClearingEffects clearingEffects;
 
-    private SnowClearingSettings Settings => clearingSettings ??= new SnowClearingSettings();
+    private SnowClearingGameplaySettings Settings => clearingSettings ??= new SnowClearingGameplaySettings();
+    private SnowClearingCameraSettings CameraSettings => cameraSettings ??= new SnowClearingCameraSettings();
 
     public bool IsClearedOrFinishing => cleared || finishingAfterShrink;
     public float RemainingFraction => Mathf.Clamp01(1f - clearedFraction);
@@ -159,7 +161,7 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
         EnsureInitialized();
         CapturePoseSnapshotIfNeeded();
 
-        if (SnowClearingMinigame.Begin(this, Settings))
+        if (SnowClearingMinigame.Begin(this, Settings, CameraSettings))
         {
             minigameActive = true;
         }

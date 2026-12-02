@@ -15,7 +15,7 @@ public sealed class SnowClearingMinigame : MonoBehaviour
 
     private static SnowClearingMinigame instance;
 
-    private SnowClearingSettings settings;
+    private SnowClearingGameplaySettings settings;
     private SnowClearingMinigameLogic logic;
     private SnowClearingOverlayView overlayView;
     private SnowClearingCameraRig cameraRig;
@@ -43,7 +43,10 @@ public sealed class SnowClearingMinigame : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => instance = null;
 
-    public static bool Begin(SnowPileInteractable pile, SnowClearingSettings settings)
+    public static bool Begin(
+        SnowPileInteractable pile,
+        SnowClearingGameplaySettings settings,
+        SnowClearingCameraSettings cameraSettings)
     {
         if (pile == null || !pile.isActiveAndEnabled)
         {
@@ -51,7 +54,7 @@ public sealed class SnowClearingMinigame : MonoBehaviour
         }
 
         SnowClearingMinigame game = EnsureInstance();
-        return game.StartSession(pile, settings);
+        return game.StartSession(pile, settings, cameraSettings);
     }
 
     public static void CancelActive()
@@ -126,7 +129,10 @@ public sealed class SnowClearingMinigame : MonoBehaviour
         }
     }
 
-    private bool StartSession(SnowPileInteractable pile, SnowClearingSettings sessionSettings)
+    private bool StartSession(
+        SnowPileInteractable pile,
+        SnowClearingGameplaySettings sessionSettings,
+        SnowClearingCameraSettings cameraSettings)
     {
         if (active || PauseMenu.IsPaused || AdminPanel.IsOpen || SceneLoadingScreen.IsLoading ||
             DialogueManager.IsActive || InteractionLock.IsLocked || PlayerControlLock.IsLocked)
@@ -134,7 +140,7 @@ public sealed class SnowClearingMinigame : MonoBehaviour
             return false;
         }
 
-        settings = sessionSettings ?? new SnowClearingSettings();
+        settings = sessionSettings ?? new SnowClearingGameplaySettings();
         logic = new SnowClearingMinigameLogic(settings);
         overlayView ??= new SnowClearingOverlayView();
         cameraRig ??= new SnowClearingCameraRig();
@@ -150,7 +156,11 @@ public sealed class SnowClearingMinigame : MonoBehaviour
         SubscribeDayManager();
 
         Transform viewerTransform = playerInputs != null ? playerInputs.transform : null;
-        cameraRig.BeginFocus(pile.GetVisualBounds(), viewerTransform, pile.transform, settings);
+        cameraRig.BeginFocus(
+            pile.GetVisualBounds(),
+            viewerTransform,
+            pile.transform,
+            cameraSettings ?? new SnowClearingCameraSettings());
         return true;
     }
 

@@ -3,8 +3,9 @@ using UnityEngine;
 
 /// <summary>
 /// Управляет виртуальной камерой мини-игры уборки снега:
-/// плавно отводит взгляд в сторону от линии «игрок — сугроб» и центрирует кадр на сугробе.
-/// Весь код камеры изолирован здесь: при смене задумки достаточно изменить только этот класс.
+/// берёт текущую позицию камеры и нацеливает её на сугроб с минимумом лишних движений.
+/// Если на линии «камера — сугроб» стоит игрок, сдвигает камеру в ближайшую свободную сторону
+/// (влево или вправо) с проверкой стен/моделей по пути камеры и на линии обзора.
 /// </summary>
 public sealed class SnowClearingCameraRig
 {
@@ -19,7 +20,7 @@ public sealed class SnowClearingCameraRig
         Bounds targetBounds,
         Transform viewerTransform,
         Transform pileTransform,
-        SnowClearingSettings settings)
+        SnowClearingCameraSettings settings)
     {
         if (settings == null)
         {
@@ -27,17 +28,17 @@ public sealed class SnowClearingCameraRig
         }
 
         EnsureCamera();
-        Vector3 lookTarget = targetBounds.center + Vector3.up * settings.cameraLookAtYOffset;
-        Vector3 cameraPosition = ComputeCameraPosition(targetBounds.center, viewerTransform, pileTransform, settings);
+        Vector3 lookTarget = targetBounds.center + Vector3.up * settings.lookAtYOffset;
+        Vector3 cameraPosition = ComputeCameraPosition(lookTarget, viewerTransform, pileTransform, settings);
         Vector3 viewDirection = lookTarget - cameraPosition;
         Quaternion rotation = viewDirection.sqrMagnitude > 0.0001f
             ? Quaternion.LookRotation(viewDirection.normalized, Vector3.up)
             : Quaternion.identity;
 
         cameraObject.transform.SetPositionAndRotation(cameraPosition, rotation);
-        ApplyLens(settings.cameraFieldOfView);
+        ApplyLens(settings.fieldOfView);
 
-        virtualCamera.Priority = settings.cameraPriority;
+        virtualCamera.Priority = settings.priority;
         cameraObject.SetActive(true);
         active = true;
     }
@@ -98,75 +99,128 @@ public sealed class SnowClearingCameraRig
     }
 
     private Vector3 ComputeCameraPosition(
-        Vector3 pileCenter,
+        Vector3 lookTarget,
         Transform viewerTransform,
         Transform pileTransform,
-        SnowClearingSettings settings)
+        SnowClearingCameraSettings settings)
     {
-        Vector3 forward = ResolveHorizontalForward(pileCenter, viewerTransform);
-        Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
-        Vector3 origin = pileCenter + Vector3.up * Mathf.Max(0.25f, settings.cameraLookAtYOffset + 0.25f);
+        Camera main = Camera.main;
+        Vector3 currentPos = main != null
+            ? main.transform.position
+            : viewerTransform != null
+                ? viewerTransform.position + Vector3.up * 1.5f
+                : lookTarget - Vector3.forward * 2.5f + Vector3.up * 1.5f;
 
-        Vector3 primary = BuildCandidatePosition(pileCenter, forward, right, settings.cameraSideOffset, settings);
-        float primaryClearance = MeasureClearance(origin, primary, settings.cameraObstacleRadius, pileTransform, out Vector3 clampedPrimary);
-        if (primaryClearance >= 0.999f)
+        if (viewerTransform == null)
         {
-            return primary;
+            return currentPos;
         }
 
-        // Если с основной стороны мешает стена или колонка — пробуем противоположную сторону.
-        if (!Mathf.Approximately(settings.cameraSideOffset, 0f))
+        Vector3 toTargetXZ = new Vector3(lookTarget.x - currentPos.x, 0f, lookTarget.z - currentPos.z);
+        float distXZ = toTargetXZ.magnitude;
+        if (distXZ < 0.001f)
         {
-            Vector3 mirrored = BuildCandidatePosition(pileCenter, forward, right, -settings.cameraSideOffset, settings);
-            float mirroredClearance = MeasureClearance(origin, mirrored, settings.cameraObstacleRadius, pileTransform, out Vector3 clampedMirrored);
-            if (mirroredClearance > primaryClearance)
-            {
-                return mirroredClearance >= 0.999f ? mirrored : clampedMirrored;
-            }
+            return currentPos;
         }
 
-        return clampedPrimary;
+        Vector3 dirXZ = toTargetXZ / distXZ;
+        Vector3 rightXZ = Vector3.Cross(Vector3.up, dirXZ);
+        Vector3 playerPos = viewerTransform.position;
+        Vector3 toPlayerXZ = new Vector3(playerPos.x - currentPos.x, 0f, playerPos.z - currentPos.z);
+
+        float along = Vector3.Dot(toPlayerXZ, dirXZ);
+        if (along <= 0.1f || along >= distXZ - 0.1f)
+        {
+            return currentPos;
+        }
+
+        float signedSide = Vector3.Dot(toPlayerXZ, rightXZ);
+        float absSide = Mathf.Abs(signedSide);
+        float clearRadius = Mathf.Max(0.1f, settings.playerClearRadius);
+        if (absSide >= clearRadius)
+        {
+            return currentPos;
+        }
+
+        // Игрок правее луча -> ближе сместить камеру влево (-rightXZ), и наоборот.
+        Vector3 preferredDir = signedSide >= 0f ? -rightXZ : rightXZ;
+        float remainFactor = Mathf.Max(0.2f, 1f - along / distXZ);
+        float preferredShift = Mathf.Clamp(
+            (clearRadius - absSide) / remainFactor + settings.sidePadding,
+            0.4f,
+            settings.maxSideOffset);
+        float alternateShift = Mathf.Clamp(
+            (clearRadius + absSide) / remainFactor + settings.sidePadding,
+            0.4f,
+            settings.maxSideOffset);
+
+        Vector3 sightOrigin = lookTarget + Vector3.up * 0.25f;
+        Vector3 preferredCandidate = currentPos + preferredDir * preferredShift;
+        float preferredScore = EvaluateCandidate(
+            currentPos,
+            sightOrigin,
+            preferredCandidate,
+            settings.obstacleRadius,
+            viewerTransform,
+            pileTransform,
+            out Vector3 preferredSafePos);
+
+        if (preferredScore >= 0.999f)
+        {
+            return preferredCandidate;
+        }
+
+        Vector3 alternateCandidate = currentPos - preferredDir * alternateShift;
+        float alternateScore = EvaluateCandidate(
+            currentPos,
+            sightOrigin,
+            alternateCandidate,
+            settings.obstacleRadius,
+            viewerTransform,
+            pileTransform,
+            out Vector3 alternateSafePos);
+
+        if (alternateScore >= 0.999f)
+        {
+            return alternateCandidate;
+        }
+
+        return alternateScore > preferredScore ? alternateSafePos : preferredSafePos;
     }
 
-    private static Vector3 ResolveHorizontalForward(Vector3 pileCenter, Transform viewerTransform)
+    private float EvaluateCandidate(
+        Vector3 camStart,
+        Vector3 sightOrigin,
+        Vector3 candidate,
+        float radius,
+        Transform viewerTransform,
+        Transform pileTransform,
+        out Vector3 safePosition)
     {
-        Vector3 forward = Vector3.zero;
-        if (viewerTransform != null)
+        float pathClearance = MeasureClearance(camStart, candidate, radius, viewerTransform, pileTransform, out Vector3 clampedPath);
+        float sightClearance = MeasureClearance(sightOrigin, candidate, radius, viewerTransform, pileTransform, out Vector3 clampedSight);
+
+        if (pathClearance >= 0.999f && sightClearance >= 0.999f)
         {
-            forward = pileCenter - viewerTransform.position;
-            forward.y = 0f;
+            safePosition = candidate;
+            return 1f;
         }
 
-        if (forward.sqrMagnitude < 0.001f)
+        if (sightClearance < pathClearance)
         {
-            Camera main = Camera.main;
-            if (main != null)
-            {
-                forward = main.transform.forward;
-                forward.y = 0f;
-            }
+            safePosition = clampedSight;
+            return sightClearance;
         }
 
-        return forward.sqrMagnitude > 0.001f ? forward.normalized : Vector3.forward;
-    }
-
-    private static Vector3 BuildCandidatePosition(
-        Vector3 pileCenter,
-        Vector3 forward,
-        Vector3 right,
-        float sideOffset,
-        SnowClearingSettings settings)
-    {
-        return pileCenter
-            - forward * settings.cameraBackDistance
-            + right * sideOffset
-            + Vector3.up * settings.cameraHeightOffset;
+        safePosition = clampedPath;
+        return pathClearance;
     }
 
     private float MeasureClearance(
         Vector3 origin,
         Vector3 destination,
         float radius,
+        Transform viewerTransform,
         Transform pileTransform,
         out Vector3 clampedPosition)
     {
@@ -192,7 +246,7 @@ public sealed class SnowClearingCameraRig
         for (int i = 0; i < hitCount; i++)
         {
             Collider col = obstacleHits[i].collider;
-            if (col == null || IsIgnoredCollider(col, pileTransform))
+            if (col == null || IsIgnoredCollider(col, viewerTransform, pileTransform))
             {
                 continue;
             }
@@ -209,15 +263,20 @@ public sealed class SnowClearingCameraRig
             return 1f;
         }
 
-        float safeDistance = Mathf.Max(0.45f, closest - radius * 0.5f);
+        float safeDistance = Mathf.Max(0.35f, closest - radius * 0.5f);
         clampedPosition = origin + direction * safeDistance;
         return safeDistance / distance;
     }
 
-    private static bool IsIgnoredCollider(Collider collider, Transform pileTransform)
+    private static bool IsIgnoredCollider(Collider collider, Transform viewerTransform, Transform pileTransform)
     {
         Transform t = collider.transform;
         if (pileTransform != null && (t == pileTransform || t.IsChildOf(pileTransform)))
+        {
+            return true;
+        }
+
+        if (viewerTransform != null && (t == viewerTransform || t.IsChildOf(viewerTransform)))
         {
             return true;
         }

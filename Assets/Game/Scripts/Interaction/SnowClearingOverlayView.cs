@@ -40,7 +40,7 @@ public sealed class SnowClearingOverlayView
 
     public void Draw(
         SnowClearingMinigameLogic logic,
-        SnowClearingSettings settings,
+        SnowClearingGameplaySettings settings,
         float pileRemainingFraction)
     {
         if (logic == null || settings == null)
@@ -80,7 +80,7 @@ public sealed class SnowClearingOverlayView
         Vector2 center,
         float diameter,
         SnowClearingMinigameLogic logic,
-        SnowClearingSettings settings)
+        SnowClearingGameplaySettings settings)
     {
         if (Event.current.type != EventType.Repaint)
         {
@@ -151,7 +151,7 @@ public sealed class SnowClearingOverlayView
         Vector2 center,
         float radius,
         SnowClearingMinigameLogic logic,
-        SnowClearingSettings settings)
+        SnowClearingGameplaySettings settings)
     {
         float scale = UiTheme.Scale;
         float width = Mathf.Min(Screen.width - 32f, 520f * scale);
@@ -167,7 +167,7 @@ public sealed class SnowClearingOverlayView
             "Esc или Q — отойти от сугроба", cancelStyle);
     }
 
-    private static string ResolvePrimaryHint(SnowClearingMinigameLogic logic, SnowClearingSettings settings)
+    private static string ResolvePrimaryHint(SnowClearingMinigameLogic logic, SnowClearingGameplaySettings settings)
     {
         if (logic.CurrentPhase != SnowClearingMinigameLogic.Phase.Charging || logic.Charge < settings.minChargeToThrow)
             return "Зажмите и держите ЛКМ внутри круга";
@@ -175,7 +175,7 @@ public sealed class SnowClearingOverlayView
             return "Удерживайте ЛКМ. Резко выведите за круг для броска";
     } 
 
-    private static Color ResolvePrimaryHintColor(SnowClearingMinigameLogic logic, SnowClearingSettings settings)
+    private static Color ResolvePrimaryHintColor(SnowClearingMinigameLogic logic, SnowClearingGameplaySettings settings)
     {
         if (logic.CurrentPhase != SnowClearingMinigameLogic.Phase.Charging || logic.Charge < settings.minChargeToThrow)
             return UiTheme.Text;

@@ -7,14 +7,14 @@ public sealed class SnowClearingMinigameTests
     private const float ScreenMin = 1000f;
     private static readonly Vector2 Center = new Vector2(500f, 500f);
 
-    private SnowClearingSettings settings;
+    private SnowClearingGameplaySettings settings;
     private SnowClearingMinigameLogic logic;
     private float time;
 
     [SetUp]
     public void SetUp()
     {
-        settings = new SnowClearingSettings
+        settings = new SnowClearingGameplaySettings
         {
             fullThrowsToClear = 5f,
             fillDuration = 1.5f,

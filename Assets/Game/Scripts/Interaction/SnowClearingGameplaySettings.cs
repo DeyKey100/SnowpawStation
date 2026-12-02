@@ -7,7 +7,7 @@ using UnityEngine;
 /// легко настраивался в инспекторе префаба или в коде.
 /// </summary>
 [Serializable]
-public sealed class SnowClearingSettings
+public sealed class SnowClearingGameplaySettings
 {
     [Header("Прогресс и заряд круга")]
     [Tooltip("Сколько полных (100%) бросков требуется, чтобы полностью смести сугроб.")]
@@ -41,28 +41,6 @@ public sealed class SnowClearingSettings
     [Header("Анимация сугроба")]
     [Tooltip("Время (сек) плавного оседания сугроба после каждого броска.")]
     [Min(0.02f)] public float pileShrinkDuration = 0.22f;
-
-    [Header("Камера во время уборки")]
-    [Tooltip("Сдвиг камеры вбок от линии «игрок — сугроб».")]
-    public float cameraSideOffset = 1.35f;
-
-    [Tooltip("Дистанция от центра сугроба назад (в сторону игрока).")]
-    [Min(0.5f)] public float cameraBackDistance = 2.4f;
-
-    [Tooltip("Высота камеры над центром сугроба.")]
-    [Min(0.2f)] public float cameraHeightOffset = 1.45f;
-
-    [Tooltip("Вертикальное смещение точки прицеливания камеры относительно центра сугроба.")]
-    public float cameraLookAtYOffset = 0.05f;
-
-    [Tooltip("Поле зрения виртуальной камеры (градусы).")]
-    [Range(20f, 75f)] public float cameraFieldOfView = 40f;
-
-    [Tooltip("Приоритет виртуальной камеры уборки (выше DialogueCamera = 20).")]
-    public int cameraPriority = 30;
-
-    [Tooltip("Радиус проверки препятствий, чтобы камера не уходила в стену.")]
-    [Min(0.05f)] public float cameraObstacleRadius = 0.22f;
 
     public float FillRate => 1f / Mathf.Max(0.01f, fillDuration);
     public float DrainRate => 1f / Mathf.Max(0.01f, drainDuration);
