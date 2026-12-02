@@ -242,8 +242,10 @@ namespace StarterAssets
 
 		private void Move()
 		{
-			// Бега и ускорения нет: единственная скорость — MoveSpeed, Shift игнорируется.
-			float targetSpeed = MoveSpeed;
+			// Shift игнорируется, а при низком тепле станции скорость ходьбы снижается.
+			StationHeatSystem heat = StationHeatSystem.Active;
+			bool isCold = heat != null && heat.IsCold;
+			float targetSpeed = isCold ? MoveSpeed * 0.6f : MoveSpeed;
 
 			// Заморозка на время заправки: вход игнорируется, персонаж гасит скорость
 			// и остаётся стоять там, где начал заправку. Диалог сюда же попадает через

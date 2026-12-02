@@ -13,7 +13,6 @@ using UnityEngine.SceneManagement;
 public sealed class BlizzardManager : MonoBehaviour
 {
     private const string EnabledKey = "snowpaw.blizzard.enabled";
-    private const string IntensityKey = "snowpaw.blizzard.intensity";
     private const string SnowSceneName = "StationMain";
     private const float QualitySampleInterval = 0.5f;
 
@@ -21,9 +20,6 @@ public sealed class BlizzardManager : MonoBehaviour
 
     [Header("Поведение")]
     [SerializeField] private bool enabledByDefault = true;
-
-    [Header("Сила метели")]
-    [SerializeField, Range(0f, 1f)] private float defaultIntensity = 0.7f;
 
     [Header("Производительность")]
     [Tooltip("Автоматически уменьшает число частиц при просадках FPS и восстанавливает их с гистерезисом.")]
@@ -54,7 +50,7 @@ public sealed class BlizzardManager : MonoBehaviour
     private Vector3 windDirection = new Vector3(0.85f, 0f, 0.52f);
     private bool snowEnabled = true;
     private bool snowScene;
-    private float intensity = 0.7f;
+    private float intensity;
     private float qualityScale = 1f;
     private float windScale = 1f;
     private float fpsWindowTime;
@@ -67,7 +63,6 @@ public sealed class BlizzardManager : MonoBehaviour
     public float Intensity => intensity;
 
     public event Action<bool> EnabledChanged;
-    public event Action<float> IntensityChanged;
 
     /// <summary>
     /// Самосоздание при загрузке игры: объект не нужно размещать в сцене вручную.
@@ -94,13 +89,13 @@ public sealed class BlizzardManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
 
         snowEnabled = PlayerPrefs.GetInt(EnabledKey, enabledByDefault ? 1 : 0) == 1;
-        intensity = Mathf.Clamp01(PlayerPrefs.GetFloat(IntensityKey, defaultIntensity));
         windDirection = windDirection.normalized;
 
         BuildSnow();
 
         SceneManager.sceneLoaded += HandleSceneLoaded;
         snowScene = IsSnowScene(SceneManager.GetActiveScene());
+        intensity = GetDayIntensity(DayLoopManager.Instance != null ? DayLoopManager.Instance.CurrentDay : 1);
         ApplyIntensity();
     }
 
@@ -141,28 +136,27 @@ public sealed class BlizzardManager : MonoBehaviour
         Debug.Log($"[Snowpaw Station] Метель: {(snowEnabled ? "вкл" : "выкл")}", this);
     }
 
-    /// <summary>
-    /// Сила метели в долях: 0 — снега нет, 1 — полная буря.
-    /// Масштабирует плотность, количество частиц и силу ветра.
-    /// </summary>
-    public void SetIntensity(float value)
+    private static float GetDayIntensity(int day)
     {
-        float clamped = Mathf.Clamp01(value);
-        if (Mathf.Approximately(clamped, intensity))
+        return day switch
         {
-            return;
-        }
-
-        intensity = clamped;
-        PlayerPrefs.SetFloat(IntensityKey, intensity);
-        PlayerPrefs.Save();
-        ApplyIntensity();
-        IntensityChanged?.Invoke(intensity);
-        Debug.Log($"[Snowpaw Station] Сила метели: {Mathf.RoundToInt(intensity * 100f)}%", this);
+            1 => 0.2f,
+            2 or 4 => 0.5f,
+            3 => 0.8f,
+            6 => 1f,
+            _ => 0f
+        };
     }
 
     private void LateUpdate()
     {
+        float dayIntensity = GetDayIntensity(DayLoopManager.Instance != null ? DayLoopManager.Instance.CurrentDay : 1);
+        if (!Mathf.Approximately(dayIntensity, intensity))
+        {
+            intensity = dayIntensity;
+            ApplyIntensity();
+        }
+
         if (!snowBuilt || snowParticles == null || snowObject == null || !snowObject.activeSelf)
         {
             return;
