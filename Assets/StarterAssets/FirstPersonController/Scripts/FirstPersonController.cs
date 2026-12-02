@@ -11,6 +11,21 @@ namespace StarterAssets
 #endif
 	public class FirstPersonController : MonoBehaviour
 	{
+		/// <summary>
+		/// Внешняя камера (орбита третьего лица), которая сама ведёт обзор при
+		/// UseExternalCameraControl. Через неё CaptureFacing/ApplyFacing/SetFacingYaw
+		/// продолжают работать для сценок и смены сцен.
+		/// </summary>
+		public interface IExternalCamera
+		{
+			float Yaw { get; }
+			float Pitch { get; }
+			void SetView(float yaw, float pitch, bool snap);
+			void SetYaw(float yaw, bool snap);
+			void SetScriptedView(float yaw, float pitch, bool snap);
+			void ResetToCorridor(bool snap);
+		}
+
 		[Header("Player")]
 		[Tooltip("Move speed of the character in m/s")]
 		public float MoveSpeed = 4.0f;
@@ -50,6 +65,11 @@ namespace StarterAssets
 		public Transform MovementReference;
 		[Tooltip("Character turning speed when using camera-relative movement, in degrees per second.")]
 		public float MovementTurnSpeed = 540.0f;
+
+		/// <summary>Регистрируется камерой третьего лица в OnEnable; не сериализуется.</summary>
+		public IExternalCamera ExternalCamera { get; set; }
+
+		private bool HasExternalCamera => UseExternalCameraControl && ExternalCamera != null;
 
 		// cinemachine
 		private float _cinemachineTargetPitch;
@@ -187,14 +207,44 @@ namespace StarterAssets
 		/// <summary>Снимок текущего положения камеры для восстановления после смены сцены.</summary>
 		public CameraFacing CaptureFacing()
 		{
+			if (HasExternalCamera)
+			{
+				return new CameraFacing(ExternalCamera.Yaw, 0.0f, ExternalCamera.Pitch);
+			}
+
 			return new CameraFacing(_cameraYaw, 0.0f, _cinemachineTargetPitch);
 		}
 
 		/// <summary>Восстанавливает снимок камеры, сделанный до перехода в другую сцену.</summary>
 		public void ApplyFacing(CameraFacing facing)
 		{
+			ApplyFacing(facing, false);
+		}
+
+		/// <summary>Поворачивает камеру вне обычного коридора на время сюжетной сцены.</summary>
+		public void ApplyCutsceneFacing(CameraFacing facing)
+		{
+			ApplyFacing(facing, true);
+		}
+
+		private void ApplyFacing(CameraFacing facing, bool scripted)
+		{
 			_cameraYaw = NormalizeAngle(facing.BaseYaw + facing.YawOffset);
 			transform.rotation = Quaternion.Euler(0.0f, _cameraYaw, 0.0f);
+
+			if (HasExternalCamera)
+			{
+				if (scripted)
+				{
+					ExternalCamera.SetScriptedView(_cameraYaw, facing.Pitch, false);
+				}
+				else
+				{
+					ExternalCamera.SetView(_cameraYaw, facing.Pitch, false);
+				}
+
+				return;
+			}
 
 			if (CinemachineCameraTarget != null)
 			{
@@ -204,14 +254,20 @@ namespace StarterAssets
 		}
 
 		/// <summary>
-		/// Разворачивает коридор камеры на ближайшую диагональ к желаемому направлению
-		/// и сразу ставит игрока в середину коридора. После перехода между сценами
-		/// точка спавна задаёт, куда смотреть, но камера обязана остаться между осями X и Z.
+		/// Ставит игрока в направление точки спавна и передаёт этот угол камере.
+		/// Внешняя орбитальная камера при этом сохраняет собственный ограниченный коридор.
 		/// </summary>
 		public void SetFacingYaw(float yaw)
 		{
 			_cameraYaw = NormalizeAngle(yaw);
 			transform.rotation = Quaternion.Euler(0.0f, _cameraYaw, 0.0f);
+
+			if (HasExternalCamera)
+			{
+				// При спавне камера возвращается в заданный сценой центр коридора,
+				// не подстраивая постоянный ракурс под направление точки появления.
+				ExternalCamera.ResetToCorridor(true);
+			}
 		}
 
 		/// <summary>
@@ -221,6 +277,14 @@ namespace StarterAssets
 		/// </summary>
 		public void RestoreCameraCorridor()
 		{
+			if (HasExternalCamera)
+			{
+				ExternalCamera.ResetToCorridor(true);
+				_cameraYaw = ExternalCamera.Yaw;
+				transform.rotation = Quaternion.Euler(0.0f, _cameraYaw, 0.0f);
+				return;
+			}
+
 			_cameraYaw = transform.eulerAngles.y;
 			transform.rotation = Quaternion.Euler(0.0f, _cameraYaw, 0.0f);
 

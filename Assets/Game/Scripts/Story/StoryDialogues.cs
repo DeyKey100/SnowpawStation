@@ -74,6 +74,18 @@ public static class StoryDialogues
         }
     }
 
+    /// <summary>Предлог Котова, после которого камера игрока насильно отворачивается и он исчезает.</summary>
+    public static string KotovTurnAwayLine(int day)
+    {
+        switch (day)
+        {
+            case 1: return "Обернись. Печь тебя зовёт.";
+            case 2: return "Обернись. За спиной снег шуршит.";
+            case 3: return "Обернись. Тебя кто-то ждёт.";
+            default: return null;
+        }
+    }
+
     // ================= ДЯДЯ КОТЛЕТА =================
 
     public static DialogueScript KotletaGreeting()

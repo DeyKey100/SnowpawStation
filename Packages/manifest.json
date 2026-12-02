@@ -2,11 +2,9 @@
   "dependencies": {
     "com.ivanmurzak.unity.mcp": "2.0.0",
     "com.ivanmurzak.unity.mcp.animation": "2.1.11",
+    "com.ivanmurzak.unity.mcp.cinemachine": "2.1.11",
     "com.ivanmurzak.unity.mcp.navigation": "2.1.11",
-    "com.ivanmurzak.unity.mcp.particlesystem": "2.1.11",
-    "com.ivanmurzak.unity.mcp.probuilder": "2.1.11",
     "com.ivanmurzak.unity.mcp.splines": "2.1.11",
-    "com.ivanmurzak.unity.mcp.terrain": "2.1.11",
     "com.ivanmurzak.unity.mcp.tilemap": "2.1.11",
     "com.ivanmurzak.unity.mcp.timeline": "2.1.11",
     "com.unity.ai.inference": "2.6.1",
@@ -58,8 +56,7 @@
     "com.unity.modules.video": "1.0.0",
     "com.unity.modules.vr": "1.0.0",
     "com.unity.modules.wind": "1.0.0",
-    "com.unity.modules.xr": "1.0.0",
-    "com.ivanmurzak.unity.mcp.cinemachine": "2.1.11"
+    "com.unity.modules.xr": "1.0.0"
   },
   "scopedRegistries": [
     {

@@ -5,8 +5,8 @@ public sealed class CameraZoneTrigger : MonoBehaviour
 {
     [Header("Runtime camera")]
     [SerializeField] private GameObject zoneCameraPrefab;
-    [SerializeField] private CinemachineVirtualCamera zoneCamera;
-    [SerializeField] private CinemachineVirtualCamera defaultCamera;
+    [SerializeField] private CinemachineVirtualCameraBase zoneCamera;
+    [SerializeField] private CinemachineVirtualCameraBase defaultCamera;
     [SerializeField] private int activePriority = 20;
     [SerializeField] private int inactivePriority = 0;
     [SerializeField] private int fallbackDefaultPriority = 10;
@@ -20,6 +20,8 @@ public sealed class CameraZoneTrigger : MonoBehaviour
     private bool dialogueSubscribed;
     private bool triggerActive;
     private bool stateActive = true;
+    private CinemachineComposer dialogueAimComposer;
+    private bool dialogueAimEnabledByDefault;
 
     private void Awake()
     {
@@ -54,7 +56,7 @@ public sealed class CameraZoneTrigger : MonoBehaviour
         {
             GameObject cameraObject = Instantiate(zoneCameraPrefab);
             cameraObject.name = zoneCameraPrefab.name;
-            zoneCamera = cameraObject.GetComponent<CinemachineVirtualCamera>();
+            zoneCamera = cameraObject.GetComponent<CinemachineVirtualCameraBase>();
         }
 
         if (zoneCamera == null || defaultCamera == null)
@@ -64,6 +66,8 @@ public sealed class CameraZoneTrigger : MonoBehaviour
             return;
         }
 
+        dialogueAimComposer = zoneCamera.GetComponentInChildren<CinemachineComposer>(true);
+        dialogueAimEnabledByDefault = dialogueAimComposer != null && dialogueAimComposer.enabled;
         zoneCamera.Follow = defaultCamera.Follow;
         zoneCamera.LookAt = defaultCamera.LookAt;
         defaultCameraPriority = defaultCamera.Priority.Value;
@@ -113,6 +117,33 @@ public sealed class CameraZoneTrigger : MonoBehaviour
     private void OnDialogueFinished(DialogueScript script)
     {
         RefreshState();
+    }
+
+    /// <summary>Переопределяет цель взгляда диалоговой камеры, не меняя основную камеру.</summary>
+    public bool SetLookAtOverride(Transform target)
+    {
+        if (zoneCamera == null || defaultCamera == null)
+        {
+            return false;
+        }
+
+        if (dialogueAimComposer == null)
+        {
+            dialogueAimComposer = zoneCamera.GetComponentInChildren<CinemachineComposer>(true);
+            dialogueAimEnabledByDefault = dialogueAimComposer != null && dialogueAimComposer.enabled;
+        }
+
+        zoneCamera.LookAt = target != null ? target : defaultCamera.LookAt;
+        if (dialogueAimComposer != null)
+        {
+            dialogueAimComposer.enabled = target != null || dialogueAimEnabledByDefault;
+            if (zoneCamera is CinemachineVirtualCamera legacyCamera)
+            {
+                legacyCamera.InvalidateComponentPipeline();
+            }
+        }
+
+        return true;
     }
 
     private void OnControlLockChanged(bool locked)
@@ -180,15 +211,15 @@ public sealed class CameraZoneTrigger : MonoBehaviour
         dialogueSubscribed = false;
     }
 
-    private static CinemachineVirtualCamera FindDefaultCamera(
-        CinemachineVirtualCamera excluded = null)
+    private static CinemachineVirtualCameraBase FindDefaultCamera(
+        CinemachineVirtualCameraBase excluded = null)
     {
-        CinemachineVirtualCamera[] cameras = FindObjectsByType<CinemachineVirtualCamera>(
+        CinemachineVirtualCameraBase[] cameras = FindObjectsByType<CinemachineVirtualCameraBase>(
             FindObjectsInactive.Include, FindObjectsSortMode.None);
-        CinemachineVirtualCamera result = null;
+        CinemachineVirtualCameraBase result = null;
         for (int i = 0; i < cameras.Length; i++)
         {
-            CinemachineVirtualCamera candidate = cameras[i];
+            CinemachineVirtualCameraBase candidate = cameras[i];
             if (candidate == null || candidate == excluded ||
                 candidate.GetComponent<CameraZoneTrigger>() != null ||
                 candidate.name.Contains("Dialogue"))
@@ -196,7 +227,7 @@ public sealed class CameraZoneTrigger : MonoBehaviour
                 continue;
             }
 
-            if (result == null || candidate.Priority.Value > result.Priority.Value)
+            if (result == null || IsBetterDefault(candidate, result))
             {
                 result = candidate;
             }
@@ -205,13 +236,25 @@ public sealed class CameraZoneTrigger : MonoBehaviour
         return result;
     }
 
-    private static CinemachineVirtualCamera FindZoneCamera()
+    private static bool IsBetterDefault(CinemachineVirtualCameraBase candidate, CinemachineVirtualCameraBase current)
     {
-        CinemachineVirtualCamera[] cameras = FindObjectsByType<CinemachineVirtualCamera>(
+        bool candidateActive = candidate.isActiveAndEnabled;
+        bool currentActive = current.isActiveAndEnabled;
+        if (candidateActive != currentActive)
+        {
+            return candidateActive;
+        }
+
+        return candidate.Priority.Value > current.Priority.Value;
+    }
+
+    private static CinemachineVirtualCameraBase FindZoneCamera()
+    {
+        CinemachineVirtualCameraBase[] cameras = FindObjectsByType<CinemachineVirtualCameraBase>(
             FindObjectsInactive.Include, FindObjectsSortMode.None);
         for (int i = 0; i < cameras.Length; i++)
         {
-            CinemachineVirtualCamera candidate = cameras[i];
+            CinemachineVirtualCameraBase candidate = cameras[i];
             if (candidate != null && candidate.name.Contains("Dialogue"))
             {
                 return candidate;
