@@ -113,6 +113,8 @@ public sealed class SnowPileSpawner : MonoBehaviour
         return true;
     }
 
+    private readonly HashSet<string> skippedTasks = new HashSet<string>();
+
     private void OnDayStarted(int day)
     {
         for (int i = 0; i < pool.Count; i++)
@@ -126,6 +128,7 @@ public sealed class SnowPileSpawner : MonoBehaviour
         // из магазина в тот же день сугробы остались на своих местах.
         daySeed = UnityEngine.Random.Range(0, int.MaxValue);
         Array.Clear(clearedSlots, 0, clearedSlots.Length);
+        skippedTasks.Clear();
         // Привязка слот → точка живёт весь день: после возврата из магазина сугроб встаёт
         // на своё место, а место уже расчищенного остаётся пустым (иначе второй сугроб
         // «переезжал» на точку первого). Сбрасывается только с новым днём.
@@ -230,6 +233,18 @@ public sealed class SnowPileSpawner : MonoBehaviour
         return cleared;
     }
 
+    internal void SkipTask(string taskId)
+    {
+        skippedTasks.Add(taskId);
+        for (int slot = 0; slot < pileCount && slot < pool.Count; slot++)
+        {
+            if (requiredTasks[slot] == taskId)
+            {
+                pool[slot].gameObject.SetActive(false);
+            }
+        }
+    }
+
     private void OnSceneUnloaded(Scene scene)
     {
         if (stationScene.handle != scene.handle)
@@ -287,7 +302,7 @@ public sealed class SnowPileSpawner : MonoBehaviour
 
         for (int slot = 0; slot < pileCount; slot++)
         {
-            if (clearedSlots[slot])
+            if (clearedSlots[slot] || skippedTasks.Contains(requiredTasks[slot]))
             {
                 continue;
             }
