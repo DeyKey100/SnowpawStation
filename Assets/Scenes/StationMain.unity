@@ -26958,6 +26958,7 @@ MonoBehaviour:
   sun: {fileID: 410087040}
   targetCamera: {fileID: 1572513108}
   skyboxTemplate: {fileID: 2100000, guid: 7878bd39e37eea74da19cfbd23fd89c4, type: 2}
+  roomLights: []
   targetSceneName: StationMain
   transitionSeconds: 8
   morning:
@@ -26977,6 +26978,7 @@ MonoBehaviour:
     skyTint: {r: 1, g: 1, b: 1, a: 1}
     cameraBackground: {r: 0.45, g: 0.5, b: 0.58, a: 1}
     stationLights: 0
+    roomLightLevel: 1
   shift:
     label: "\u0414\u0435\u043D\u044C"
     sunColor: {r: 0.95, g: 0.96, b: 0.98, a: 1}
@@ -26994,6 +26996,7 @@ MonoBehaviour:
     skyTint: {r: 1, g: 1, b: 1, a: 1}
     cameraBackground: {r: 0.55, g: 0.6, b: 0.68, a: 1}
     stationLights: 0
+    roomLightLevel: 1
   evening:
     label: "\u0412\u0435\u0447\u0435\u0440"
     sunColor: {r: 1, g: 0.68, b: 0.46, a: 1}
@@ -27011,6 +27014,7 @@ MonoBehaviour:
     skyTint: {r: 1, g: 1, b: 1, a: 1}
     cameraBackground: {r: 0.26, g: 0.19, b: 0.19, a: 1}
     stationLights: 1
+    roomLightLevel: 1
   night:
     label: "\u041D\u043E\u0447\u044C"
     sunColor: {r: 0.58, g: 0.72, b: 1, a: 1}
@@ -27028,6 +27032,7 @@ MonoBehaviour:
     skyTint: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     cameraBackground: {r: 0.075, g: 0.089, b: 0.12, a: 1}
     stationLights: 1
+    roomLightLevel: 1
 --- !u!114 &420484907
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27442,8 +27447,8 @@ Transform:
   m_GameObject: {fileID: 424211733}
   serializedVersion: 2
   m_LocalRotation: {x: 0.00000007753385, y: 0.7071071, z: 0.000000077533905, w: 0.70710653}
-  m_LocalPosition: {x: -14.81, y: 2.62, z: -16.8}
-  m_LocalScale: {x: 0.29224, y: 1, z: 11.343901}
+  m_LocalPosition: {x: -15.18, y: 2.62, z: -16.8}
+  m_LocalScale: {x: 0.29224, y: 1, z: 34.3696}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -51937,7 +51942,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 836226352}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -51984,8 +51989,8 @@ Transform:
   m_GameObject: {fileID: 836226352}
   serializedVersion: 2
   m_LocalRotation: {x: 0.00000010902163, y: 0.10685925, z: 0.000000011717044, w: 0.9942742}
-  m_LocalPosition: {x: -28.25, y: 2.62, z: 1.54}
-  m_LocalScale: {x: 0.29224, y: 1, z: 11.343901}
+  m_LocalPosition: {x: -28.288, y: 4.29, z: 2.3525}
+  m_LocalScale: {x: 0.29224, y: 1, z: 35.575607}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -98821,8 +98826,8 @@ Transform:
   m_GameObject: {fileID: 1565746966}
   serializedVersion: 2
   m_LocalRotation: {x: 0.00000007624596, y: -0.7186605, z: -0.00000007880076, w: 0.69536114}
-  m_LocalPosition: {x: -11.1, y: 2.61, z: 20.4}
-  m_LocalScale: {x: 0.29224, y: 1, z: 8.060976}
+  m_LocalPosition: {x: -9.54, y: 2.61, z: 20.32}
+  m_LocalScale: {x: 0.29224, y: 1, z: 25.986584}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -104943,8 +104948,8 @@ Transform:
   m_GameObject: {fileID: 1670880232}
   serializedVersion: 2
   m_LocalRotation: {x: 0.00000010961996, y: -0.023197012, z: -0.0000000025435576, w: 0.99973094}
-  m_LocalPosition: {x: 2.92, y: 2.61, z: 2.06}
-  m_LocalScale: {x: 0.29224, y: 1, z: 11.343901}
+  m_LocalPosition: {x: 2.974, y: 2.61, z: 0.89607}
+  m_LocalScale: {x: 0.29224, y: 1, z: 35.575607}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}

@@ -36,12 +36,19 @@ public class DayPhaseLighting : MonoBehaviour
 
         [Tooltip("0 — лампы выключены, 1 — включены с началом фазы.")]
         public float stationLights;
+
+        [Tooltip("Яркость комнатных ламп (0 — выключены, 1 — как в сцене). Для интерьеров.")]
+        public float roomLightLevel = 1f;
     }
 
     [Header("Источники")]
     [SerializeField] private Light sun;
     [SerializeField] private Camera targetCamera;
     [SerializeField] private Material skyboxTemplate;
+
+    [Header("Комнатные лампы")]
+    [Tooltip("Светильники интерьера, яркость которых масштабируется по фазе (roomLightLevel).")]
+    [SerializeField] private Light[] roomLights = new Light[0];
 
     [Header("Сцена улицы")]
     [Tooltip("Освещение применяется только в этой сцене. Для интерьера добавь GameSystems с этим компонентом в сцену интерьера и укажи её имя.")]
@@ -132,6 +139,7 @@ public class DayPhaseLighting : MonoBehaviour
 
     private Light[] stationLamps = new Light[0];
     private GameObject[] stationGlow = new GameObject[0];
+    private float[] roomBaseIntensity = new float[0];
     private float blend = 1f;
     private float blendDuration;
     private bool initialised;
@@ -234,6 +242,59 @@ public class DayPhaseLighting : MonoBehaviour
 
         stationLamps = lamps.ToArray();
         stationGlow = glow.ToArray();
+        CacheRoomLights();
+    }
+
+    /// <summary>
+    /// Запоминает исходные яркости комнатных ламп, чтобы масштабировать их по фазе.
+    /// </summary>
+    private void CacheRoomLights()
+    {
+        if (roomLights == null || roomLights.Length == 0)
+        {
+            roomBaseIntensity = new float[0];
+            return;
+        }
+
+        if (roomBaseIntensity == null || roomBaseIntensity.Length != roomLights.Length)
+        {
+            roomBaseIntensity = new float[roomLights.Length];
+            for (int i = 0; i < roomLights.Length; i++)
+            {
+                roomBaseIntensity[i] = roomLights[i] != null ? roomLights[i].intensity : 0f;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Масштабирует яркость комнатных ламп интерьера по уровню фазы.
+    /// </summary>
+    private void ApplyRoomLights(float level)
+    {
+        if (roomLights == null || roomLights.Length == 0)
+        {
+            return;
+        }
+
+        if (roomBaseIntensity == null || roomBaseIntensity.Length != roomLights.Length)
+        {
+            CacheRoomLights();
+        }
+
+        bool on = level > 0.01f;
+        float k = Mathf.Max(0f, level);
+
+        for (int i = 0; i < roomLights.Length; i++)
+        {
+            Light light = roomLights[i];
+            if (light == null)
+            {
+                continue;
+            }
+
+            light.enabled = on;
+            light.intensity = roomBaseIntensity[i] * k;
+        }
     }
 
     /// <summary>
@@ -510,6 +571,13 @@ public class DayPhaseLighting : MonoBehaviour
         if (targetCamera != null)
         {
             targetCamera.backgroundColor = Color.Lerp(a.cameraBackground, b.cameraBackground, t);
+        }
+
+        ApplyRoomLights(Mathf.Lerp(a.roomLightLevel, b.roomLightLevel, t));
+
+        if (!Application.isPlaying)
+        {
+            DynamicGI.UpdateEnvironment();
         }
     }
 

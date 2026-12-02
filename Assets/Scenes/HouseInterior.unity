@@ -17,14 +17,14 @@ RenderSettings:
   m_Fog: 0
   m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   m_FogMode: 3
-  m_FogDensity: 0.01
+  m_FogDensity: 0
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
-  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
-  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientSkyColor: {r: 0.36, g: 0.38, b: 0.44, a: 1}
+  m_AmbientEquatorColor: {r: 0.32, g: 0.34, b: 0.38, a: 1}
+  m_AmbientGroundColor: {r: 0.15, g: 0.14, b: 0.13, a: 1}
   m_AmbientIntensity: 1
-  m_AmbientMode: 0
+  m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
   m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
   m_HaloStrength: 0.5
@@ -518,7 +518,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0.8352941, g: 0.7607843, b: 0.6509804, a: 1}
-  m_Intensity: 5
+  m_Intensity: 0.040000003
   m_Range: 7
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -783,7 +783,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0.8352941, g: 0.7607843, b: 0.6509804, a: 1}
-  m_Intensity: 3
+  m_Intensity: 0.024000002
   m_Range: 4
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -920,6 +920,12 @@ MonoBehaviour:
   sun: {fileID: 0}
   targetCamera: {fileID: 1179374229}
   skyboxTemplate: {fileID: 0}
+  roomLights:
+  - {fileID: 441662441}
+  - {fileID: 1490946762}
+  - {fileID: 910094503}
+  - {fileID: 1673465389}
+  - {fileID: 514660315}
   targetSceneName: HouseInterior
   transitionSeconds: 8
   morning:
@@ -928,68 +934,72 @@ MonoBehaviour:
     sunIntensity: 1
     sunEuler: {x: 42, y: 197, z: 0}
     shadowStrength: 0.35
-    ambientSky: {r: 0.212, g: 0.227, b: 0.259, a: 1}
-    ambientEquator: {r: 0.114, g: 0.125, b: 0.133, a: 1}
-    ambientGround: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+    ambientSky: {r: 0.36, g: 0.38, b: 0.44, a: 1}
+    ambientEquator: {r: 0.32, g: 0.34, b: 0.38, a: 1}
+    ambientGround: {r: 0.15, g: 0.14, b: 0.13, a: 1}
     ambientIntensity: 1
     fogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
-    fogDensity: 0.01
+    fogDensity: 0
     skyTexture: {fileID: 0}
     skyExposure: 1
     skyTint: {r: 1, g: 1, b: 1, a: 1}
     cameraBackground: {r: 0.972549, g: 0.95686275, b: 0.92941177, a: 0}
     stationLights: 0
+    roomLightLevel: 0.2
   shift:
     label: "\u0414\u0435\u043D\u044C"
     sunColor: {r: 1, g: 1, b: 1, a: 1}
     sunIntensity: 1
     sunEuler: {x: 42, y: 197, z: 0}
     shadowStrength: 0.35
-    ambientSky: {r: 0.212, g: 0.227, b: 0.259, a: 1}
-    ambientEquator: {r: 0.114, g: 0.125, b: 0.133, a: 1}
-    ambientGround: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+    ambientSky: {r: 0.42, g: 0.45, b: 0.52, a: 1}
+    ambientEquator: {r: 0.36, g: 0.38, b: 0.42, a: 1}
+    ambientGround: {r: 0.17, g: 0.16, b: 0.15, a: 1}
     ambientIntensity: 1
     fogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
-    fogDensity: 0.01
+    fogDensity: 0
     skyTexture: {fileID: 0}
     skyExposure: 1
     skyTint: {r: 1, g: 1, b: 1, a: 1}
     cameraBackground: {r: 0.972549, g: 0.95686275, b: 0.92941177, a: 0}
     stationLights: 0
+    roomLightLevel: 0.15
   evening:
     label: "\u0412\u0435\u0447\u0435\u0440"
     sunColor: {r: 1, g: 1, b: 1, a: 1}
     sunIntensity: 1
     sunEuler: {x: 42, y: 197, z: 0}
     shadowStrength: 0.35
-    ambientSky: {r: 0.212, g: 0.227, b: 0.259, a: 1}
-    ambientEquator: {r: 0.114, g: 0.125, b: 0.133, a: 1}
-    ambientGround: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+    ambientSky: {r: 0.2, g: 0.17, b: 0.16, a: 1}
+    ambientEquator: {r: 0.14, g: 0.12, b: 0.11, a: 1}
+    ambientGround: {r: 0.065, g: 0.055, b: 0.045, a: 1}
     ambientIntensity: 1
     fogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
-    fogDensity: 0.01
+    fogDensity: 0
     skyTexture: {fileID: 0}
     skyExposure: 1
     skyTint: {r: 1, g: 1, b: 1, a: 1}
     cameraBackground: {r: 0.972549, g: 0.95686275, b: 0.92941177, a: 0}
     stationLights: 0
+    roomLightLevel: 0.55
   night:
     label: "\u041D\u043E\u0447\u044C"
     sunColor: {r: 1, g: 1, b: 1, a: 1}
     sunIntensity: 1
     sunEuler: {x: 42, y: 197, z: 0}
     shadowStrength: 0.35
-    ambientSky: {r: 0.212, g: 0.227, b: 0.259, a: 1}
-    ambientEquator: {r: 0.114, g: 0.125, b: 0.133, a: 1}
-    ambientGround: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+    ambientSky: {r: 0.07, g: 0.07, b: 0.085, a: 1}
+    ambientEquator: {r: 0.055, g: 0.05, b: 0.05, a: 1}
+    ambientGround: {r: 0.028, g: 0.024, b: 0.02, a: 1}
     ambientIntensity: 1
     fogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
-    fogDensity: 0.01
+    fogDensity: 0
     skyTexture: {fileID: 0}
     skyExposure: 1
     skyTint: {r: 1, g: 1, b: 1, a: 1}
     cameraBackground: {r: 0.972549, g: 0.95686275, b: 0.92941177, a: 0}
     stationLights: 0
+    roomLightLevel: 0.85
 --- !u!4 &590205477
 Transform:
   m_ObjectHideFlags: 0
@@ -1090,7 +1100,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0.44313726, g: 0.62352943, b: 0.8509804, a: 1}
-  m_Intensity: 1.6
+  m_Intensity: 0.012800001
   m_Range: 4.4
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -1274,6 +1284,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430821, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
+      propertyPath: m_ClearFlags
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 9005220659476430821, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: field of view
       value: 36.5
       objectReference: {fileID: 0}
@@ -1288,6 +1302,22 @@ PrefabInstance:
     - target: {fileID: 9005220659476430821, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: orthographic size
       value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 9005220659476430821, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
+      propertyPath: m_BackGroundColor.a
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9005220659476430821, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
+      propertyPath: m_BackGroundColor.b
+      value: 0.92941177
+      objectReference: {fileID: 0}
+    - target: {fileID: 9005220659476430821, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
+      propertyPath: m_BackGroundColor.g
+      value: 0.95686275
+      objectReference: {fileID: 0}
+    - target: {fileID: 9005220659476430821, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
+      propertyPath: m_BackGroundColor.r
+      value: 0.972549
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430823, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_Name
@@ -1873,7 +1903,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.8784314, b: 0.7019608, a: 1}
-  m_Intensity: 3
+  m_Intensity: 0.024000002
   m_Range: 4
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -2017,7 +2047,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0.8352941, g: 0.7607843, b: 0.6509804, a: 1}
-  m_Intensity: 4
+  m_Intensity: 0.032
   m_Range: 4
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
