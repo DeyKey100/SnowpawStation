@@ -1,4 +1,5 @@
 using System.Collections;
+using StarterAssets;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -8,13 +9,12 @@ public sealed class KotovVisit : MonoBehaviour
 {
     private const string StationScene = "StationMain";
     private const string DoorPath = "gas_station/Door_Enter";
-    private const string PineName = "Pine_Quest";
     private const float GazeDotThreshold = 0.55f;
     private const float BreakAfterSeconds = 0.9f;
     private const float TurnDuration = 0.8f;
-    private const float WalkSpeed = 1.15f;
-    private const float PineStoppingDistance = 2.5f;
-    private const float OffscreenSeconds = 0.35f;
+    private const float SpawnDoorDistance = 1.94f; // было 1.44: на полметра дальше от двери, stat_shop не задевается
+    private const float DialogueAimHeightRatio = 0.6f;
+    private const string TurnLockId = "kotov_turn";
 
     public enum VisitState { Waiting, InProgress, Vanished, Done }
     public VisitState State { get; private set; } = VisitState.Waiting;
@@ -22,16 +22,14 @@ public sealed class KotovVisit : MonoBehaviour
     private DialogueManager dialogue;
     private DayLoopManager dayLoop;
     private Transform stationDoor;
-    private Transform pine;
     private KotovInteractable kotov;
+    private Transform dialogueAimTarget;
     private GameObject doorstepLetter;
     private bool pendingDoorstepLetter;
     private int pendingVisitDay;
     private int visitDay;
     private float lookedAwayTimer;
-    private bool departing;
-    private float offscreenTimer;
-    private readonly Plane[] viewPlanes = new Plane[6];
+    private Coroutine turnAway;
 
     private static bool AtStation => SceneManager.GetActiveScene().name == StationScene;
 
@@ -61,6 +59,7 @@ public sealed class KotovVisit : MonoBehaviour
             dayLoop.DayStarted -= OnDayStarted;
         }
         SceneManager.activeSceneChanged -= OnActiveSceneChanged;
+        StopTurnAway();
         RemoveKotov();
     }
 
@@ -71,6 +70,7 @@ public sealed class KotovVisit : MonoBehaviour
         pendingVisitDay = 0;
         visitDay = 0;
         pendingDoorstepLetter = false;
+        StopTurnAway();
         RemoveKotov();
         RemoveDoorstepLetter();
         if (wasTalking)
@@ -91,9 +91,9 @@ public sealed class KotovVisit : MonoBehaviour
             }
             pendingDoorstepLetter |= doorstepLetter != null;
             RemoveDoorstepLetter();
+            StopTurnAway();
             RemoveKotov();
             stationDoor = null;
-            pine = null;
         }
 
         TryStartPendingVisit();
@@ -129,20 +129,19 @@ public sealed class KotovVisit : MonoBehaviour
         }
 
         stationDoor = GameObject.Find(DoorPath)?.transform;
-        pine = GameObject.Find(PineName)?.transform;
         GameObject prefab = Resources.Load<GameObject>("Kotov");
-        if (prefab == null || stationDoor == null || pine == null)
+        if (prefab == null || stationDoor == null)
         {
             pendingVisitDay = 0;
-            Debug.LogError("[Snowpaw Station] Для визита Котова нужен префаб Kotov, Door_Enter и Pine_Quest.");
+            Debug.LogError("[Snowpaw Station] Для визита Котова нужен префаб Kotov и Door_Enter.");
             return;
         }
 
         // В стороне от точки выхода из магазина и от линии прохода в дверь.
-        Vector3 position = stationDoor.position + stationDoor.forward * 1.44f + stationDoor.right * 1.17f;
+        Vector3 position = stationDoor.position + stationDoor.forward * SpawnDoorDistance + stationDoor.right * 1.17f;
         position = OnGround(position);
-        Vector3 towardExit = Vector3.ProjectOnPlane(position - pine.position, Vector3.up);
-        GameObject actor = Instantiate(prefab, position, Quaternion.LookRotation(towardExit));
+        Vector3 towardDoor = Vector3.ProjectOnPlane(stationDoor.position - position, Vector3.up);
+        GameObject actor = Instantiate(prefab, position, Quaternion.LookRotation(towardDoor));
         actor.name = "Kotov";
         if (actor.scene != SceneManager.GetActiveScene())
         {
@@ -167,7 +166,51 @@ public sealed class KotovVisit : MonoBehaviour
         pendingVisitDay = 0;
         State = VisitState.InProgress;
         lookedAwayTimer = 0f;
+        SetDialogueCameraLookAtKotov();
         dialogue.Show(StoryDialogues.KotovVisit(visitDay));
+    }
+
+    private void SetDialogueCameraLookAtKotov()
+    {
+        if (kotov == null || kotov.Model == null)
+        {
+            return;
+        }
+
+        if (dialogueAimTarget == null)
+        {
+            GameObject targetObject = new GameObject("KotovDialogueAimTarget");
+            dialogueAimTarget = targetObject.transform;
+            dialogueAimTarget.SetParent(kotov.Model.transform, false);
+        }
+
+        Bounds modelBounds = kotov.Model.localBounds;
+        dialogueAimTarget.localPosition = new Vector3(
+            modelBounds.center.x,
+            modelBounds.center.y + modelBounds.extents.y * DialogueAimHeightRatio,
+            modelBounds.center.z);
+
+        CameraZoneTrigger[] triggers = FindObjectsByType<CameraZoneTrigger>(
+            FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < triggers.Length; i++)
+        {
+            if (triggers[i] != null && triggers[i].SetLookAtOverride(dialogueAimTarget))
+            {
+                return;
+            }
+        }
+    }
+
+    private void RestoreDialogueCameraLookAt()
+    {
+        CameraZoneTrigger[] triggers = FindObjectsByType<CameraZoneTrigger>(
+            FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < triggers.Length; i++)
+        {
+            triggers[i]?.SetLookAtOverride(null);
+        }
+
+        dialogueAimTarget = null;
     }
 
     private bool IsMainVisitDialogue => dialogue != null && dialogue.Current?.id == $"kotov_day{visitDay}";
@@ -195,16 +238,6 @@ public sealed class KotovVisit : MonoBehaviour
         {
             TrackGaze(camera);
         }
-        else if (departing)
-        {
-            GeometryUtility.CalculateFrustumPlanes(camera, viewPlanes);
-            bool onScreen = GeometryUtility.TestPlanesAABB(viewPlanes, kotov.Model.bounds);
-            offscreenTimer = onScreen ? 0f : offscreenTimer + Time.deltaTime;
-            if (offscreenTimer >= OffscreenSeconds)
-            {
-                RemoveKotov();
-            }
-        }
     }
 
     private void TrackGaze(Camera camera)
@@ -226,14 +259,16 @@ public sealed class KotovVisit : MonoBehaviour
         }
 
         State = VisitState.Vanished;
-        RemoveKotov();
+        RestoreDialogueCameraLookAt();
         dialogue.Abort();
         if (leavePostcard)
         {
-            SpawnDoorstepLetter();
+            // «Отвести взгляд»: Котов молчит, камеру разворачивает, он исчезает, открытка — у порога.
+            StartTurnAway(SpawnDoorstepLetter);
         }
         else
         {
+            RemoveKotov();
             ReceiveLetterIfMissing();
         }
     }
@@ -261,6 +296,11 @@ public sealed class KotovVisit : MonoBehaviour
                     string label = visitDay == 1 ? "Взять открытку" : "Взять письмо";
                     tail.Choose(DialogueBuilder.Option(label, null, null, $"take_letter_{visitDay}"));
                 }
+                string turnLine = StoryDialogues.KotovTurnAwayLine(visitDay);
+                if (!string.IsNullOrEmpty(turnLine))
+                {
+                    tail.Say("КОТОВ", turnLine);
+                }
                 dialogue.Show(tail);
                 return;
             }
@@ -270,74 +310,70 @@ public sealed class KotovVisit : MonoBehaviour
             return;
         }
 
+        RestoreDialogueCameraLookAt();
         State = VisitState.Done;
         GameState.SetGazeHeld(visitDay, true);
-        if (kotov != null)
-        {
-            departing = true;
-            offscreenTimer = 0f;
-            StartCoroutine(DepartToPine(kotov));
-        }
+        StartTurnAway(null);
     }
 
-    private IEnumerator DepartToPine(KotovInteractable actor)
+    private void StartTurnAway(System.Action afterVanish)
     {
-        Transform body = actor.transform;
-        CharacterController controller = actor.GetComponent<CharacterController>();
-        // Граница игровой зоны ограничивает игрока, но Котов уходит за неё к сосне.
-        GameObject boundary = GameObject.Find("InvisibleWall1");
-        if (boundary != null && boundary.TryGetComponent(out Collider boundaryCollider))
+        StopTurnAway();
+        if (kotov == null)
         {
-            Physics.IgnoreCollision(controller, boundaryCollider);
+            afterVanish?.Invoke();
+            return;
         }
+        turnAway = StartCoroutine(TurnAwayAndVanish(afterVanish));
+    }
 
-        Vector3 toPine = Vector3.ProjectOnPlane(pine.position - body.position, Vector3.up);
-        Vector3 destination = body.position + toPine.normalized * (toPine.magnitude - PineStoppingDistance);
-        Quaternion start = body.rotation;
-        Quaternion end = Quaternion.LookRotation(toPine);
-        for (float elapsed = 0f; elapsed < TurnDuration && actor != null && kotov == actor; elapsed += Time.deltaTime)
+    private void StopTurnAway()
+    {
+        if (turnAway != null)
         {
-            body.rotation = Quaternion.Slerp(start, end, Mathf.SmoothStep(0f, 1f, elapsed / TurnDuration));
-            yield return null;
+            StopCoroutine(turnAway);
+            turnAway = null;
         }
+        PlayerControlLock.Remove(TurnLockId);
+    }
 
-        float fallSpeed = 0f;
-        float walked = 0f;
-        float blockedTime = 0f;
-        while (actor != null && kotov == actor)
+    /// <summary>Насильно разворачивает камеру игрока спиной к Котову, после чего Котов исчезает.</summary>
+    private IEnumerator TurnAwayAndVanish(System.Action afterVanish)
+    {
+        FirstPersonController player = FindAnyObjectByType<FirstPersonController>();
+        if (player != null && kotov != null)
         {
-            Vector3 remaining = Vector3.ProjectOnPlane(destination - body.position, Vector3.up);
-            if (remaining.sqrMagnitude < 0.0025f)
+            // Полный замок: мышь не спорит с поворотом (FirstPersonController.LateUpdate пропускает CameraRotation).
+            PlayerControlLock.Add(TurnLockId);
+            FirstPersonController.CameraFacing start = player.CaptureFacing();
+            Vector3 away = Vector3.ProjectOnPlane(player.transform.position - kotov.transform.position, Vector3.up);
+            float targetYaw = away.sqrMagnitude > 0.0001f
+                ? Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg
+                : start.BaseYaw + 180f;
+
+            for (float elapsed = 0f; elapsed < TurnDuration && player != null; elapsed += Time.deltaTime)
             {
-                break;
+                float k = Mathf.SmoothStep(0f, 1f, elapsed / TurnDuration);
+                player.ApplyCutsceneFacing(new FirstPersonController.CameraFacing(
+                    Mathf.LerpAngle(start.BaseYaw, targetYaw, k), 0f, Mathf.Lerp(start.Pitch, 0f, k)));
+                yield return null;
             }
-            body.rotation = end;
-            Vector3 step = Vector3.ClampMagnitude(remaining, WalkSpeed * Time.deltaTime);
-            fallSpeed = controller.isGrounded ? -1f : fallSpeed + Physics.gravity.y * Time.deltaTime;
-            Vector3 previous = body.position;
-            controller.Move(step + Vector3.up * (fallSpeed * Time.deltaTime));
-
-            // FBX — цельный статичный меш, поэтому шаг передаётся покачиванием корпуса.
-            float distanceMoved = Vector3.ProjectOnPlane(body.position - previous, Vector3.up).magnitude;
-            walked += distanceMoved;
-            actor.SetWalkPose(walked);
-            blockedTime = distanceMoved < step.magnitude * 0.1f ? blockedTime + Time.deltaTime : 0f;
-            if (blockedTime >= 1f)
+            if (player != null)
             {
-                break;
+                player.ApplyCutsceneFacing(new FirstPersonController.CameraFacing(targetYaw, 0f, 0f));
+                player.RestoreCameraCorridor();
             }
-            yield return null;
         }
 
-        if (actor != null && kotov == actor)
-        {
-            actor.ResetWalkPose();
-        }
+        RemoveKotov();
+        PlayerControlLock.Remove(TurnLockId);
+        turnAway = null;
+        afterVanish?.Invoke();
     }
 
     private void RemoveKotov()
     {
-        departing = false;
+        RestoreDialogueCameraLookAt();
         if (kotov != null)
         {
             GameObject actor = kotov.gameObject;
@@ -418,6 +454,7 @@ public sealed class KotovVisit : MonoBehaviour
         State = VisitState.Done;
         pendingVisitDay = 0;
         pendingDoorstepLetter = false;
+        StopTurnAway();
         RemoveKotov();
         RemoveDoorstepLetter();
         StoryDirector.Instance.GiveLetter(day);

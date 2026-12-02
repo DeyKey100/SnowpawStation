@@ -114,6 +114,7 @@ public sealed class PauseMenu : MonoBehaviour
             settingsOpen = false;
             audioManager.PlayUiBack();
             audioManager.SavePreferences();
+            CameraControlSettings.Save();
         }
         else
         {
@@ -228,7 +229,7 @@ public sealed class PauseMenu : MonoBehaviour
         EnsureStyles();
 
         float width = Mathf.Min(panelWidth, Screen.width - 40f);
-        float height = settingsOpen ? 360f : 250f;
+        float height = settingsOpen ? 492f : 250f;
         Rect panel = new Rect(
             (Screen.width - width) * 0.5f,
             (Screen.height - height) * 0.5f,
@@ -293,6 +294,31 @@ public sealed class PauseMenu : MonoBehaviour
         }
         y += 44f;
 
+        float currentSensitivity = CameraControlSettings.MouseSensitivity;
+        const float sensitivityLabelHeight = 30f;
+        GUI.Label(new Rect(x, y, buttonWidth, sensitivityLabelHeight),
+            $"Чувствительность мыши: {currentSensitivity * 100f:0}%", labelStyle);
+        y += sensitivityLabelHeight + 4f;
+        float newSensitivity = GUI.HorizontalSlider(new Rect(x, y, buttonWidth, 20f), currentSensitivity,
+            CameraControlSettings.MinMouseSensitivity, CameraControlSettings.MaxMouseSensitivity);
+        if (!Mathf.Approximately(newSensitivity, currentSensitivity))
+        {
+            // Шаг 5%, чтобы значение не «дрожало» на дробных процентах.
+            CameraControlSettings.MouseSensitivity = Mathf.Round(newSensitivity * 20f) / 20f;
+            PlaySliderFeedback();
+        }
+        y += 44f;
+
+        bool invertY = CameraControlSettings.InvertY;
+        if (GUI.Button(new Rect(x, y, buttonWidth, buttonHeight),
+            $"Инвертировать Y: {(invertY ? "Вкл" : "Выкл")}", buttonStyle))
+        {
+            CameraControlSettings.InvertY = !invertY;
+            audioManager.PlayUiClick();
+        }
+
+        y += buttonHeight + 14f;
+
         RefreshBlizzardReference();
         bool snowEnabled = blizzardManager != null && blizzardManager.IsEnabled;
         string snowLabel = blizzardManager == null
@@ -313,6 +339,7 @@ public sealed class PauseMenu : MonoBehaviour
             settingsOpen = false;
             audioManager.PlayUiBack();
             audioManager.SavePreferences();
+            CameraControlSettings.Save();
         }
     }
 

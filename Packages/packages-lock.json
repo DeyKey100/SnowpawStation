@@ -40,26 +40,6 @@
       },
       "url": "https://package.openupm.com"
     },
-    "com.ivanmurzak.unity.mcp.particlesystem": {
-      "version": "2.1.11",
-      "depth": 0,
-      "source": "registry",
-      "dependencies": {
-        "com.ivanmurzak.unity.mcp": "2.0.0",
-        "com.unity.modules.particlesystem": "1.0.0"
-      },
-      "url": "https://package.openupm.com"
-    },
-    "com.ivanmurzak.unity.mcp.probuilder": {
-      "version": "2.1.11",
-      "depth": 0,
-      "source": "registry",
-      "dependencies": {
-        "com.ivanmurzak.unity.mcp": "2.0.0",
-        "com.unity.probuilder": "5.2.4"
-      },
-      "url": "https://package.openupm.com"
-    },
     "com.ivanmurzak.unity.mcp.splines": {
       "version": "2.1.11",
       "depth": 0,
@@ -67,17 +47,6 @@
       "dependencies": {
         "com.ivanmurzak.unity.mcp": "2.0.0",
         "com.unity.splines": "2.8.4"
-      },
-      "url": "https://package.openupm.com"
-    },
-    "com.ivanmurzak.unity.mcp.terrain": {
-      "version": "2.1.11",
-      "depth": 0,
-      "source": "registry",
-      "dependencies": {
-        "com.ivanmurzak.unity.mcp": "2.0.0",
-        "com.unity.modules.terrain": "1.0.0",
-        "com.unity.modules.terrainphysics": "1.0.0"
       },
       "url": "https://package.openupm.com"
     },
@@ -266,18 +235,6 @@
       "depth": 1,
       "source": "registry",
       "dependencies": {},
-      "url": "https://packages.unity.com"
-    },
-    "com.unity.probuilder": {
-      "version": "6.0.9",
-      "depth": 1,
-      "source": "registry",
-      "dependencies": {
-        "com.unity.shadergraph": "17.0.3",
-        "com.unity.modules.imgui": "1.0.0",
-        "com.unity.modules.physics": "1.0.0",
-        "com.unity.settings-manager": "1.0.3"
-      },
       "url": "https://packages.unity.com"
     },
     "com.unity.render-pipelines.core": {
