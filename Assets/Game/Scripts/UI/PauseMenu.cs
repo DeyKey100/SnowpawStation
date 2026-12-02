@@ -228,7 +228,7 @@ public sealed class PauseMenu : MonoBehaviour
         EnsureStyles();
 
         float width = Mathf.Min(panelWidth, Screen.width - 40f);
-        float height = settingsOpen ? 432f : 250f;
+        float height = settingsOpen ? 360f : 250f;
         Rect panel = new Rect(
             (Screen.width - width) * 0.5f,
             (Screen.height - height) * 0.5f,
@@ -307,24 +307,6 @@ public sealed class PauseMenu : MonoBehaviour
         }
 
         y += buttonHeight + 14f;
-
-        float currentIntensity = blizzardManager != null ? blizzardManager.Intensity : 0f;
-        GUI.Label(
-            new Rect(x, y, buttonWidth, 24f),
-            blizzardManager == null
-                ? "Сила метели: недоступна"
-                : $"Сила метели: {currentIntensity * 100f:0}%",
-            labelStyle);
-
-        y += 28f;
-
-        float newIntensity = GUI.HorizontalSlider(new Rect(x, y, buttonWidth, 20f), currentIntensity, 0f, 1f);
-        if (blizzardManager != null && !Mathf.Approximately(newIntensity, currentIntensity))
-        {
-            blizzardManager.SetIntensity(newIntensity);
-        }
-
-        y += 44f;
 
         if (GUI.Button(new Rect(x, y, buttonWidth, buttonHeight), "Назад", buttonStyle))
         {
