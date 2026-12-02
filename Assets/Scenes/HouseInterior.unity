@@ -888,6 +888,123 @@ Transform:
   - {fileID: 4294837700829454812}
   m_Father: {fileID: 666716299}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &590205475
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 590205477}
+  - component: {fileID: 590205476}
+  m_Layer: 0
+  m_Name: GameSystems
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &590205476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590205475}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26dab582d04f22a48863be9fb3cf1b3e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sun: {fileID: 0}
+  targetCamera: {fileID: 1179374229}
+  skyboxTemplate: {fileID: 0}
+  targetSceneName: HouseInterior
+  transitionSeconds: 8
+  morning:
+    label: "\u0423\u0442\u0440\u043E"
+    sunColor: {r: 1, g: 1, b: 1, a: 1}
+    sunIntensity: 1
+    sunEuler: {x: 42, y: 197, z: 0}
+    shadowStrength: 0.35
+    ambientSky: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+    ambientEquator: {r: 0.114, g: 0.125, b: 0.133, a: 1}
+    ambientGround: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+    ambientIntensity: 1
+    fogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+    fogDensity: 0.01
+    skyTexture: {fileID: 0}
+    skyExposure: 1
+    skyTint: {r: 1, g: 1, b: 1, a: 1}
+    cameraBackground: {r: 0.972549, g: 0.95686275, b: 0.92941177, a: 0}
+    stationLights: 0
+  shift:
+    label: "\u0414\u0435\u043D\u044C"
+    sunColor: {r: 1, g: 1, b: 1, a: 1}
+    sunIntensity: 1
+    sunEuler: {x: 42, y: 197, z: 0}
+    shadowStrength: 0.35
+    ambientSky: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+    ambientEquator: {r: 0.114, g: 0.125, b: 0.133, a: 1}
+    ambientGround: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+    ambientIntensity: 1
+    fogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+    fogDensity: 0.01
+    skyTexture: {fileID: 0}
+    skyExposure: 1
+    skyTint: {r: 1, g: 1, b: 1, a: 1}
+    cameraBackground: {r: 0.972549, g: 0.95686275, b: 0.92941177, a: 0}
+    stationLights: 0
+  evening:
+    label: "\u0412\u0435\u0447\u0435\u0440"
+    sunColor: {r: 1, g: 1, b: 1, a: 1}
+    sunIntensity: 1
+    sunEuler: {x: 42, y: 197, z: 0}
+    shadowStrength: 0.35
+    ambientSky: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+    ambientEquator: {r: 0.114, g: 0.125, b: 0.133, a: 1}
+    ambientGround: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+    ambientIntensity: 1
+    fogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+    fogDensity: 0.01
+    skyTexture: {fileID: 0}
+    skyExposure: 1
+    skyTint: {r: 1, g: 1, b: 1, a: 1}
+    cameraBackground: {r: 0.972549, g: 0.95686275, b: 0.92941177, a: 0}
+    stationLights: 0
+  night:
+    label: "\u041D\u043E\u0447\u044C"
+    sunColor: {r: 1, g: 1, b: 1, a: 1}
+    sunIntensity: 1
+    sunEuler: {x: 42, y: 197, z: 0}
+    shadowStrength: 0.35
+    ambientSky: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+    ambientEquator: {r: 0.114, g: 0.125, b: 0.133, a: 1}
+    ambientGround: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+    ambientIntensity: 1
+    fogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+    fogDensity: 0.01
+    skyTexture: {fileID: 0}
+    skyExposure: 1
+    skyTint: {r: 1, g: 1, b: 1, a: 1}
+    cameraBackground: {r: 0.972549, g: 0.95686275, b: 0.92941177, a: 0}
+    stationLights: 0
+--- !u!4 &590205477
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590205475}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &666716298
 GameObject:
   m_ObjectHideFlags: 0
@@ -1221,6 +1338,11 @@ MonoBehaviour:
   yawLeftLimit: 6
   pitchLimit: 4
   smoothing: 12
+--- !u!20 &1179374229 stripped
+Camera:
+  m_CorrespondingSourceObject: {fileID: 9005220659476430821, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
+  m_PrefabInstance: {fileID: 1179374225}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1278588820
 GameObject:
   m_ObjectHideFlags: 0
@@ -3464,3 +3586,4 @@ SceneRoots:
   - {fileID: 1310378169}
   - {fileID: 1095404041}
   - {fileID: 666716299}
+  - {fileID: 590205477}

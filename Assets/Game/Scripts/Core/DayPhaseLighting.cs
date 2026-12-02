@@ -44,8 +44,8 @@ public class DayPhaseLighting : MonoBehaviour
     [SerializeField] private Material skyboxTemplate;
 
     [Header("Сцена улицы")]
-    [Tooltip("Освещение применяется только в этой сцене. В интерьерах настройки не трогаем.")]
-    [SerializeField] private string stationSceneName = "StationMain";
+    [Tooltip("Освещение применяется только в этой сцене. Для интерьера добавь GameSystems с этим компонентом в сцену интерьера и укажи её имя.")]
+    [SerializeField] private string targetSceneName = "StationMain";
 
     [Header("Переход")]
     [Tooltip("Сколько секунд длится плавная смена освещения между фазами.")]
@@ -138,16 +138,16 @@ public class DayPhaseLighting : MonoBehaviour
 
     public DayLoopManager.DayState CurrentPhase { get; private set; } = DayLoopManager.DayState.Morning;
 
-    private bool InStationScene
+    private bool InTargetScene
     {
         get
         {
-            if (string.IsNullOrEmpty(stationSceneName))
+            if (string.IsNullOrEmpty(targetSceneName))
             {
                 return true;
             }
 
-            return SceneManager.GetActiveScene().name == stationSceneName;
+            return SceneManager.GetActiveScene().name == targetSceneName;
         }
     }
 
@@ -192,7 +192,7 @@ public class DayPhaseLighting : MonoBehaviour
             dayLoop.PhaseChanged += OnPhaseChanged;
         }
 
-        if (InStationScene)
+        if (InTargetScene)
         {
             BindStationScene();
         }
@@ -241,7 +241,7 @@ public class DayPhaseLighting : MonoBehaviour
     /// </summary>
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (!string.IsNullOrEmpty(stationSceneName) && scene.name != stationSceneName)
+        if (!string.IsNullOrEmpty(targetSceneName) && scene.name != targetSceneName)
         {
             return;
         }
@@ -264,13 +264,12 @@ public class DayPhaseLighting : MonoBehaviour
             targetCamera = Camera.main;
         }
 
-        Material template = skyboxTemplate != null ? skyboxTemplate : RenderSettings.skybox;
-        if (skyInstance == null && template != null)
+        if (skyInstance == null && skyboxTemplate != null)
         {
-            skyInstance = new Material(template) { name = "M_Env_Sky_Runtime" };
-            if (template.HasProperty("_MainTex"))
+            skyInstance = new Material(skyboxTemplate) { name = "M_Env_Sky_Runtime" };
+            if (skyboxTemplate.HasProperty("_MainTex"))
             {
-                defaultSkyTexture = template.GetTexture("_MainTex");
+                defaultSkyTexture = skyboxTemplate.GetTexture("_MainTex");
             }
         }
 
@@ -290,7 +289,7 @@ public class DayPhaseLighting : MonoBehaviour
             return;
         }
 
-        if (!InStationScene)
+        if (!InTargetScene)
         {
             return;
         }
@@ -314,7 +313,7 @@ public class DayPhaseLighting : MonoBehaviour
             seconds = transitionSeconds;
         }
 
-        if (seconds <= 0.001f || !InStationScene)
+        if (seconds <= 0.001f || !InTargetScene)
         {
             SnapTo(preset);
             return;
@@ -411,7 +410,7 @@ public class DayPhaseLighting : MonoBehaviour
         p.fogColor = RenderSettings.fogColor;
         p.fogDensity = RenderSettings.fogDensity;
 
-        Material sky = skyInstance != null ? skyInstance : RenderSettings.skybox;
+        Material sky = skyInstance != null ? skyInstance : (skyboxTemplate != null ? RenderSettings.skybox : null);
         if (sky != null)
         {
             if (sky.HasProperty("_MainTex"))
@@ -451,7 +450,7 @@ public class DayPhaseLighting : MonoBehaviour
         to = preset;
         blend = 1f;
 
-        if (InStationScene)
+        if (InTargetScene)
         {
             Apply(preset, preset, 1f);
             ApplyStationLights(preset.stationLights);
@@ -484,7 +483,8 @@ public class DayPhaseLighting : MonoBehaviour
         RenderSettings.fogColor = Color.Lerp(a.fogColor, b.fogColor, t);
         RenderSettings.fogDensity = Mathf.Lerp(a.fogDensity, b.fogDensity, t);
 
-        Material sky = skyInstance != null ? skyInstance : RenderSettings.skybox;
+        bool managesSky = skyInstance != null || skyboxTemplate != null;
+        Material sky = skyInstance != null ? skyInstance : (managesSky ? RenderSettings.skybox : null);
         if (sky != null)
         {
             // Небо меняется в середине перехода (кроссфейд невозможен на одном скайбоксе).
