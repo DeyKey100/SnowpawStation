@@ -37,6 +37,7 @@ public class DayLoopManager : MonoBehaviour
     public event Action<int> SliceCompleted;
 
     private bool sliceCompleted;
+    public bool IsSliceCompleted => sliceCompleted;
 
     private void Awake()
     {
@@ -262,111 +263,16 @@ public class DayLoopManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Админ-пропуск: переводит текущую фазу в следующую, не дожидаясь условий.
-    /// Ночь закрывает день — как обычное ночное событие.
-    /// </summary>
-    public bool TrySkipCurrentPhase()
+    internal void SkipRemainingShift()
     {
-        switch (CurrentState)
-        {
-            case DayState.Morning:
-                CompleteSkippedPhase(DayState.Morning);
-                AdvanceTo(DayState.WorkShift, "админ: пропуск утра (события зачтены)");
-                return true;
-
-            case DayState.WorkShift:
-                CompleteSkippedPhase(DayState.WorkShift);
-                AdvanceTo(DayState.Evening, "админ: пропуск смены (события зачтены)");
-                return true;
-
-            case DayState.Evening:
-                CompleteSkippedPhase(DayState.Evening);
-                AdvanceTo(DayState.NightTransition, "админ: пропуск вечера (события зачтены)");
-                return true;
-
-            case DayState.NightTransition:
-                CompleteSkippedPhase(DayState.NightTransition);
-                NotifyNightCompleted();
-                return true;
-
-            default:
-                return false;
-        }
-    }
-
-    /// <summary>
-    /// Пропущенная фаза не проигрывается, но её обязательства закрываются: задачи утра и ночи,
-    /// квота машин и сюжетные гости, письмо вечера. Иначе после админ-пропуска мир застревает
-    /// в состоянии, где события ждут давно прошедших условий.
-    /// </summary>
-    private void CompleteSkippedPhase(DayState state)
-    {
-        switch (state)
-        {
-            case DayState.Morning:
-                CompleteMorningTasks();
-                stoveFueledToday = true;
-                // Записка сторожа открывает машины дня 1 и лопату — считаем прочитанной.
-                GameState.MarkDayEventOnce(KeeperNoteInteractable.ReadEventId);
-                break;
-
-            case DayState.WorkShift:
-                CarsServed = Mathf.Max(CarsServed, RegularCarQuota);
-                pendingGuests.Clear();
-                break;
-
-            case DayState.Evening:
-                GiveSkippedLetter();
-                break;
-
-            case DayState.NightTransition:
-                CompleteNightTasks();
-                break;
-        }
-    }
-
-    private void CompleteMorningTasks()
-    {
-        List<DayPlan.MorningTask> tasks = DayPlans.GetMorningTasks(currentDay);
-        for (int i = 0; i < tasks.Count; i++)
-        {
-            if (!tasks[i].required)
-            {
-                continue;
-            }
-
-            int target = Mathf.Max(1, tasks[i].target);
-            taskProgress[tasks[i].id] = Mathf.Max(GetTaskProgress(tasks[i].id), target);
-        }
-    }
-
-    private void CompleteNightTasks()
-    {
-        List<DayPlan.NightTask> tasks = DayPlans.GetNightTasks(currentDay);
-        for (int i = 0; i < tasks.Count; i++)
-        {
-            if (!tasks[i].required)
-            {
-                continue;
-            }
-
-            int target = Mathf.Max(1, tasks[i].target);
-            taskProgress[tasks[i].id] = Mathf.Max(GetTaskProgress(tasks[i].id), target);
-        }
-    }
-
-    /// <summary>Вечернее письмо дня выдаётся так, будто визит Котова состоялся.</summary>
-    private void GiveSkippedLetter()
-    {
-        int letter = Mathf.Clamp(currentDay, 1, GameState.LetterCount);
-        if (GameState.HasLetter(letter))
+        if (CurrentState != DayState.WorkShift)
         {
             return;
         }
 
-        GameState.GiveLetter(letter, Letters.EvaluateClarity(letter));
-        Debug.Log($"[Snowpaw Station] Админ-пропуск вечера: письмо №{letter} зачтено полученным.");
+        CarsServed = Mathf.Max(CarsServed, RegularCarQuota);
+        pendingGuests.Clear();
+        TryAdvanceToEvening();
     }
 
     // --- ВЕЧЕР → НОЧЬ → СЛЕДУЮЩИЙ ДЕНЬ ---

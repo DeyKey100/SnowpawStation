@@ -1,377 +1,243 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Визит Котова (вечер, 18:00). Стук в дверь, диалог, механика взгляда:
-/// отвёл взгляд — Котов исчезает, открытка остаётся на пороге (её можно подобрать);
-/// удержал взгляд до конца — дополнительная реплика. В письме отказано не бывает.
-/// </summary>
+/// <summary>Вечерний визит Котова, проверка взгляда и открытка у порога.</summary>
 [DisallowMultipleComponent]
 public sealed class KotovVisit : MonoBehaviour
 {
+    private const string StationScene = "StationMain";
+    private const string DoorPath = "gas_station/Door_Enter";
+    private const string PineName = "Pine_Quest";
     private const float GazeDotThreshold = 0.55f;
     private const float BreakAfterSeconds = 0.9f;
+    private const float TurnDuration = 0.8f;
+    private const float WalkSpeed = 1.15f;
+    private const float PineStoppingDistance = 2.5f;
+    private const float OffscreenSeconds = 0.35f;
 
     public enum VisitState { Waiting, InProgress, Vanished, Done }
-
     public VisitState State { get; private set; } = VisitState.Waiting;
 
-    /// <summary>Точка Котова (за дверью станции).</summary>
-    private Transform kotovAnchor;
-    private Camera mainCamera;
     private DialogueManager dialogue;
-    private float lookedAwayTimer;
-    private bool broken;
-    private int visitDay;
+    private DayLoopManager dayLoop;
+    private Transform stationDoor;
+    private Transform pine;
+    private KotovInteractable kotov;
     private GameObject doorstepLetter;
     private bool pendingDoorstepLetter;
-
-    /// <summary>Вечер наступил в интерьере: визит ждёт, пока игрок выйдет на улицу.</summary>
     private int pendingVisitDay;
-    private string lastSceneName = string.Empty;
+    private int visitDay;
+    private float lookedAwayTimer;
+    private bool departing;
+    private float offscreenTimer;
+    private readonly Plane[] viewPlanes = new Plane[6];
+
+    private static bool AtStation => SceneManager.GetActiveScene().name == StationScene;
 
     private void Start()
     {
-        dialogue = StoryDirector.Instance != null ? StoryDirector.Instance.Dialogue : null;
-        if (dialogue != null)
+        dialogue = StoryDirector.Instance.Dialogue;
+        dialogue.DialogueFinished += OnDialogueFinished;
+        dayLoop = DayLoopManager.Instance;
+        if (dayLoop != null)
         {
-            dialogue.DialogueFinished += OnAnyDialogueFinished;
+            dayLoop.PhaseChanged += OnPhaseChanged;
+            dayLoop.DayStarted += OnDayStarted;
+            OnPhaseChanged(dayLoop.CurrentDay, dayLoop.CurrentState);
         }
-
-        if (DayLoopManager.Instance != null)
-        {
-            DayLoopManager.Instance.PhaseChanged += OnPhaseChanged;
-            DayLoopManager.Instance.DayStarted += OnDayStarted;
-        }
-    }
-
-    /// <summary>Новый день — визит снова доступен (иначе после дня 1 State навсегда Done).</summary>
-    private void OnDayStarted(int day)
-    {
-        State = VisitState.Waiting;
-        broken = false;
-        lookedAwayTimer = 0f;
-        pendingVisitDay = 0;
-        pendingDoorstepLetter = false;
-        RemoveDoorstepLetter();
-    }
-
-    private void OnAnyDialogueFinished(DialogueScript finished)
-    {
-        if (finished != null && finished.id != null && finished.id.StartsWith("kotov_day"))
-        {
-            OnDialogueFinished(finished);
-        }
+        SceneManager.activeSceneChanged += OnActiveSceneChanged;
     }
 
     private void OnDestroy()
     {
-        if (DayLoopManager.Instance != null)
-        {
-            DayLoopManager.Instance.PhaseChanged -= OnPhaseChanged;
-            DayLoopManager.Instance.DayStarted -= OnDayStarted;
-        }
-    }
-
-    private void OnPhaseChanged(int day, DayLoopManager.DayState state)
-    {
-        if (state != DayLoopManager.DayState.Evening || State != VisitState.Waiting)
-        {
-            return;
-        }
-
-        // Вечер наступает и в магазине: почтальон не может стучать в дверь,
-        // пока игрок внутри, поэтому откладываем визит до выхода на улицу.
-        pendingVisitDay = day;
-        if (IsPlayerOutdoors)
-        {
-            BeginVisit(day);
-        }
-    }
-
-    /// <summary>Игрок на улице (не в интерьере заправки).</summary>
-    private static bool IsPlayerOutdoors
-    {
-        get
-        {
-            UnityEngine.SceneManagement.Scene scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-            string name = scene.IsValid() ? scene.name.ToLowerInvariant() : string.Empty;
-            return !name.Contains("interior");
-        }
-    }
-
-    private void BeginVisit(int day)
-    {
-        pendingVisitDay = 0;
-        visitDay = day;
-        State = VisitState.InProgress;
-        lookedAwayTimer = 0f;
-        broken = false;
-        kotovAnchor = ResolveAnchor();
-        mainCamera = Camera.main;
-
         if (dialogue != null)
         {
-            dialogue.Show(StoryDialogues.KotovVisit(day));
+            dialogue.DialogueFinished -= OnDialogueFinished;
         }
+        if (dayLoop != null)
+        {
+            dayLoop.PhaseChanged -= OnPhaseChanged;
+            dayLoop.DayStarted -= OnDayStarted;
+        }
+        SceneManager.activeSceneChanged -= OnActiveSceneChanged;
+        RemoveKotov();
     }
 
-    /// <summary>Точка Котова: крыльцо станции (дверь), иначе позиция игрока минус вперёд.</summary>
-    private Transform ResolveAnchor()
+    private void OnDayStarted(int day)
     {
-        // Ищем дверь только в наружной сцене: интерьерная дверь не является
-        // местом встречи с Котовым и не должна использоваться для письма.
-        for (int s = 0; s < UnityEngine.SceneManagement.SceneManager.sceneCount; s++)
-        {
-            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneAt(s);
-            if (!scene.IsValid() || !scene.isLoaded || scene.name.ToLowerInvariant().Contains("interior"))
-            {
-                continue;
-            }
-
-            GameObject[] roots = scene.GetRootGameObjects();
-            for (int i = 0; i < roots.Length; i++)
-            {
-                doorTransform = null;
-                FindDoorRecursive(roots[i].transform);
-                if (doorTransform != null)
-                {
-                    return doorTransform;
-                }
-            }
-        }
-
-        return null;
-    }
-
-    private Transform doorTransform;
-
-    private void FindDoorRecursive(Transform t)
-    {
-        if (doorTransform != null)
-        {
-            return;
-        }
-
-        string n = t.name.ToLowerInvariant();
-        if (n.Contains("door") && !n.Contains("interior"))
-        {
-            doorTransform = t;
-            return;
-        }
-
-        for (int i = 0; i < t.childCount; i++)
-        {
-            FindDoorRecursive(t.GetChild(i));
-            if (doorTransform != null)
-            {
-                return;
-            }
-        }
-    }
-
-    private void Update()
-    {
-        TryStartPendingVisit();
-        TrySpawnPendingDoorstepLetter();
-
-        // Следим за взглядом только пока идёт СВОЙ диалог: иначе «отвести взгляд»
-        // обрывало чужую реплику (котлета_farewell), а визит при этом терялся.
-        if (State != VisitState.InProgress || !IsKotovScriptActive || AdminPanel.IsOpen)
-        {
-            return;
-        }
-
-        TrackGaze();
-    }
-
-    /// <summary>
-    /// Отложенный визит: вечер пришёл, пока игрок был в магазине — стучим,
-    /// как только он снова оказался на улице.
-    /// </summary>
-    private void TryStartPendingVisit()
-    {
-        if (pendingVisitDay <= 0 || State != VisitState.Waiting)
-        {
-            return;
-        }
-
-        if (!IsPlayerOutdoors)
-        {
-            return;
-        }
-
-        if (OutsideSceneJustLoaded())
-        {
-            return;
-        }
-
-        int day = pendingVisitDay;
+        bool wasTalking = IsVisitDialogueActive;
+        State = VisitState.Waiting;
         pendingVisitDay = 0;
-        BeginVisit(day);
-    }
-
-    /// <summary>
-    /// Первый кадр после загрузки сцены: игрока ещё не перенесли к точке выхода,
-    /// поэтому визит ждём один кадр (иначе Котов ищет дверь в ещё не собранной сцене).
-    /// </summary>
-    private bool OutsideSceneJustLoaded()
-    {
-        string current = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-        if (current == lastSceneName)
-        {
-            return false;
-        }
-
-        lastSceneName = current;
-        return true;
-    }
-
-    private bool IsKotovScriptActive
-    {
-        get
-        {
-            if (dialogue == null)
-            {
-                return false;
-            }
-
-            DialogueScript current = dialogue.Current;
-            return current != null && current.id != null && current.id.StartsWith("kotov_day");
-        }
-    }
-
-    private void TrackGaze()
-    {
-        if (mainCamera == null)
-        {
-            mainCamera = Camera.main;
-        }
-
-        if (mainCamera == null || kotovAnchor == null)
-        {
-            // Нет камеры или точки — взгляд не проверяем (без наказания).
-            return;
-        }
-
-        Vector3 toKotov = (kotovAnchor.position - mainCamera.transform.position).normalized;
-        float dot = Vector3.Dot(mainCamera.transform.forward, toKotov);
-
-        if (dot < GazeDotThreshold)
-        {
-            lookedAwayTimer += Time.deltaTime;
-            if (lookedAwayTimer >= BreakAfterSeconds)
-            {
-                BreakGaze();
-            }
-        }
-        else
-        {
-            lookedAwayTimer = 0f;
-        }
-    }
-
-    /// <summary>Взгляд отведён: Котов исчезает, открытка остаётся на пороге.</summary>
-    public void BreakGaze()
-    {
-        if (State != VisitState.InProgress || broken)
-        {
-            return;
-        }
-
-        broken = true;
-        State = VisitState.Vanished;
-
-        if (dialogue != null)
+        visitDay = 0;
+        pendingDoorstepLetter = false;
+        RemoveKotov();
+        RemoveDoorstepLetter();
+        if (wasTalking)
         {
             dialogue.Abort();
         }
-
-        Debug.Log("[Snowpaw Station] Котов исчез: взгляд отведён. Открытка осталась на пороге.");
-        SpawnDoorstepLetter();
     }
 
-    private void SpawnDoorstepLetter()
+    private void OnActiveSceneChanged(Scene previous, Scene next)
     {
-        if (doorstepLetter != null)
+        if (previous.name == StationScene)
         {
-            return;
-        }
-
-        if (!IsPlayerOutdoors)
-        {
-            pendingDoorstepLetter = true;
-            Debug.Log("[Snowpaw Station] Письмо Котова отложено до выхода на улицу.");
-            return;
-        }
-
-        pendingDoorstepLetter = false;
-        Transform outdoorDoor = ResolveAnchor();
-        if (outdoorDoor == null)
-        {
-            Debug.LogError("[Snowpaw Station] Не найдена наружная дверь для письма Котова.");
-            return;
-        }
-
-        Vector3 pos = outdoorDoor.position;
-
-        // Отодвигаем от полотна двери: иначе луч прицела упирается в дверь, а не в открытку.
-        Camera cam = Camera.main;
-        if (cam != null)
-        {
-            Vector3 toPlayer = cam.transform.position - pos;
-            toPlayer.y = 0f;
-            if (toPlayer.sqrMagnitude > 0.01f)
+            if (State == VisitState.InProgress && IsVisitDialogueActive)
             {
-                pos += toPlayer.normalized * 0.9f;
+                State = VisitState.Vanished;
+                dialogue.Abort();
+                ReceiveLetterIfMissing();
+            }
+            pendingDoorstepLetter |= doorstepLetter != null;
+            RemoveDoorstepLetter();
+            RemoveKotov();
+            stationDoor = null;
+            pine = null;
+        }
+
+        TryStartPendingVisit();
+    }
+
+    private void OnPhaseChanged(int day, DayLoopManager.DayState phase)
+    {
+        if (phase == DayLoopManager.DayState.Evening && State == VisitState.Waiting)
+        {
+            pendingVisitDay = day;
+            TryStartPendingVisit();
+        }
+        else if (State == VisitState.Waiting)
+        {
+            pendingVisitDay = 0;
+            RemoveKotov();
+        }
+    }
+
+    private void TryStartPendingVisit()
+    {
+        if (pendingVisitDay <= 0 || !AtStation || State != VisitState.Waiting || kotov != null)
+        {
+            return;
+        }
+
+        visitDay = pendingVisitDay;
+        if (GameState.HasLetter(visitDay))
+        {
+            pendingVisitDay = 0;
+            State = VisitState.Done;
+            return;
+        }
+
+        stationDoor = GameObject.Find(DoorPath)?.transform;
+        pine = GameObject.Find(PineName)?.transform;
+        GameObject prefab = Resources.Load<GameObject>("Kotov");
+        if (prefab == null || stationDoor == null || pine == null)
+        {
+            pendingVisitDay = 0;
+            Debug.LogError("[Snowpaw Station] Для визита Котова нужен префаб Kotov, Door_Enter и Pine_Quest.");
+            return;
+        }
+
+        // В стороне от точки выхода из магазина и от линии прохода в дверь.
+        Vector3 position = stationDoor.position + stationDoor.forward * 1.44f + stationDoor.right * 1.17f;
+        position = OnGround(position);
+        Vector3 towardExit = Vector3.ProjectOnPlane(position - pine.position, Vector3.up);
+        GameObject actor = Instantiate(prefab, position, Quaternion.LookRotation(towardExit));
+        actor.name = "Kotov";
+        if (actor.scene != SceneManager.GetActiveScene())
+        {
+            SceneManager.MoveGameObjectToScene(actor, SceneManager.GetActiveScene());
+        }
+        kotov = actor.AddComponent<KotovInteractable>();
+        kotov.Setup(this);
+        ProximityInteractable.EnsureOn(actor, 2.4f, 10);
+        actor.SetActive(true);
+    }
+
+    internal bool CanTalkTo(KotovInteractable actor) =>
+        actor == kotov && State == VisitState.Waiting && pendingVisitDay > 0 && !GameState.HasLetter(visitDay);
+
+    internal void StartDialogue(KotovInteractable actor)
+    {
+        if (!CanTalkTo(actor) || DialogueManager.IsActive)
+        {
+            return;
+        }
+
+        pendingVisitDay = 0;
+        State = VisitState.InProgress;
+        lookedAwayTimer = 0f;
+        dialogue.Show(StoryDialogues.KotovVisit(visitDay));
+    }
+
+    private bool IsMainVisitDialogue => dialogue != null && dialogue.Current?.id == $"kotov_day{visitDay}";
+    private bool IsVisitDialogueActive => IsMainVisitDialogue || (dialogue != null && dialogue.Current?.id == "kotov_gaze");
+
+    private void LateUpdate()
+    {
+        if (pendingDoorstepLetter && AtStation)
+        {
+            SpawnDoorstepLetter();
+        }
+
+        if (kotov == null)
+        {
+            return;
+        }
+
+        Camera camera = Camera.main;
+        if (camera == null)
+        {
+            return;
+        }
+
+        if (State == VisitState.InProgress && IsMainVisitDialogue && !AdminPanel.IsOpen)
+        {
+            TrackGaze(camera);
+        }
+        else if (departing)
+        {
+            GeometryUtility.CalculateFrustumPlanes(camera, viewPlanes);
+            bool onScreen = GeometryUtility.TestPlanesAABB(viewPlanes, kotov.Model.bounds);
+            offscreenTimer = onScreen ? 0f : offscreenTimer + Time.deltaTime;
+            if (offscreenTimer >= OffscreenSeconds)
+            {
+                RemoveKotov();
             }
         }
-
-        GameObject letter = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        letter.name = "DoorstepLetter";
-        letter.transform.SetParent(null);
-        // Сохраняем положение у порога по X/Z и поднимаем письмо над землёй.
-        letter.transform.position = new Vector3(pos.x, 0.51f, pos.z);
-        letter.transform.localScale = new Vector3(0.3f, 0.04f, 0.22f);
-        letter.transform.rotation = Quaternion.Euler(0f, 25f, 0f);
-        letter.layer = LayerMask.NameToLayer("Interactable");
-
-        var pickup = letter.AddComponent<DoorstepLetterInteractable>();
-        pickup.Setup(visitDay);
-        ProximityInteractable.EnsureOn(letter, 2.4f);
-        doorstepLetter = letter;
     }
 
-    /// <summary>Котов оставляет письмо сразу после отказа зайти в станцию.</summary>
-    public void LeaveLetterAfterDecline()
+    private void TrackGaze(Camera camera)
     {
-        if (State != VisitState.InProgress || GameState.HasLetter(visitDay))
+        Vector3 toKotov = (kotov.Model.bounds.center - camera.transform.position).normalized;
+        float dot = Vector3.Dot(camera.transform.forward, toKotov);
+        lookedAwayTimer = dot < GazeDotThreshold ? lookedAwayTimer + Time.deltaTime : 0f;
+        if (lookedAwayTimer >= BreakAfterSeconds)
+        {
+            BreakGaze();
+        }
+    }
+
+    public void BreakGaze(bool leavePostcard = false)
+    {
+        if (State != VisitState.InProgress || !IsMainVisitDialogue)
         {
             return;
         }
 
-        SpawnDoorstepLetter();
-        Debug.Log("[Snowpaw Station] Котов оставил письмо у наружного порога.");
-    }
-
-    private void TrySpawnPendingDoorstepLetter()
-    {
-        if (!pendingDoorstepLetter || doorstepLetter != null || !IsPlayerOutdoors)
+        State = VisitState.Vanished;
+        RemoveKotov();
+        dialogue.Abort();
+        if (leavePostcard)
         {
-            return;
+            SpawnDoorstepLetter();
         }
-
-        SpawnDoorstepLetter();
+        else
+        {
+            ReceiveLetterIfMissing();
+        }
     }
 
-    /// <summary>Открытка лежит на пороге и ещё не подобрана (дверь в это время молчит).</summary>
-    public bool IsLetterWaiting => doorstepLetter != null;
-
-    private void Update_()
-    {
-        // Заглушка для симметрии; реальная логика в Update/TrackGaze.
-    }
-
-    /// <summary>Диалог с Котовым дошёл до конца — взгляд был удержан.</summary>
     public void OnDialogueFinished(DialogueScript finished)
     {
         if (State != VisitState.InProgress)
@@ -379,48 +245,166 @@ public sealed class KotovVisit : MonoBehaviour
             return;
         }
 
-        State = VisitState.Done;
-
-        string extra = StoryDialogues.KotovGazeHeldLine(visitDay);
-        if (dialogue != null && !string.IsNullOrEmpty(extra))
+        if (finished.id == $"kotov_day{visitDay}")
         {
-            DialogueScript tail = DialogueBuilder.Create("kotov_gaze");
-            tail.Say("КОТОВ", extra);
-            dialogue.Show(tail, OnGazeTailFinished);
+            string extra = StoryDialogues.KotovGazeHeldLine(visitDay);
+            bool needsLetter = !GameState.HasLetter(visitDay);
+            if (!string.IsNullOrEmpty(extra) || needsLetter)
+            {
+                DialogueScript tail = DialogueBuilder.Create("kotov_gaze");
+                if (!string.IsNullOrEmpty(extra))
+                {
+                    tail.Say("КОТОВ", extra);
+                }
+                if (needsLetter)
+                {
+                    string label = visitDay == 1 ? "Взять открытку" : "Взять письмо";
+                    tail.Choose(DialogueBuilder.Option(label, null, null, $"take_letter_{visitDay}"));
+                }
+                dialogue.Show(tail);
+                return;
+            }
         }
-        else
+        else if (finished.id != "kotov_gaze")
         {
-            OnGazeTailFinished();
+            return;
+        }
+
+        State = VisitState.Done;
+        GameState.SetGazeHeld(visitDay, true);
+        if (kotov != null)
+        {
+            departing = true;
+            offscreenTimer = 0f;
+            StartCoroutine(DepartToPine(kotov));
         }
     }
 
-    private void OnGazeTailFinished()
+    private IEnumerator DepartToPine(KotovInteractable actor)
     {
-        GameState.SetGazeHeld(visitDay, true);
-        Debug.Log($"[Snowpaw Station] Взгляд на Котова удержан (день {visitDay}).");
+        Transform body = actor.transform;
+        CharacterController controller = actor.GetComponent<CharacterController>();
+        // Граница игровой зоны ограничивает игрока, но Котов уходит за неё к сосне.
+        GameObject boundary = GameObject.Find("InvisibleWall1");
+        if (boundary != null && boundary.TryGetComponent(out Collider boundaryCollider))
+        {
+            Physics.IgnoreCollision(controller, boundaryCollider);
+        }
 
-        // Игрок мог удержать взгляд, не выбрав «Взять открытку»: письмо всё равно должно дойти,
-        // иначе вечер не закрывается и день не переключается.
+        Vector3 toPine = Vector3.ProjectOnPlane(pine.position - body.position, Vector3.up);
+        Vector3 destination = body.position + toPine.normalized * (toPine.magnitude - PineStoppingDistance);
+        Quaternion start = body.rotation;
+        Quaternion end = Quaternion.LookRotation(toPine);
+        for (float elapsed = 0f; elapsed < TurnDuration && actor != null && kotov == actor; elapsed += Time.deltaTime)
+        {
+            body.rotation = Quaternion.Slerp(start, end, Mathf.SmoothStep(0f, 1f, elapsed / TurnDuration));
+            yield return null;
+        }
+
+        float fallSpeed = 0f;
+        float walked = 0f;
+        float blockedTime = 0f;
+        while (actor != null && kotov == actor)
+        {
+            Vector3 remaining = Vector3.ProjectOnPlane(destination - body.position, Vector3.up);
+            if (remaining.sqrMagnitude < 0.0025f)
+            {
+                break;
+            }
+            body.rotation = end;
+            Vector3 step = Vector3.ClampMagnitude(remaining, WalkSpeed * Time.deltaTime);
+            fallSpeed = controller.isGrounded ? -1f : fallSpeed + Physics.gravity.y * Time.deltaTime;
+            Vector3 previous = body.position;
+            controller.Move(step + Vector3.up * (fallSpeed * Time.deltaTime));
+
+            // FBX — цельный статичный меш, поэтому шаг передаётся покачиванием корпуса.
+            float distanceMoved = Vector3.ProjectOnPlane(body.position - previous, Vector3.up).magnitude;
+            walked += distanceMoved;
+            actor.SetWalkPose(walked);
+            blockedTime = distanceMoved < step.magnitude * 0.1f ? blockedTime + Time.deltaTime : 0f;
+            if (blockedTime >= 1f)
+            {
+                break;
+            }
+            yield return null;
+        }
+
+        if (actor != null && kotov == actor)
+        {
+            actor.ResetWalkPose();
+        }
+    }
+
+    private void RemoveKotov()
+    {
+        departing = false;
+        if (kotov != null)
+        {
+            GameObject actor = kotov.gameObject;
+            kotov = null;
+            actor.SetActive(false);
+            Destroy(actor);
+        }
+    }
+
+    public bool IsLetterWaiting => doorstepLetter != null;
+
+    private void ReceiveLetterIfMissing()
+    {
         if (!GameState.HasLetter(visitDay))
         {
-            SpawnDoorstepLetter();
-            Debug.Log("[Snowpaw Station] Открытка осталась на пороге: подберите её [E].");
+            StoryDirector.Instance.GiveLetter(visitDay);
         }
     }
 
-    /// <summary>Перчатка/письмо с порога подобрано — вечер закрыт.</summary>
+    private void SpawnDoorstepLetter()
+    {
+        pendingDoorstepLetter = false;
+        if (doorstepLetter != null || GameState.HasLetter(visitDay))
+        {
+            return;
+        }
+        if (!AtStation)
+        {
+            pendingDoorstepLetter = true;
+            return;
+        }
+
+        stationDoor = GameObject.Find(DoorPath)?.transform;
+        if (stationDoor == null)
+        {
+            return;
+        }
+
+        Vector3 position = OnGround(stationDoor.position + stationDoor.forward * 0.9f);
+        doorstepLetter = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        doorstepLetter.name = "DoorstepLetter";
+        doorstepLetter.transform.SetPositionAndRotation(position + Vector3.up * 0.02f, Quaternion.Euler(0f, 25f, 0f));
+        doorstepLetter.transform.localScale = new Vector3(0.3f, 0.04f, 0.22f);
+        doorstepLetter.layer = LayerMask.NameToLayer("Interactable");
+        doorstepLetter.AddComponent<DoorstepLetterInteractable>().Setup(visitDay);
+        ProximityInteractable.EnsureOn(doorstepLetter, 2.4f, 10);
+    }
+
+    private static Vector3 OnGround(Vector3 position)
+    {
+        return Physics.Raycast(position + Vector3.up, Vector3.down, out RaycastHit ground, 3f,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? ground.point : position;
+    }
+
     public void OnDoorstepLetterTaken(int day)
     {
         RemoveDoorstepLetter();
-        GameState.GiveLetter(day, Letters.EvaluateClarity(day));
-        DayLoopManager.Instance?.NotifyEveningCompleted();
+        if (GameState.GiveLetter(day, Letters.EvaluateClarity(day)))
+        {
+            dayLoop?.NotifyEveningCompleted();
+        }
     }
 
     internal bool TryTakeDoorstepLetter()
     {
-        if (doorstepLetter == null || DialogueManager.IsActive ||
-            DayLoopManager.Instance == null ||
-            DayLoopManager.Instance.CurrentState != DayLoopManager.DayState.Evening)
+        if (!IsLetterWaiting || DialogueManager.IsActive || dayLoop == null ||
+            dayLoop.CurrentState != DayLoopManager.DayState.Evening)
         {
             return false;
         }
@@ -429,29 +413,23 @@ public sealed class KotovVisit : MonoBehaviour
         return true;
     }
 
+    internal void SkipVisit(int day)
+    {
+        State = VisitState.Done;
+        pendingVisitDay = 0;
+        pendingDoorstepLetter = false;
+        RemoveKotov();
+        RemoveDoorstepLetter();
+        StoryDirector.Instance.GiveLetter(day);
+    }
+
     private void RemoveDoorstepLetter()
     {
         if (doorstepLetter != null)
         {
+            doorstepLetter.SetActive(false);
             Destroy(doorstepLetter);
             doorstepLetter = null;
         }
-    }
-
-    private void OnGUI()
-    {
-        if (State != VisitState.InProgress || dialogue == null || DialogueManager.IsActive)
-        {
-            return;
-        }
-
-        GUI.Label(new Rect(Screen.width * 0.5f - 110f, Screen.height - 90f, 220f, 30f),
-            "*Три тихих стука в дверь*", new GUIStyle(GUI.skin.label)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                font = UiTheme.Font,
-                fontSize = 20,
-                normal = { textColor = new Color(0.9f, 0.9f, 1f) }
-            });
     }
 }

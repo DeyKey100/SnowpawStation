@@ -196,6 +196,7 @@ public sealed class ServiceDirector : MonoBehaviour
         }
         else if (state == DayLoopManager.DayState.Evening || state == DayLoopManager.DayState.Morning)
         {
+            queue.Clear();
             CurrentState = state == DayLoopManager.DayState.Evening ? "evening" : "morning";
             CurrentOrder = null;
             CurrentStage = OrderStage.None;
@@ -565,17 +566,25 @@ public sealed class ServiceDirector : MonoBehaviour
         CompleteOrder();
     }
 
+    internal bool CanSkipCurrentOrder =>
+        DayLoopManager.Instance != null &&
+        DayLoopManager.Instance.CurrentState == DayLoopManager.DayState.WorkShift && CurrentOrder != null;
+
+    internal void SkipRemainingShift(DayLoopManager loop)
+    {
+        dialogue?.DiscardForDaySkip();
+        truckArrival?.CancelArrival();
+        loop.SkipRemainingShift();
+    }
+
     internal bool TrySkipCurrentOrder()
     {
-        if (DayLoopManager.Instance == null ||
-            DayLoopManager.Instance.CurrentState != DayLoopManager.DayState.WorkShift ||
-            DialogueManager.IsActive || CurrentOrder == null ||
-            (CurrentStage != OrderStage.Arriving && CurrentStage != OrderStage.Refueling &&
-             CurrentStage != OrderStage.AwaitingItem))
+        if (!CanSkipCurrentOrder)
         {
             return false;
         }
 
+        dialogue?.DiscardForDaySkip();
         if (arrivalRoutine != null)
         {
             StopCoroutine(arrivalRoutine);
@@ -585,12 +594,19 @@ public sealed class ServiceDirector : MonoBehaviour
         truckArrival?.CancelArrival();
         CarriedGood = null;
         ItemDelivered = false;
-        if (CurrentStage != OrderStage.AwaitingItem)
+        if (CurrentStage == OrderStage.Departing && (queue.Count == 0 || queue[0] != CurrentOrder))
+        {
+            // Заказ уже засчитан, но машина ещё уезжает перед запуском следующего.
+            NextOrder();
+            return true;
+        }
+
+        if (CurrentStage == OrderStage.Arriving || CurrentStage == OrderStage.Refueling)
         {
             AdvanceClock();
         }
 
-        CompleteOrder();
+        FinishCompletedOrder(CurrentOrder);
         return true;
     }
 
