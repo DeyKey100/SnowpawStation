@@ -26959,6 +26959,8 @@ MonoBehaviour:
   targetCamera: {fileID: 1572513108}
   skyboxTemplate: {fileID: 2100000, guid: 7878bd39e37eea74da19cfbd23fd89c4, type: 2}
   roomLights: []
+  roomLightBase: []
+  deskLamp: {fileID: 0}
   targetSceneName: StationMain
   transitionSeconds: 8
   morning:
@@ -26979,6 +26981,7 @@ MonoBehaviour:
     cameraBackground: {r: 0.45, g: 0.5, b: 0.58, a: 1}
     stationLights: 0
     roomLightLevel: 1
+    deskLamp: 1
   shift:
     label: "\u0414\u0435\u043D\u044C"
     sunColor: {r: 0.95, g: 0.96, b: 0.98, a: 1}
@@ -26997,6 +27000,7 @@ MonoBehaviour:
     cameraBackground: {r: 0.55, g: 0.6, b: 0.68, a: 1}
     stationLights: 0
     roomLightLevel: 1
+    deskLamp: 1
   evening:
     label: "\u0412\u0435\u0447\u0435\u0440"
     sunColor: {r: 1, g: 0.68, b: 0.46, a: 1}
@@ -27015,6 +27019,7 @@ MonoBehaviour:
     cameraBackground: {r: 0.26, g: 0.19, b: 0.19, a: 1}
     stationLights: 1
     roomLightLevel: 1
+    deskLamp: 1
   night:
     label: "\u041D\u043E\u0447\u044C"
     sunColor: {r: 0.58, g: 0.72, b: 1, a: 1}
@@ -27033,6 +27038,7 @@ MonoBehaviour:
     cameraBackground: {r: 0.075, g: 0.089, b: 0.12, a: 1}
     stationLights: 1
     roomLightLevel: 1
+    deskLamp: 1
 --- !u!114 &420484907
 MonoBehaviour:
   m_ObjectHideFlags: 0
