@@ -36,6 +36,12 @@ public class DayPhaseLighting : MonoBehaviour
 
         [Tooltip("0 — лампы выключены, 1 — включены с началом фазы.")]
         public float stationLights;
+
+        [Tooltip("Яркость комнатных ламп (0 — выключены, 1 — как в сцене). Для интерьеров.")]
+        public float roomLightLevel = 1f;
+
+        [Tooltip("Горит ли лампа на письменном столе в этой фазе.")]
+        public bool deskLamp = true;
     }
 
     [Header("Источники")]
@@ -43,9 +49,20 @@ public class DayPhaseLighting : MonoBehaviour
     [SerializeField] private Camera targetCamera;
     [SerializeField] private Material skyboxTemplate;
 
+    [Header("Комнатные лампы")]
+    [Tooltip("Светильники интерьера, яркость которых масштабируется по фазе (roomLightLevel).")]
+    [SerializeField] private Light[] roomLights = new Light[0];
+
+    [Tooltip("Базовые яркости ламп (заполняются один раз и сохраняются в сцене).")]
+    [SerializeField] private float[] roomLightBase = new float[0];
+
+    [Header("Лампа на столе")]
+    [Tooltip("Лампа на письменном столе; включается/выключается отдельно в каждой фазе (галочка в пресете).")]
+    [SerializeField] private Light deskLamp;
+
     [Header("Сцена улицы")]
-    [Tooltip("Освещение применяется только в этой сцене. В интерьерах настройки не трогаем.")]
-    [SerializeField] private string stationSceneName = "StationMain";
+    [Tooltip("Освещение применяется только в этой сцене. Для интерьера добавь GameSystems с этим компонентом в сцену интерьера и укажи её имя.")]
+    [SerializeField] private string targetSceneName = "StationMain";
 
     [Header("Переход")]
     [Tooltip("Сколько секунд длится плавная смена освещения между фазами.")]
@@ -132,22 +149,25 @@ public class DayPhaseLighting : MonoBehaviour
 
     private Light[] stationLamps = new Light[0];
     private GameObject[] stationGlow = new GameObject[0];
+    private float[] roomBaseIntensity = new float[0];
+    private float lastRoomLevel;
+    private bool roomLightsApplied;
     private float blend = 1f;
     private float blendDuration;
     private bool initialised;
 
     public DayLoopManager.DayState CurrentPhase { get; private set; } = DayLoopManager.DayState.Morning;
 
-    private bool InStationScene
+    private bool InTargetScene
     {
         get
         {
-            if (string.IsNullOrEmpty(stationSceneName))
+            if (string.IsNullOrEmpty(targetSceneName))
             {
                 return true;
             }
 
-            return SceneManager.GetActiveScene().name == stationSceneName;
+            return SceneManager.GetActiveScene().name == targetSceneName;
         }
     }
 
@@ -192,7 +212,7 @@ public class DayPhaseLighting : MonoBehaviour
             dayLoop.PhaseChanged += OnPhaseChanged;
         }
 
-        if (InStationScene)
+        if (InTargetScene)
         {
             BindStationScene();
         }
@@ -234,6 +254,116 @@ public class DayPhaseLighting : MonoBehaviour
 
         stationLamps = lamps.ToArray();
         stationGlow = glow.ToArray();
+        CacheRoomLights();
+    }
+
+    /// <summary>
+    /// Запоминает исходные яркости комнатных ламп, чтобы масштабировать их по фазе.
+    /// </summary>
+    private void CacheRoomLights()
+    {
+        if (roomLights == null || roomLights.Length == 0)
+        {
+            roomBaseIntensity = new float[0];
+            return;
+        }
+
+        if (roomLightBase == null)
+        {
+            roomLightBase = new float[0];
+        }
+
+        if (roomLightBase.Length != roomLights.Length)
+        {
+            float[] old = roomLightBase;
+            roomLightBase = new float[roomLights.Length];
+            for (int i = 0; i < roomLights.Length; i++)
+            {
+                if (i < old.Length && old[i] > 0f)
+                {
+                    roomLightBase[i] = old[i];
+                }
+                else
+                {
+                    roomLightBase[i] = roomLights[i] != null ? roomLights[i].intensity : 0f;
+                }
+            }
+        }
+
+        roomBaseIntensity = roomLightBase;
+    }
+
+    /// <summary>
+    /// Масштабирует яркость комнатных ламп интерьера по уровню фазы.
+    /// </summary>
+    private void ApplyRoomLights(float level)
+    {
+        if (roomLights == null || roomLights.Length == 0)
+        {
+            return;
+        }
+
+        if (roomBaseIntensity == null || roomBaseIntensity.Length != roomLights.Length)
+        {
+            CacheRoomLights();
+        }
+
+        bool on = level > 0.01f;
+        float k = Mathf.Max(0f, level);
+
+        for (int i = 0; i < roomLights.Length; i++)
+        {
+            Light light = roomLights[i];
+            if (light == null || light == deskLamp)
+            {
+                continue;
+            }
+
+            light.enabled = on;
+            light.intensity = roomBaseIntensity[i] * k;
+        }
+
+        lastRoomLevel = level;
+        roomLightsApplied = true;
+    }
+
+    /// <summary>
+    /// Лампа на столе: в каждой фазе своя галочка, в переходе переключается на середине.
+    /// </summary>
+    private void ApplyDeskLamp(bool on, float roomLevel)
+    {
+        if (deskLamp == null)
+        {
+            return;
+        }
+
+        int index = System.Array.IndexOf(roomLights, deskLamp);
+        float baseIntensity = index >= 0 && index < roomBaseIntensity.Length
+            ? roomBaseIntensity[index]
+            : deskLamp.intensity;
+
+        deskLamp.intensity = baseIntensity * Mathf.Max(0f, roomLevel);
+        deskLamp.enabled = on && roomLevel > 0.01f;
+    }
+
+    private void OnValidate()
+    {
+        if (deskLamp == null || !roomLightsApplied)
+        {
+            return;
+        }
+
+        if (Application.isPlaying)
+        {
+            return;
+        }
+
+        // В редакторе применяем галочку пресета, который сейчас показан в сцене.
+        PhasePreset preset = to != null ? to : GetPreset(CurrentPhase);
+        if (preset != null)
+        {
+            ApplyDeskLamp(preset.deskLamp, lastRoomLevel);
+        }
     }
 
     /// <summary>
@@ -241,7 +371,7 @@ public class DayPhaseLighting : MonoBehaviour
     /// </summary>
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (!string.IsNullOrEmpty(stationSceneName) && scene.name != stationSceneName)
+        if (!string.IsNullOrEmpty(targetSceneName) && scene.name != targetSceneName)
         {
             return;
         }
@@ -264,13 +394,12 @@ public class DayPhaseLighting : MonoBehaviour
             targetCamera = Camera.main;
         }
 
-        Material template = skyboxTemplate != null ? skyboxTemplate : RenderSettings.skybox;
-        if (skyInstance == null && template != null)
+        if (skyInstance == null && skyboxTemplate != null)
         {
-            skyInstance = new Material(template) { name = "M_Env_Sky_Runtime" };
-            if (template.HasProperty("_MainTex"))
+            skyInstance = new Material(skyboxTemplate) { name = "M_Env_Sky_Runtime" };
+            if (skyboxTemplate.HasProperty("_MainTex"))
             {
-                defaultSkyTexture = template.GetTexture("_MainTex");
+                defaultSkyTexture = skyboxTemplate.GetTexture("_MainTex");
             }
         }
 
@@ -290,7 +419,7 @@ public class DayPhaseLighting : MonoBehaviour
             return;
         }
 
-        if (!InStationScene)
+        if (!InTargetScene)
         {
             return;
         }
@@ -314,7 +443,7 @@ public class DayPhaseLighting : MonoBehaviour
             seconds = transitionSeconds;
         }
 
-        if (seconds <= 0.001f || !InStationScene)
+        if (seconds <= 0.001f || !InTargetScene)
         {
             SnapTo(preset);
             return;
@@ -411,7 +540,7 @@ public class DayPhaseLighting : MonoBehaviour
         p.fogColor = RenderSettings.fogColor;
         p.fogDensity = RenderSettings.fogDensity;
 
-        Material sky = skyInstance != null ? skyInstance : RenderSettings.skybox;
+        Material sky = skyInstance != null ? skyInstance : (skyboxTemplate != null ? RenderSettings.skybox : null);
         if (sky != null)
         {
             if (sky.HasProperty("_MainTex"))
@@ -436,6 +565,7 @@ public class DayPhaseLighting : MonoBehaviour
         }
 
         p.stationLights = to?.stationLights ?? 0f;
+        p.deskLamp = deskLamp == null || deskLamp.enabled;
 
         return p;
     }
@@ -451,7 +581,7 @@ public class DayPhaseLighting : MonoBehaviour
         to = preset;
         blend = 1f;
 
-        if (InStationScene)
+        if (InTargetScene)
         {
             Apply(preset, preset, 1f);
             ApplyStationLights(preset.stationLights);
@@ -484,7 +614,8 @@ public class DayPhaseLighting : MonoBehaviour
         RenderSettings.fogColor = Color.Lerp(a.fogColor, b.fogColor, t);
         RenderSettings.fogDensity = Mathf.Lerp(a.fogDensity, b.fogDensity, t);
 
-        Material sky = skyInstance != null ? skyInstance : RenderSettings.skybox;
+        bool managesSky = skyInstance != null || skyboxTemplate != null;
+        Material sky = skyInstance != null ? skyInstance : (managesSky ? RenderSettings.skybox : null);
         if (sky != null)
         {
             // Небо меняется в середине перехода (кроссфейд невозможен на одном скайбоксе).
@@ -510,6 +641,15 @@ public class DayPhaseLighting : MonoBehaviour
         if (targetCamera != null)
         {
             targetCamera.backgroundColor = Color.Lerp(a.cameraBackground, b.cameraBackground, t);
+        }
+
+        float roomLevel = Mathf.Lerp(a.roomLightLevel, b.roomLightLevel, t);
+        ApplyRoomLights(roomLevel);
+        ApplyDeskLamp(t < 0.5f ? a.deskLamp : b.deskLamp, roomLevel);
+
+        if (!Application.isPlaying)
+        {
+            DynamicGI.UpdateEnvironment();
         }
     }
 
