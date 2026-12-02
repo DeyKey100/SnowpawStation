@@ -144,7 +144,7 @@ public sealed class SnowClearingOverlayView
         string labelText = $"СУГРОБ: {Mathf.CeilToInt(Mathf.Clamp01(pileRemainingFraction) * 100f)}%";
         GUIStyle labelStyle = UiTheme.Label(14f, UiTheme.Text, FontStyle.Bold, TextAnchor.LowerCenter);
         Rect labelRect = new Rect(barRect.x - 20f, barRect.y - 24f * scale, barWidth + 40f, 22f * scale);
-        GUI.Label(labelRect, labelText, labelStyle);
+        DrawOutlinedLabel(labelRect, labelText, labelStyle, UiTheme.Outline);
     }
 
     private static void DrawHints(
@@ -160,11 +160,39 @@ public sealed class SnowClearingOverlayView
         string primaryHint = ResolvePrimaryHint(logic, settings);
         Color hintColor = ResolvePrimaryHintColor(logic, settings);
         GUIStyle mainStyle = UiTheme.Label(17f, hintColor, FontStyle.Bold, TextAnchor.UpperCenter);
-        GUI.Label(new Rect(center.x - width * 0.5f, topY, width, 28f * scale), primaryHint, mainStyle);
+        DrawOutlinedLabel(new Rect(center.x - width * 0.5f, topY, width, 28f * scale), primaryHint, mainStyle, UiTheme.Outline);
 
         GUIStyle cancelStyle = UiTheme.Label(14f, UiTheme.Muted, alignment: TextAnchor.UpperCenter);
-        GUI.Label(new Rect(center.x - width * 0.5f, topY + 26f * scale, width, 22f * scale),
-            "Esc или Q — отойти от сугроба", cancelStyle);
+        DrawOutlinedLabel(new Rect(center.x - width * 0.5f, topY + 26f * scale, width, 22f * scale),
+            "Esc или Q — отойти от сугроба", cancelStyle, UiTheme.Outline);
+    }
+
+    private static void DrawOutlinedLabel(Rect rect, string text, GUIStyle style, Color outlineColor)
+    {
+        if (Event.current.type != EventType.Repaint || string.IsNullOrEmpty(text))
+        {
+            return;
+        }
+
+        float d = Mathf.Max(1f, Mathf.Round(UiTheme.Scale));
+        Color textColor = style.normal.textColor;
+        style.normal.textColor = outlineColor;
+
+        for (int ox = -1; ox <= 1; ox++)
+        {
+            for (int oy = -1; oy <= 1; oy++)
+            {
+                if (ox == 0 && oy == 0)
+                {
+                    continue;
+                }
+
+                GUI.Label(new Rect(rect.x + ox * d, rect.y + oy * d, rect.width, rect.height), text, style);
+            }
+        }
+
+        style.normal.textColor = textColor;
+        GUI.Label(rect, text, style);
     }
 
     private static string ResolvePrimaryHint(SnowClearingMinigameLogic logic, SnowClearingGameplaySettings settings)
