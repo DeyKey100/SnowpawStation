@@ -26,6 +26,9 @@ public sealed class ServiceDirector : MonoBehaviour
         public string item;
         public bool isGuest;
         public int pumpIndex;
+
+        /// <summary>С какой стороны островка встаёт машина (влияет на место парковки).</summary>
+        public TruckArrivalController.PumpSide side;
     }
 
     /// <summary>Текущая стадия выполнения заказа.</summary>
@@ -67,10 +70,23 @@ public sealed class ServiceDirector : MonoBehaviour
     private const float MaxArrivalDelay = 5.5f;
 
     /// <summary>
-    /// Сколько мест под навесом занимают машины. Колонок в сцене четыре, и каждая
-    /// даёт своё место парковки, поэтому заказы идут по кругу 0..3, а не по двум.
+    /// Шесть реальных мест под навесом. Четыре колонки стоят двумя островками, у каждого
+    /// две рабочие стороны: внутренняя (к центру двора) и внешняя (к краю площадки).
+    /// Со стороны магазина места нет — там проход к двери, поэтому пар 1 и 2 задействованы
+    /// только внутренней стороной.
     /// </summary>
-    private const int PumpSlotCount = 4;
+    private static readonly (int pump, TruckArrivalController.PumpSide side)[] StationSlots =
+    {
+        (0, TruckArrivalController.PumpSide.Inner), // FuelPump_1
+        (1, TruckArrivalController.PumpSide.Inner), // FuelPump_2
+        (2, TruckArrivalController.PumpSide.Inner), // FuelPump_3
+        (2, TruckArrivalController.PumpSide.Outer), // FuelPump_3, внешняя сторона
+        (3, TruckArrivalController.PumpSide.Inner), // FuelPump_4
+        (3, TruckArrivalController.PumpSide.Outer), // FuelPump_4, внешняя сторона
+    };
+
+    /// <summary>Курсор по местам: каждый следующий заказ встаёт на следующее место.</summary>
+    private int nextSlot;
 
     /// <summary>Товар, взятый с полки (в «лапах» до подтверждения на стойке).</summary>
     public string CarriedGood { get; private set; }
@@ -157,7 +173,7 @@ public sealed class ServiceDirector : MonoBehaviour
         if (CurrentStage == OrderStage.Refueling || CurrentStage == OrderStage.AwaitingItem)
         {
             Transform pump = FindPump(CurrentOrder.pumpIndex);
-            if (pump != null && truckArrival.SpawnParked(pump))
+            if (pump != null && truckArrival.SpawnParked(pump, CurrentOrder.side))
             {
                 // Вернулись из магазина — приветствие снова ждёт подхода игрока.
                 if (CurrentStage == OrderStage.Refueling)
@@ -248,21 +264,25 @@ public sealed class ServiceDirector : MonoBehaviour
 
     private Order CarOrder(RegularCarDef car, int index)
     {
-        // Колонки идут по кругу: под навесом четыре места, и машины не должны
-        // вставать в одни и те же две точки — двор выглядит живым.
+        // Места идут по кругу по всем шести точкам: колонка + сторона. Иначе машины
+        // вставали в одни и те же две точки, и двор выглядел мёртвым.
+        (int pump, TruckArrivalController.PumpSide side) slot = StationSlots[nextSlot % StationSlots.Length];
+        nextSlot++;
+
         return new Order
         {
             id = "car_" + index,
             displayName = car.displayName,
             liters = car.liters,
             isGuest = false,
-            pumpIndex = index % PumpSlotCount,
+            pumpIndex = slot.pump,
+            side = slot.side,
         };
     }
 
     private Order GuestOrder(GuestDef guest)
     {
-        return new Order { id = guest.id, displayName = guest.displayName, liters = guest.liters, item = guest.item, isGuest = true, pumpIndex = guest.pumpIndex };
+        return new Order { id = guest.id, displayName = guest.displayName, liters = guest.liters, item = guest.item, isGuest = true, pumpIndex = guest.pumpIndex, side = TruckArrivalController.PumpSide.Auto };
     }
 
     private void NextOrder()
@@ -342,13 +362,14 @@ public sealed class ServiceDirector : MonoBehaviour
         }
 
         string carModel = NpcCarModels.RandomVisitorPath();
+        // Сторона места берётся из заказа: так все шесть точек под навесом получают машину.
         if (!truckArrival.Begin(carModel, pump, () =>
         {
             CurrentStage = OrderStage.Refueling;
             // Приветствие не выскакивает через весь двор: посетитель заговорит,
             // когда игрок сам подойдёт к машине.
             ArmGreeting(order);
-        }))
+        }, null, order.side))
         {
             Debug.LogWarning($"[Snowpaw Station] Не удалось запустить подъезд машины для заказа '{order.displayName}'.");
         }

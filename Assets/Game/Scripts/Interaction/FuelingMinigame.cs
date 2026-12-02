@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using StarterAssets;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
@@ -104,7 +104,7 @@ public sealed partial class FuelingMinigame : MonoBehaviour
 
     // ---------- Появление / затухание окна ----------
     private const float FadeInSeconds = 1.00f;
-    private const float FadeOutSeconds = 1.25f;
+    private const float FadeOutSeconds = 1.00f;
     private const float PopScale = 0.035f;
     private float fade;
     private float closing = -1f;

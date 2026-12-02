@@ -1,0 +1,268 @@
+﻿using UnityEngine;
+
+namespace Snowpaw.Service
+{
+    /// <summary>
+    /// Звук машины из ассета Vehicle_Essentials: отдельные петли холостого хода и движения,
+    /// которые плавно перетекают друг в друга по скорости, плюс сигнал.
+    /// Сигналим только стоящей машине, к которой игрок долго не подходит —
+    /// так гость напоминает о себе, но не орёт в лицо.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class CarEngineAudio : MonoBehaviour
+    {
+        private const string ClipFolder = "CarAudio/";
+
+        /// <summary>Порог скорости, на котором холостой ход полностью сменяется звуком движения.</summary>
+        private const float DriveSpeed = 6f;
+
+        private const float IdleVolumeParked = 0.15f;
+        private const float IdleVolumeDriving = 0.20f;
+        private const float DriveVolumeMax = 0.20f;
+        private const float HornVolume = 0.35f;
+
+        private const float IdlePitchParked = 0.94f;
+        private const float IdlePitchDriving = 1.10f;
+        private const float DrivePitchLow = 0.86f;
+        private const float DrivePitchHigh = 1.34f;
+
+        /// <summary>Ближе этого игрок считается «подходящим» — не сигналим.</summary>
+        private const float NearPlayerDistance = 6.5f;
+
+        private const float FirstHonkDelay = 6f;
+        private const float HonkMinDelay = 7f;
+        private const float HonkMaxDelay = 12f;
+
+        private TruckArrivalController driver;
+        private AudioSource idle;
+        private AudioSource drive;
+        private AudioSource horn;
+
+        private float honkTimer;
+        private bool honkTicking;
+
+        private static Transform cachedPlayer;
+
+        /// <summary>Вешает звук на корень машины. Безопасен при повторном вызове.</summary>
+        public static CarEngineAudio Attach(Transform carRoot, string assetPath, TruckArrivalController owner)
+        {
+            if (carRoot == null)
+            {
+                return null;
+            }
+
+            CarEngineAudio audio = carRoot.GetComponent<CarEngineAudio>();
+            if (audio == null)
+            {
+                audio = carRoot.gameObject.AddComponent<CarEngineAudio>();
+            }
+
+            audio.Setup(assetPath, owner);
+            return audio;
+        }
+
+        private void Setup(string assetPath, TruckArrivalController owner)
+        {
+            driver = owner;
+
+            int seed = StableHash(assetPath);
+            int variant = Mathf.Abs(seed) % 2;
+            int hornVariant = Mathf.Abs(seed / 7) % 2;
+
+            // Крупные машины получают звук фургона — он ниже и тяжелее.
+            bool heavy = IsHeavy(assetPath);
+            string idleName = heavy ? "engine_van_idle_" + (variant + 1) : "engine_car_idle_" + (variant + 1);
+            string driveName = heavy ? "engine_van_drive" : "engine_car_drive";
+
+            idle = EnsureSource("EngineIdleAudio");
+            idle.clip = Resources.Load<AudioClip>(ClipFolder + idleName);
+            idle.loop = true;
+            idle.volume = IdleVolumeParked;
+            idle.pitch = IdlePitchParked;
+            Configure3D(idle, 2.5f, 45f);
+
+            drive = EnsureSource("EngineDriveAudio");
+            drive.clip = Resources.Load<AudioClip>(ClipFolder + driveName);
+            drive.loop = true;
+            drive.volume = 0f;
+            drive.pitch = DrivePitchLow;
+            Configure3D(drive, 2.5f, 45f);
+
+            if (idle.clip != null)
+            {
+                idle.Play();
+            }
+
+            if (drive.clip != null)
+            {
+                drive.Play();
+                drive.volume = 0f;
+            }
+
+            horn = EnsureSource("HornAudio");
+            horn.clip = Resources.Load<AudioClip>(ClipFolder + "horn_car");
+            horn.loop = false;
+            horn.volume = HornVolume;
+            horn.pitch = hornVariant == 0 ? 0.94f : 1.06f;
+            Configure3D(horn, 4f, 60f);
+
+            honkTimer = FirstHonkDelay;
+            honkTicking = false;
+        }
+
+        private static void Configure3D(AudioSource source, float minDistance, float maxDistance)
+        {
+            source.playOnAwake = false;
+            source.spatialBlend = 1f;
+            source.minDistance = minDistance;
+            source.maxDistance = maxDistance;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.dopplerLevel = 0f;
+        }
+
+        private static bool IsHeavy(string assetPath)
+        {
+            if (string.IsNullOrEmpty(assetPath))
+            {
+                return false;
+            }
+
+            string path = assetPath.ToLowerInvariant();
+            return path.Contains("van") || path.Contains("truck");
+        }
+
+        private AudioSource EnsureSource(string childName)
+        {
+            Transform child = transform.Find(childName);
+            if (child == null)
+            {
+                GameObject go = new GameObject(childName);
+                go.transform.SetParent(transform, false);
+                child = go.transform;
+            }
+
+            AudioSource source = child.GetComponent<AudioSource>();
+            if (source == null)
+            {
+                source = child.gameObject.AddComponent<AudioSource>();
+            }
+
+            return source;
+        }
+
+        private void Update()
+        {
+            if (driver == null)
+            {
+                return;
+            }
+
+            float speed = Mathf.Max(0f, driver.Speed);
+            float driveAmount = Mathf.Clamp01(speed / DriveSpeed);
+
+            if (idle != null)
+            {
+                idle.volume = Mathf.Lerp(IdleVolumeParked, IdleVolumeDriving, driveAmount);
+                idle.pitch = Mathf.Lerp(IdlePitchParked, IdlePitchDriving, driveAmount);
+            }
+
+            if (drive != null)
+            {
+                drive.volume = DriveVolumeMax * driveAmount;
+                drive.pitch = Mathf.Lerp(DrivePitchLow, DrivePitchHigh, driveAmount);
+            }
+
+            // Сигналим только стоящей машине и только если игрок далеко.
+            if (!driver.IsParked)
+            {
+                honkTicking = false;
+                return;
+            }
+
+            Transform player = PlayerTransform();
+            bool playerNear = player != null && Vector3.Distance(player.position, transform.position) < NearPlayerDistance;
+            if (playerNear)
+            {
+                honkTicking = false;
+                honkTimer = FirstHonkDelay;
+                return;
+            }
+
+            if (!honkTicking)
+            {
+                honkTicking = true;
+                honkTimer = FirstHonkDelay;
+            }
+
+            honkTimer -= Time.deltaTime;
+            if (honkTimer > 0f)
+            {
+                return;
+            }
+
+            honkTimer = Random.Range(HonkMinDelay, HonkMaxDelay);
+            Honk();
+        }
+
+        /// <summary>Двойной короткий сигнал — так слышно, что это именно «подойди», а не гудок в потоке.</summary>
+        private void Honk()
+        {
+            if (horn == null || horn.clip == null)
+            {
+                return;
+            }
+
+            horn.Stop();
+            horn.Play();
+            Invoke(nameof(HonkSecond), 0.34f);
+        }
+
+        private void HonkSecond()
+        {
+            if (horn != null && horn.clip != null)
+            {
+                horn.Play();
+            }
+        }
+
+        private static Transform PlayerTransform()
+        {
+            if (cachedPlayer != null)
+            {
+                return cachedPlayer;
+            }
+
+            GameObject player = GameObject.Find("PlayerCapsule");
+            if (player != null)
+            {
+                cachedPlayer = player.transform;
+                return cachedPlayer;
+            }
+
+            Camera main = Camera.main;
+            if (main != null)
+            {
+                cachedPlayer = main.transform;
+            }
+
+            return cachedPlayer;
+        }
+
+        private static int StableHash(string text)
+        {
+            unchecked
+            {
+                int hash = 23;
+                if (text != null)
+                {
+                    for (int i = 0; i < text.Length; i++)
+                    {
+                        hash = hash * 31 + text[i];
+                    }
+                }
+
+                return hash;
+            }
+        }
+    }
+}
