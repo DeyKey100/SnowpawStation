@@ -120,15 +120,15 @@ public sealed class AdminPanel : MonoBehaviour
         int previousDepth = GUI.depth;
         GUI.depth = -100;
         Matrix4x4 previousMatrix = GUI.matrix;
-        float scale = Mathf.Min(1f, Mathf.Min(Screen.width / 480f, Screen.height / 460f));
+        float scale = Mathf.Min(1f, Mathf.Min(Screen.width / 480f, Screen.height / 500f));
         GUI.matrix = Matrix4x4.TRS(new Vector3((Screen.width - 440f * scale) * 0.5f,
-            (Screen.height - 548f * scale) * 0.5f, 0f), Quaternion.identity, new Vector3(scale, scale, 1f));
+            (Screen.height - 588f * scale) * 0.5f, 0f), Quaternion.identity, new Vector3(scale, scale, 1f));
 
         DayLoopManager loop = DayLoopManager.Instance;
         StationHeatSystem heat = StationHeatSystem.Active;
         StoryDirector story = StoryDirector.Instance;
 
-        UiTheme.Frame(new Rect(0f, 0f, 440f, 548f), UiTheme.Night, UiTheme.Frost);
+        UiTheme.Frame(new Rect(0f, 0f, 440f, 588f), UiTheme.Night, UiTheme.Frost);
         GUI.Label(new Rect(20f, 14f, 400f, 32f), "Админ-панель  [~]", titleStyle);
         if (loop != null)
         {
@@ -184,15 +184,26 @@ public sealed class AdminPanel : MonoBehaviour
             message = woodPile != null && woodPile.TryChopImmediately()
                 ? "Полено добавлено в запас." : "Колода недоступна, лапы полны или нужно прочитать записку.";
         }
+        else if (Button(282f, PhaseSkipLabel(loop), loop != null))
+        {
+            if (loop.TrySkipCurrentPhase())
+            {
+                message = $"Фаза пропущена — теперь {PhaseName(loop.CurrentState)}.";
+            }
+            else
+            {
+                message = "Нет активного дня — пропускать нечего.";
+            }
+        }
 
         if (heat != null)
         {
-            if (GUI.Button(new Rect(20f, 282f, 196f, 34f), "Тепло −10", buttonStyle))
+            if (GUI.Button(new Rect(20f, 322f, 196f, 34f), "Тепло −10", buttonStyle))
             {
                 heat.ResetHeat(heat.CurrentHeat - 10f);
                 message = "Тепло уменьшено.";
             }
-            if (GUI.Button(new Rect(224f, 282f, 196f, 34f), "Тепло +10", buttonStyle))
+            if (GUI.Button(new Rect(224f, 322f, 196f, 34f), "Тепло +10", buttonStyle))
             {
                 heat.ResetHeat(heat.CurrentHeat + 10f);
                 message = "Тепло увеличено.";
@@ -206,13 +217,13 @@ public sealed class AdminPanel : MonoBehaviour
             string psxLabel = PsxLowResolution.IsActive
                 ? $"PS1-эффект: вкл ({psx.TargetHeight}p)  [F9]"
                 : "PS1-эффект: выкл  [F9]";
-            if (GUI.Button(new Rect(20f, 322f, 400f, 30f), psxLabel, buttonStyle))
+            if (GUI.Button(new Rect(20f, 362f, 400f, 30f), psxLabel, buttonStyle))
             {
                 psx.SetEnabled(!PsxLowResolution.IsActive);
                 message = PsxLowResolution.IsActive ? "Эффект включён." : "Эффект выключен.";
             }
 
-            if (GUI.Button(new Rect(20f, 356f, 400f, 30f), "Сменить разрешение кадра", buttonStyle))
+            if (GUI.Button(new Rect(20f, 396f, 400f, 30f), "Сменить разрешение кадра", buttonStyle))
             {
                 psx.SetTargetHeight(NextPsxHeight(psx.TargetHeight));
                 message = $"Кадр: {psx.TargetHeight} строк.";
@@ -221,7 +232,7 @@ public sealed class AdminPanel : MonoBehaviour
             string aspectLabel = psx.CurrentAspectMode == PsxLowResolution.AspectMode.Pillarbox
                 ? "Кадр: 4:3 с полями"
                 : "Кадр: во весь экран";
-            if (GUI.Button(new Rect(20f, 390f, 400f, 30f), aspectLabel, buttonStyle))
+            if (GUI.Button(new Rect(20f, 430f, 400f, 30f), aspectLabel, buttonStyle))
             {
                 psx.SetAspectMode(psx.CurrentAspectMode == PsxLowResolution.AspectMode.Pillarbox
                     ? PsxLowResolution.AspectMode.FollowScreen
@@ -230,14 +241,37 @@ public sealed class AdminPanel : MonoBehaviour
             }
         }
 
-        GUI.Label(new Rect(20f, 428f, 400f, 44f), message, messageStyle);
-        if (Button(474f, "Закрыть"))
+        GUI.Label(new Rect(20f, 468f, 400f, 44f), message, messageStyle);
+        if (Button(514f, "Закрыть"))
         {
             Close();
         }
 
         GUI.matrix = previousMatrix;
         GUI.depth = previousDepth;
+    }
+
+    private static string PhaseSkipLabel(DayLoopManager loop)
+    {
+        if (loop == null)
+        {
+            return "Пропустить текущую фазу";
+        }
+
+        return loop.CurrentState == DayLoopManager.DayState.NightTransition
+            ? "Пропустить ночь → следующий день"
+            : $"Пропустить фазу: {PhaseName(loop.CurrentState)}";
+    }
+
+    private static string PhaseName(DayLoopManager.DayState state)
+    {
+        switch (state)
+        {
+            case DayLoopManager.DayState.Morning: return "утро";
+            case DayLoopManager.DayState.WorkShift: return "смена";
+            case DayLoopManager.DayState.Evening: return "вечер";
+            default: return "ночь";
+        }
     }
 
     private bool Button(float y, string text, bool enabled = true)

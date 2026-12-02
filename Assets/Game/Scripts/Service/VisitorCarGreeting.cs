@@ -14,9 +14,9 @@ public class VisitorCarGreeting : MonoBehaviour
 
     /// <summary>
     /// Насколько близко нужно подойти к борту машины. Меряется от габаритов корпуса,
-    /// а не от пивота, поэтому 2.6 м — это уже «стою у машины», а не «прохожу мимо».
+    /// а не от пивота, поэтому 1.55 м — это уже «стою у машины», а не «прохожу мимо».
     /// </summary>
-    private const float DefaultDistance = 2.6f;
+    private const float DefaultDistance = 1.55f;
 
     private const float VerticalLimit = 3f;
 
