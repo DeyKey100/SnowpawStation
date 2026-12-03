@@ -63,6 +63,8 @@ public sealed class KotovVisit : MonoBehaviour
         RemoveKotov();
     }
 
+    private void OnDisable() => StopTurnAway();
+
     private void OnDayStarted(int day)
     {
         bool wasTalking = IsVisitDialogueActive;
@@ -207,7 +209,7 @@ public sealed class KotovVisit : MonoBehaviour
             FindObjectsInactive.Include, FindObjectsSortMode.None);
         for (int i = 0; i < triggers.Length; i++)
         {
-            triggers[i]?.SetLookAtOverride(null);
+            if (triggers[i] != null) triggers[i].SetLookAtOverride(null);
         }
 
         dialogueAimTarget = null;
