@@ -33,6 +33,12 @@ public sealed class StationHud : MonoBehaviour
             return;
         }
 
+        // В главном меню игровой HUD не нужен: он показывал бы день/тепло поверх меню.
+        if (IsMainMenuScene())
+        {
+            return;
+        }
+
         StationHud found = FindFirstObjectByType<StationHud>();
         if (found == null)
         {
@@ -386,5 +392,13 @@ public sealed class StationHud : MonoBehaviour
             case DayLoopManager.DayState.NightTransition: return "Ночь";
             default: return state.ToString();
         }
+    }
+
+    private static bool IsMainMenuScene()
+    {
+        Scene currentScene = SceneManager.GetActiveScene();
+        // Проверяем несколько возможных имен главного меню
+        string sceneName = currentScene.name.ToLowerInvariant();
+        return sceneName.Contains("mainmenu") || sceneName == "menu" || sceneName.Contains("title");
     }
 }

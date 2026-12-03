@@ -60,6 +60,12 @@ public sealed class PauseMenu : MonoBehaviour
             return;
         }
 
+        // В главном меню пауза не нужна: Esc там закрывает настройки, и два обработчика конфликтуют.
+        if (IsMainMenuScene())
+        {
+            return;
+        }
+
         PauseMenu found = FindFirstObjectByType<PauseMenu>();
         if (found == null)
         {
@@ -406,5 +412,13 @@ public sealed class PauseMenu : MonoBehaviour
             alignment = TextAnchor.MiddleLeft,
             normal = { textColor = new Color(0.85f, 0.9f, 0.95f) }
         };
+    }
+
+    private static bool IsMainMenuScene()
+    {
+        Scene currentScene = SceneManager.GetActiveScene();
+        // Проверяем несколько возможных имен главного меню
+        string sceneName = currentScene.name.ToLowerInvariant();
+        return sceneName.Contains("mainmenu") || sceneName == "menu" || sceneName.Contains("title");
     }
 }

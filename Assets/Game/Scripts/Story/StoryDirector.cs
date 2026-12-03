@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Оркестратор нулевой версии: сам поднимается при запуске игры, создаёт DialogueManager,
@@ -30,6 +31,12 @@ public sealed class StoryDirector : MonoBehaviour
     private static void Bootstrap()
     {
         if (Instance != null)
+        {
+            return;
+        }
+
+        // В главном меню сюжетный мир не строится: он создаёт насосы и сервисы поверх меню.
+        if (IsMainMenuScene())
         {
             return;
         }
@@ -67,6 +74,42 @@ public sealed class StoryDirector : MonoBehaviour
         {
             Instance = null;
         }
+    }
+
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        // Если загрузили главное меню, уничтожаем StoryDirector
+        if (IsMainMenuScene(scene))
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+            Destroy(gameObject);
+        }
+    }
+
+    private static bool IsMainMenuScene()
+    {
+        Scene currentScene = SceneManager.GetActiveScene();
+        return IsMainMenuScene(currentScene);
+    }
+
+    private static bool IsMainMenuScene(Scene scene)
+    {
+        // Проверяем несколько возможных имен главного меню
+        string sceneName = scene.name.ToLowerInvariant();
+        return sceneName.Contains("mainmenu") || sceneName == "menu" || sceneName.Contains("title");
     }
 
     // ================= ДРОВНИК =================

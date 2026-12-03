@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -20,9 +21,56 @@ public sealed class NotebookUI : MonoBehaviour
     private static void Bootstrap()
     {
         if (instance != null) return;
+
+        // Проверяем, не находимся ли мы в главном меню
+        if (IsMainMenuScene())
+        {
+            // В главном меню дневник не нужен: его клавиши пересекаются с навигацией меню.
+            return;
+        }
+
         var go = new GameObject("NotebookUI");
         DontDestroyOnLoad(go);
         instance = go.AddComponent<NotebookUI>();
+    }
+
+    private static bool IsMainMenuScene()
+    {
+        Scene currentScene = SceneManager.GetActiveScene();
+        // Проверяем несколько возможных имен главного меню
+        string sceneName = currentScene.name.ToLowerInvariant();
+        return sceneName.Contains("mainmenu") || sceneName == "menu" || sceneName.Contains("title");
+    }
+
+    private void OnEnable()
+    {
+        // Подписываемся на событие загрузки сцены для повторной проверки
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        // Если загрузили главное меню, уничтожаем дневник
+        if (IsMainMenuScene(scene))
+        {
+            if (instance == this)
+            {
+                instance = null;
+            }
+            Destroy(gameObject);
+        }
+    }
+
+    private static bool IsMainMenuScene(Scene scene)
+    {
+        // Проверяем несколько возможных имен главного меню
+        string sceneName = scene.name.ToLowerInvariant();
+        return sceneName.Contains("mainmenu") || sceneName == "menu" || sceneName.Contains("title");
     }
 
     private void Awake()
