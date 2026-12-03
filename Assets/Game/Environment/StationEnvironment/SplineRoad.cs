@@ -163,10 +163,6 @@ public class SplineRoad : MonoBehaviour
             ? UnityEngine.Rendering.ShadowCastingMode.On
             : UnityEngine.Rendering.ShadowCastingMode.Off;
         _mr.receiveShadows = true;
-
-#if UNITY_EDITOR
-        if (!Application.isPlaying) UnityEditor.EditorUtility.SetDirty(this);
-#endif
     }
 
     static void FixFacing(Mesh m)
