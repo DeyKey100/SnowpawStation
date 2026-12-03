@@ -475,7 +475,7 @@ public sealed class ServiceDirector : MonoBehaviour
 
             // Подсказка после заправки: товар берут на полке и отдают на стойке — всё по [E].
             DialogueScript hint = DialogueBuilder.Create("item_hint", "[Магазин]");
-            hint.Note($"Нужен {Goods.DisplayName(order.item)}: [E] на полке в магазине, затем [E] на стойке с кассой.");
+            hint.Note($"Нужен {Goods.DisplayName(order.item)} на полке в магазине.");
             if (dialogue != null)
             {
                 dialogue.Show(hint);
@@ -929,7 +929,7 @@ public sealed class ShopCounterInteractable : MonoBehaviour, IInteractable
             return "";
         }
 
-        return $"[E] Подтвердить: {Goods.DisplayName(service.CarriedGood)} (касса)";
+        return $"пробить товар: {Goods.DisplayName(service.CarriedGood)} (касса)";
     }
 
     public void Interact()

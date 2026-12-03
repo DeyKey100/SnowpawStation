@@ -15,7 +15,7 @@ public class DoorInteractable : MonoBehaviour, IInteractable
 
     public string GetInteractPrompt()
     {
-        return "[E] Открыть дверь";
+        return "войти";
     }
 
     public void Interact()

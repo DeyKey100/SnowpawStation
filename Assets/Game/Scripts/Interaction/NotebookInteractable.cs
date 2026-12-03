@@ -4,7 +4,7 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class NotebookInteractable : MonoBehaviour, IInteractable
 {
-    [SerializeField] private string prompt = "[E] Открыть дневник";
+    [SerializeField] private string prompt = "открыть дневник";
 
     public string GetInteractPrompt() => prompt;
 

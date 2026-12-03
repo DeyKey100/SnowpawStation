@@ -20,7 +20,7 @@ public class SceneDoorTrigger : MonoBehaviour
     private static readonly System.Collections.Generic.List<SceneDoorTrigger> doors =
         new System.Collections.Generic.List<SceneDoorTrigger>();
     [Header("Text")]
-    [SerializeField] private string promptText = "E - войти";
+    [SerializeField] private string promptText = "войти";
     [SerializeField] private float plateWorldOffsetY = 0.35f;
 
     [Header("Target scene")]

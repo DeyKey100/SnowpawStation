@@ -40,7 +40,7 @@ public sealed class FuelPumpInteractable : MonoBehaviour, IInteractable
         }
 
         string good = string.IsNullOrEmpty(s.CurrentOrder.item) ? "" : $" + {Goods.DisplayName(s.CurrentOrder.item)}";
-        return $"[E] Заправить: {s.CurrentOrder.liters:0} л{good}";
+        return $"заправить {s.CurrentOrder.liters:0} л{good}";
     }
 
     private ServiceDirector Service => service ??= ServiceDirector.Instance;

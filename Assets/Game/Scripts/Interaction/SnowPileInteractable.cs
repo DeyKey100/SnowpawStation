@@ -261,7 +261,7 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
 
         if (clearingRoutine != null)
         {
-            return "Расчищаем сугроб...";
+            return "расчищаем сугроб...";
         }
 
         if (!CanClearDuringCurrentPhase())
@@ -271,7 +271,7 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
 
         if (!GameState.HasShovel)
         {
-            return "Для уборки требуется инструмент - Лопата";
+            return "для уборки требуется лопата";
         }
 
         // Записка остаётся первой задачей утра даже при наличии инструмента.
@@ -280,7 +280,7 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
             return string.Empty;
         }
 
-        return "[E] Расчистить сугроб";
+        return "расчистить сугроб";
     }
 
     /// <summary>Записка — первая задача утра: пока её не прочли, сугробы не считаются.</summary>

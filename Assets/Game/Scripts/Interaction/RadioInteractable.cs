@@ -39,9 +39,9 @@ public class RadioInteractable : MonoBehaviour, IInteractable
     private const float PostVoiceStaticVolume = 0.12f;
 
     [Header("Prompts")]
-    [SerializeField] private string turnOnPrompt = "[E] Включить радио";
-    [SerializeField] private string turnOffPrompt = "[E] Выключить радио";
-    [SerializeField] private string storyRadioPrompt = "[E] Слушать радио";
+    [SerializeField] private string turnOnPrompt = "включить радио";
+    [SerializeField] private string turnOffPrompt = "выключить радио";
+    [SerializeField] private string storyRadioPrompt = "слушать радио";
 
     [Header("General Audio & SFX")]
     [Tooltip("Статический шум (помехи) радио")]

@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -10,6 +10,12 @@ using UnityEngine.SceneManagement;
 public class SceneLoadingScreen : MonoBehaviour
 {
     public static bool IsLoading { get; private set; }
+
+    /// <summary>
+    /// Экран загрузки перекрывает кадр: true от начала загрузки и до конца затемнения включительно.
+    /// Интерфейс сцены пока не рисуется, иначе он проступает через затемнение.
+    /// </summary>
+    public static bool IsCoveringScreen { get; private set; }
 
     private const float FadeInDuration = 0.15f;
     private const float FadeOutDuration = 0.25f;
@@ -67,6 +73,7 @@ public class SceneLoadingScreen : MonoBehaviour
         }
 
         IsLoading = true;
+        IsCoveringScreen = true;
 
         RememberCameraFacing();
 
@@ -86,6 +93,10 @@ public class SceneLoadingScreen : MonoBehaviour
 
     private void OnDestroy()
     {
+        // Страховка: если объект сняли посреди загрузки (выход из Play Mode, ошибка),
+        // интерфейс не должен остаться скрытым навсегда.
+        IsCoveringScreen = false;
+
         if (blackTexture != null) Destroy(blackTexture);
         if (barBackground != null) Destroy(barBackground);
         if (barFill != null) Destroy(barFill);
@@ -150,6 +161,7 @@ public class SceneLoadingScreen : MonoBehaviour
         IsLoading = false;
         yield return FadeTo(0f, FadeOutDuration);
 
+        IsCoveringScreen = false;
         Destroy(gameObject);
     }
 
@@ -224,6 +236,7 @@ public class SceneLoadingScreen : MonoBehaviour
         yield return new WaitForSecondsRealtime(2.5f);
         IsLoading = false;
         yield return FadeTo(0f, FadeOutDuration);
+        IsCoveringScreen = false;
         Destroy(gameObject);
     }
 

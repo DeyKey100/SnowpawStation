@@ -1,4 +1,4 @@
-using StarterAssets;
+﻿using StarterAssets;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -131,7 +131,7 @@ public sealed class AdminPanel : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!open)
+        if (!open || SceneLoadingScreen.IsCoveringScreen)
         {
             return;
         }

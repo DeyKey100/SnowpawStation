@@ -21,16 +21,16 @@ public static class StoryDialogues
 
     private static DialogueScript KotovDay1()
     {
-        DialogueScript s = DialogueBuilder.Create("kotov_day1", "[17:59. Тиканье часов громче, ветер стихает. Три тихих стука.]");
-        s.Say("КОТОВ", "Вечер добрый. Вам письмо.");
+        DialogueScript s = DialogueBuilder.Create("kotov_day1", "[18:00. Три тихих стука.]");
+        s.Say("КОТОВ", "Вечер добрый, Рыжиков. Вам письмо.");
+        s.Note("Откуда он меня знает? Я его впервые вижу...");
         s.Choose(
             DialogueBuilder.Option("Взять открытку", null, null, "take_letter_1"),
-            DialogueBuilder.Option("«Заходите, погрейтесь»", "«Нельзя мне. Дом выстудишь»", null, "kotov_decline"),
+            DialogueBuilder.Option("«Заходите, погрейтесь»", "«Нельзя мне. Работы много.»", null, "kotov_decline"),
             DialogueBuilder.Option("Отвести взгляд", null, null, "gaze_break"));
 
         bool stoveLit = DayLoopManager.Instance != null && DayLoopManager.Instance.IsStoveLitToday();
         s.Say("КОТОВ", stoveLit ? "Хорошо у тебя печь дышит." : "Холодно у тебя. Перевал этого не любит.");
-        s.Note("*Он знает, как меня зовут.*");
         return s;
     }
 
@@ -39,23 +39,25 @@ public static class StoryDialogues
         DialogueScript s = DialogueBuilder.Create("kotov_day2", "[18:00. Три тихих стука.]");
         s.Say("КОТОВ", "Тяжёлый сегодня снег.");
         s.Choose(
-            DialogueBuilder.Option("«Вы откуда идёте?»", "«Сверху. Как всегда»", null, null),
-            DialogueBuilder.Option("«Кто вы?»", "«Почта»", null, null),
+            DialogueBuilder.Option("«Вы откуда идёте?»", "«Сверху. Откуда ж ещё? Там, на перевале, снег ещё тяжелее.»", null, null));
+        s.Note("Сверху? Но перевал же замело...");
+        s.Choose(
+            DialogueBuilder.Option("«Кто вы?»", "«Котов. Почтальон. И не смотрите так, я не привидение.»", null, null),
             DialogueBuilder.Option("Взять письмо", null, null, "take_letter_2"));
 
         bool morningDone = DayLoopManager.Instance != null && DayLoopManager.Instance.IsMorningDone(2);
-        s.Say("КОТОВ", morningDone ? "Ты чистишь. Я вижу." : "Снег ждать не будет. А я подожду.");
+        s.Say("КОТОВ", morningDone ? "Вижу, чистишь снег. Молодец." : "Снег ждать не будет...");
         return s;
     }
 
     private static DialogueScript KotovDay3()
     {
-        DialogueScript s = DialogueBuilder.Create("kotov_day3", "[18:00. Вой ветра у двери проваливается в тишину. Три чётких стука.]");
+        DialogueScript s = DialogueBuilder.Create("kotov_day3", "[18:00. Три чётких стука.]");
         s.Say("КОТОВ", "Громко сегодня.");
         s.Choose(
             DialogueBuilder.Option("«Вам не холодно?»", "«Уже нет»", null, null),
             DialogueBuilder.Option("Взять письмо", null, null, "take_letter_3"));
-        s.Note("*На нём ни снежинки.*");
+        s.Note("На нём ни снежинки.");
         s.Say("КОТОВ", "Дрова есть?");
         s.Choose(
             DialogueBuilder.Option("Кивнуть", "«Хорошо. Ночь длинная»", "day3_woodshed_full", null),
@@ -78,22 +80,22 @@ public static class StoryDialogues
 
     public static DialogueScript KotletaGreeting()
     {
-        DialogueScript s = DialogueBuilder.Create("kotleta_greeting", "[Дядя Котлета — колонка №2]");
-        s.Say("КОТЛЕТА", "«О. Живой смотритель. 80л бензина, малой. И кофе. Двойной, чёрный, чтоб горячий».");
+        DialogueScript s = DialogueBuilder.Create("kotleta_greeting");
+        s.Say("КОТЛЕТА", "«О. Живой смотритель. 80л бензина, малой. И кофе».");
         s.Say("КОТЛЕТА", "«Ну и мороз у вас. В кабине печка орёт, а толку...»");
         s.Choose(
             DialogueBuilder.Option("«Внутри теплее»", "«Чую. От двери печкой пахнет»", null, null),
-            DialogueBuilder.Option("Кивнуть", "«Немногословный. Уважаю»", null, null));
+            DialogueBuilder.Option("Кивнуть", "«Немногословный ты...»", null, null));
         return s;
     }
 
     public static DialogueScript KotletaFuelReaction(FuelResult result)
     {
         DialogueScript s = DialogueBuilder.Create("kotleta_fuel");
-        s.Say("КОТЛЕТА", result == FuelResult.Underfilled ? "«Маловато, малой. Давай заправляй заново»."
-            : result == FuelResult.Accepted ? "«Не полный бак, но сойдёт»."
+        s.Say("КОТЛЕТА", result == FuelResult.Underfilled ? "«Маловато, малой. Давай доливай»."
+            : result == FuelResult.Accepted ? "«Сойдёт»."
             : result == FuelResult.Perfect ? "«Вот теперь хорошо. Спасибо»."
-            : "«Малой, у меня бак, а не озеро. Следи лучше».");
+            : "«Малой, у меня бак, а не озеро».");
         return s;
     }
 
@@ -107,9 +109,9 @@ public static class StoryDialogues
     public static DialogueScript KotletaFarewell()
     {
         DialogueScript s = DialogueBuilder.Create("kotleta_farewell");
-        s.Say("КОТЛЕТА", "«Пойду на горы гляну. Сколько лет мимо езжу, ни разу не постоял».");
-        s.Note("[Через окно видно: он у сосны снимает перчатку и трогает кору. Возвращается и дует на голую лапу.]");
-        s.Choose(DialogueBuilder.Option("Посмотреть на лапу (2 сек)", null, null, "notice_bare_paw"));
+        s.Say("КОТЛЕТА", "«Пойду на горы гляну. Столько лет мимо езжу, а ни разу не остановился. Всё дела, дела...».");
+        s.Note("[Через окно видно: у сосны он снимает перчатку и трогает кору голой лапой.]");
+        s.Choose(DialogueBuilder.Option("Посмотреть на лапу", null, null, "notice_bare_paw"));
         s.Choose(DialogueBuilder.Option("Отвести взгляд", null, null, null));
         return s;
     }
@@ -121,26 +123,27 @@ public static class StoryDialogues
         DialogueScript s = DialogueBuilder.Create("courier_greeting", "[Курьер ВБ — колонка №1]");
         s.Say("КУРЬЕР", "«Слушай, шеф, где тут ПВЗ? Навигатор сюда тычет. \"Отделение связи «Перевал»\"».");
         s.Choose(
-            DialogueBuilder.Option("«Тут заправка»", "«Да вижу! Какое отделение, тут сосна и колонка»", null, null),
-            DialogueBuilder.Option("«Почты нет»", "«Нету? Вот тайга проклятая»", null, null));
-        s.Say("КУРЬЕР", "«Плесни тридцатку и пачку печенья дай. До города дотянуть».");
+            DialogueBuilder.Option("«Тут заправка»", "«Да вижу! Какое уж отделение, заправка да сосны»", null, null),
+            DialogueBuilder.Option("«Почты нет»", "«Нету? Вот перевал проклятый. Всегда через него езжу — и всегда что-нибудь не так»", null, null));
+        s.Note("Перевал-то ни при чём. Просто отделение закрыли ещё в прошлом году");
+        s.Say("КУРЬЕР", "«Залей тридцатку и пачку печенья дай. До города дотянуть».");
         return s;
     }
 
     public static DialogueScript CourierFuelReaction(FuelResult result)
     {
         DialogueScript s = DialogueBuilder.Create("courier_fuel");
-        s.Say("КУРЬЕР", result == FuelResult.Underfilled ? "«Маловато будет. Давай сначала, шеф»."
+        s.Say("КУРЬЕР", result == FuelResult.Underfilled ? "«Маловато будет. Давай доливай, шеф»."
             : result == FuelResult.Accepted ? "«Не полный бак, но доеду. Погнал»."
-            : result == FuelResult.Perfect ? "«Пять звёзд, шеф. Вот это заправка»."
-            : "«Шеф, у меня бак, а не озеро. Лишнего налил».");
+            : result == FuelResult.Perfect ? "«Полный бак — полный вперёд. Спасибо»."
+            : "«Шеф, у меня бак не резиновый».");
         return s;
     }
 
     public static DialogueScript CourierFarewell()
     {
         DialogueScript s = DialogueBuilder.Create("courier_farewell");
-        s.Say("КУРЬЕР", "«О, щель для писем. Может, сюда скинуть? Шучу».");
+        s.Say("КУРЬЕР", "«О, почтовый ящик. Может здесь оставить? Шучу».");
         return s;
     }
 
@@ -148,30 +151,30 @@ public static class StoryDialogues
 
     public static DialogueScript DanilaGreeting()
     {
-        DialogueScript s = DialogueBuilder.Create("danila_greeting", "[Тонированный угловатый седан, стекло опускается на ладонь.]");
-        s.Say("ДАНИЛА", "«Слышь, братан, заправь двадцатку. И сигарет дай».");
+        DialogueScript s = DialogueBuilder.Create("danila_greeting");
+        s.Say("ДАНИЛА", "«Слышь, братан, заправь двадцатку. И сигарет дай, какие есть».");
         return s;
     }
 
     public static DialogueScript DanilaLegend()
     {
-        DialogueScript s = DialogueBuilder.Create("danila_legend", "[Пока идёт заправка, выходит, закуривает, смотрит на сосну.]");
+        DialogueScript s = DialogueBuilder.Create("danila_legend", "[Выходит, закуривает, смотрит на сосну.]");
         s.Say("ДАНИЛА", "«Дед мой рассказывал, тут раньше почтовая станция стояла. Почтальон ходил чудной, письма в любую пургу носил. Брешут старики или было такое?»");
         s.Choose(
-            DialogueBuilder.Option("«Не слыхал»", "«Вот и я думаю, брешут»", null, "danila_legend_answer"),
+            DialogueBuilder.Option("«Не слыхал»", "«Вот и я думаю, брешут. Хотя дед врать не любил»", null, "danila_legend_answer"),
             DialogueBuilder.Option("«Может, и было»", "«Дед говорил, его в шесть вечера тут ждали. Как по часам»", null, "danila_legend_answer"),
-            DialogueBuilder.Option("«Тут каждый вечер кто-то стучит»", "(пауза) «...Не шути так. Я и так сюда еле поехал»", null, "danila_legend_answer"));
-        s.Say("ДАНИЛА", "«Дед его по фамилии помнил. А я забыл. На \"К\" что-то. Бывай».");
+            DialogueBuilder.Option("«Он и ко мне приходит. В шесть»", "(пауза) «Погоди, ты серьёзно? А я думал брешут»", null, "danila_legend_answer"));
+        s.Say("ДАНИЛА", "«Дед его по фамилии помнил. А я забыл. Ладно, бывай».");
         return s;
     }
 
     public static DialogueScript DanilaFuelReaction(FuelResult result)
     {
         DialogueScript s = DialogueBuilder.Create("danila_fuel");
-        s.Say("ДАНИЛА", result == FuelResult.Underfilled ? "«Братан, маловато. Давай заново»."
-            : result == FuelResult.Accepted ? "«Не полный бак, но пойдёт»."
-            : result == FuelResult.Perfect ? "«Чётко. Вот так и надо»."
-            : "«Братан, я двадцать просил, а ты мне озеро залил».");
+        s.Say("ДАНИЛА", result == FuelResult.Underfilled ? "«Братан, маловато. Я ж не на велосипеде. Давай ещё»."
+            : result == FuelResult.Accepted ? "«Не полный, но сойдёт. Ладно, спасибо»."
+            : result == FuelResult.Perfect ? "«Чётко. Спасибо, братан»."
+            : "«Братан, я двадцать просил, а ты мне как фуре залил».");
         return s;
     }
 
@@ -181,8 +184,8 @@ public static class StoryDialogues
     {
         DialogueScript s = DialogueBuilder.Create("pickup_arrival", "[Из пурги проступают фары. Красный пикап встаёт у колонок, мотор глохнет.]");
         s.Note("[Серый полосатый кот, иней на усах, лёгкая куртка, его трясёт.]");
-        s.Say("ВОДИТЕЛЬ", "«Д-добрый... Думал, не доеду. Фары ваши увидел и сам повернул».");
-        s.Say("ВОДИТЕЛЬ", "«Мне бы канистру бензина про запас. И грелку. Пальцев не чувствую».");
+        s.Say("ВОДИТЕЛЬ", "«Д-добрый... Думал, не доеду. Свет увидел и сразу повернул».");
+        s.Say("ВОДИТЕЛЬ", "«Мне бы канистру бензина про запас. И грелку. Лап не чувствую».");
         return s;
     }
 
@@ -193,7 +196,7 @@ public static class StoryDialogues
             DialogueBuilder.Option("«Погрейтесь у печи»",
                 StationHeatSystem.Active != null && StationHeatSystem.Active.CurrentHeat >= 50f
                     ? "«...Вот. Теперь живой»."
-                    : "«Тут тоже не жарко, да». (Подкиньте полено в печь.)",
+                    : "«Тут тоже не жарко...». (Подкиньте полено в печь.)",
                 null, "pickup_warm_stove"));
         return s;
     }
@@ -203,7 +206,7 @@ public static class StoryDialogues
         DialogueScript s = DialogueBuilder.Create("pickup_payment", "Оплата:");
         s.Choose(
             DialogueBuilder.Option("Взять деньги", "«Вот. Спасибо»", null, "pickup_pay"),
-            DialogueBuilder.Option("«Грелку оставьте»", "«Я верну. Летом заеду»", null, "pickup_pay"));
+            DialogueBuilder.Option("«Грелку оставьте»", "«Правда? Спасибо, что не бросил в такую метель...»", null, "pickup_pay"));
         return s;
     }
 
@@ -212,7 +215,7 @@ public static class StoryDialogues
         DialogueScript s = DialogueBuilder.Create("pickup_farewell");
         s.Say("ВОДИТЕЛЬ", "«А ты как будто ждал. У колонок».");
         s.Choose(
-            DialogueBuilder.Option("«Радио сказало»", "(неуверенно смеётся) «Хорошее у вас радио»", null, "pickup_leave"),
+            DialogueBuilder.Option("«Радио подсказало»", "(неуверенно смеётся) «Хорошее у вас радио»", null, "pickup_leave"),
             DialogueBuilder.Option("Промолчать", "[Кивает, уезжает]", null, "pickup_leave"));
         return s;
     }
@@ -221,21 +224,20 @@ public static class StoryDialogues
 
     public static DialogueScript Night1Radio()
     {
-        DialogueScript s = DialogueBuilder.Create("night1_radio", "[Ночь. Lo-fi джаз, лёгкое шипение. В паузе между треками — тихий вздох с эхом.]");
+        DialogueScript s = DialogueBuilder.Create("night1_radio");
         s.Say("РАДИО", "«Слушай метель...»");
-        s.Note("*Хвост Рыжикова дёргается, он подкручивает громкость. Показалось.*");
-        s.Note("[Финальный кадр снаружи: тёплое окно станции, камера медленно уходит к сосне. Под сосной никого.]");
+        s.Note("Хвост Рыжикова дёргается, он подкручивает громкость. Показалось.");
         s.Choose(DialogueBuilder.Option("Пора в постель", null, null, null));
         return s;
     }
 
     public static DialogueScript Night2Radio()
     {
-        DialogueScript s = DialogueBuilder.Create("night2_radio", "[23:00. Выключатель щёлкает сам, шкала загорается, стрелка ползёт к 87.3. Сквозь помехи — голос с тем же эхом, что у Котова.]");
-        s.Say("РАДИО", "«...Красный пикап на перевале... у колонок... помоги ему...»");
-        s.Note("[Помехи, щелчок, шкала гаснет.] Рыжиков садится в кресле прямо. *Я его выключал. Точно выключал.*");
+        DialogueScript s = DialogueBuilder.Create("night2_radio");
+        s.Say("РАДИО", "«...Красный пикап... на... помоги ему...»");
+        s.Note("[Помехи, щелчок, радио гаснет.] Я его выключал. Точно выключал. Или нет?");
         s.Choose(
-            DialogueBuilder.Option("Подкрутить ручку настройки", "[Голос ручка не убирает. Шкала гаснет сама.]", null, null),
+            DialogueBuilder.Option("Подкрутить ручку настройки", "[Помехи становятся громче. Голос на секунду прорывается: «...помоги...», потом шкала гаснет.]", null, null),
             DialogueBuilder.Option("Выключить радио", null, null, null));
         return s;
     }
@@ -252,10 +254,10 @@ public static class StoryDialogues
     public static DialogueScript Night3Footprints()
     {
         DialogueScript s = DialogueBuilder.Create("night3_footprints", "[Снаружи фонарь раскачивается, ветер выдул рыхлый снег, и над настом выступают большие старые следы: от стоянки грузовика к сосне. Между корнями из сугроба торчит кожаный манжет. Там, где стоял силуэт, снег гладкий.]");
-        s.Note("*Тут кто-то стоял. А снег ровный.*");
+        s.Note("Тут кто-то стоял. А снег ровный.");
         if (GameState.NoticedBarePaw)
         {
-            s.Note("*Котлетина.*");
+            s.Note("Котлетина.");
         }
         s.Choose(DialogueBuilder.Option("Вернуться", null, null, null));
         return s;

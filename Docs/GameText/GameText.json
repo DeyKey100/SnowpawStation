@@ -1,0 +1,3932 @@
+[
+  {
+    "id": "PROMPT.DOOR.01",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Двери",
+    "text": "войти",
+    "file": "Assets/Game/Scripts/Interaction/DoorInteractable.cs",
+    "line": 18,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.DOOR.02",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Двери",
+    "text": "войти",
+    "file": "Assets/Game/Scripts/Interaction/SceneDoorTrigger.cs",
+    "line": 23,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.RADIO.01",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Радио",
+    "text": "настроить радио",
+    "file": "Assets/Game/Scripts/UI/RadioMusicUI.cs",
+    "line": 12,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.RADIO.02",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Радио",
+    "text": "включить радио",
+    "file": "Assets/Game/Scripts/Interaction/RadioInteractable.cs",
+    "line": 42,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.RADIO.03",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Радио",
+    "text": "выключить радио",
+    "file": "Assets/Game/Scripts/Interaction/RadioInteractable.cs",
+    "line": 43,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.RADIO.04",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Радио",
+    "text": "слушать радио",
+    "file": "Assets/Game/Scripts/Interaction/RadioInteractable.cs",
+    "line": 44,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.SHOP.01",
+    "kind": "подсказка",
+    "note": "стойка с кассой, товар в лапах",
+    "group": "Магазин",
+    "text": "пробить товар: {Goods.DisplayName(service.CarriedGood)} (касса)",
+    "file": "Assets/Game/Scripts/Interaction/ShopCounterInteractable.cs",
+    "line": 16,
+    "interp": true
+  },
+  {
+    "id": "PROMPT.SHOP.02",
+    "kind": "подсказка",
+    "note": "стойка с кассой, лапы пусты",
+    "group": "Магазин",
+    "text": "[E] касса",
+    "file": "Assets/Game/Scripts/Interaction/ShopCounterInteractable.cs",
+    "line": 17,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.SHOP.03",
+    "kind": "подсказка",
+    "note": "на полке",
+    "group": "Магазин",
+    "text": "взять {Goods.PickupName(GoodId)}",
+    "file": "Assets/Game/Scripts/Interaction/ShopGoodItem.cs",
+    "line": 65,
+    "interp": true
+  },
+  {
+    "id": "PROMPT.SHOP.04",
+    "kind": "подсказка",
+    "note": "касса в магазине, товар в лапах",
+    "group": "Магазин",
+    "text": "пробить товар: {Goods.DisplayName(service.CarriedGood)} (касса)",
+    "file": "Assets/Game/Scripts/Service/ServiceDirector.cs",
+    "line": 932,
+    "interp": true
+  },
+  {
+    "id": "PROMPT.SHOP.05",
+    "kind": "подсказка",
+    "note": "подсказка в диалоге-подсказке",
+    "group": "Магазин",
+    "text": "Нужен {Goods.DisplayName(order.item)} на полке в магазине.",
+    "file": "Assets/Game/Scripts/Service/ServiceDirector.cs",
+    "line": 478,
+    "interp": true
+  },
+  {
+    "id": "PROMPT.PUMP.01",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Колонка",
+    "text": "заправить {s.CurrentOrder.liters:0} л{good}",
+    "file": "Assets/Game/Scripts/Interaction/FuelPumpInteractable.cs",
+    "line": 43,
+    "interp": true
+  },
+  {
+    "id": "PROMPT.STOVE.01",
+    "kind": "подсказка",
+    "note": "есть дрова",
+    "group": "Печь и дрова",
+    "text": "подбросить полено",
+    "file": "Assets/Game/Scripts/Interaction/StoveInteractable.cs",
+    "line": 89,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.STOVE.02",
+    "kind": "подсказка",
+    "note": "дров нет",
+    "group": "Печь и дрова",
+    "text": "нужны дрова",
+    "file": "Assets/Game/Scripts/Interaction/StoveInteractable.cs",
+    "line": 90,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.STOVE.03",
+    "kind": "подсказка",
+    "note": "лапы пусты",
+    "group": "Печь и дрова",
+    "text": "колоть полено",
+    "file": "Assets/Game/Scripts/Interaction/WoodPileInteractable.cs",
+    "line": 26,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.STOVE.04",
+    "kind": "подсказка",
+    "note": "лапы полны",
+    "group": "Печь и дрова",
+    "text": "лапы полны",
+    "file": "Assets/Game/Scripts/Interaction/WoodPileInteractable.cs",
+    "line": 26,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.STOVE.05",
+    "kind": "подсказка",
+    "note": "поленья в лапах, дровник",
+    "group": "Печь и дрова",
+    "text": "сложить поленья в дровник ({StoryDirector.Instance?.WoodShedCount ?? 0}/{StoryDirector.MaxWoodShed})",
+    "file": "Assets/Game/Scripts/Story/Day1Interactables.cs",
+    "line": 85,
+    "interp": true
+  },
+  {
+    "id": "PROMPT.STOVE.06",
+    "kind": "подсказка",
+    "note": "лапы пусты, дровник",
+    "group": "Печь и дрова",
+    "text": "дровник",
+    "file": "Assets/Game/Scripts/Story/Day1Interactables.cs",
+    "line": 85,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.SNOW.01",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Сугроб и лопата",
+    "text": "взять лопату",
+    "file": "Assets/Game/Scripts/Interaction/ShovelInteractable.cs",
+    "line": 32,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.SNOW.02",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Сугроб и лопата",
+    "text": "расчищаем сугроб...",
+    "file": "Assets/Game/Scripts/Interaction/SnowPileInteractable.cs",
+    "line": 264,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.SNOW.03",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Сугроб и лопата",
+    "text": "для уборки требуется лопата",
+    "file": "Assets/Game/Scripts/Interaction/SnowPileInteractable.cs",
+    "line": 274,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.SNOW.04",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Сугроб и лопата",
+    "text": "расчистить сугроб",
+    "file": "Assets/Game/Scripts/Interaction/SnowPileInteractable.cs",
+    "line": 283,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.BED.01",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Дом, кровать, блокнот",
+    "text": "лечь спать",
+    "file": "Assets/Game/Scripts/Interaction/BedInteractable.cs",
+    "line": 12,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.BED.02",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Дом, кровать, блокнот",
+    "text": "открыть дневник",
+    "file": "Assets/Game/Scripts/Interaction/NotebookInteractable.cs",
+    "line": 7,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.NOTE.01",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Открытка, записка, Котов",
+    "text": "взять открытку",
+    "file": "Assets/Game/Scripts/Story/Day1Interactables.cs",
+    "line": 11,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.NOTE.02",
+    "kind": "подсказка",
+    "note": "записку уже читали",
+    "group": "Открытка, записка, Котов",
+    "text": "перечитать записку",
+    "file": "Assets/Game/Scripts/Story/Day1Interactables.cs",
+    "line": 28,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.NOTE.03",
+    "kind": "подсказка",
+    "note": "записку ещё не читали",
+    "group": "Открытка, записка, Котов",
+    "text": "прочитать записку",
+    "file": "Assets/Game/Scripts/Story/Day1Interactables.cs",
+    "line": 28,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.NOTE.04",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Открытка, записка, Котов",
+    "text": "Котов",
+    "file": "Assets/Game/Scripts/Story/KotovInteractable.cs",
+    "line": 30,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.NPC.01",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Перси и тестовый куб",
+    "text": "Перси",
+    "file": "Assets/Game/Scripts/Interaction/NPCInteractable.cs",
+    "line": 5,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.NPC.02",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Перси и тестовый куб",
+    "text": "Снег усиливается... Проверь машину у колонок и загляни к Пекарю.",
+    "file": "Assets/Game/Scripts/Interaction/NPCInteractable.cs",
+    "line": 7,
+    "interp": false
+  },
+  {
+    "id": "PROMPT.NPC.03",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Перси и тестовый куб",
+    "text": "[E] Поговорить с {npcName}",
+    "file": "Assets/Game/Scripts/Interaction/NPCInteractable.cs",
+    "line": 11,
+    "interp": true
+  },
+  {
+    "id": "PROMPT.NPC.04",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Перси и тестовый куб",
+    "text": "Взаимодействие сработало.",
+    "file": "Assets/Game/Scripts/Interaction/SimpleInteractable.cs",
+    "line": 6,
+    "interp": false
+  },
+  {
+    "id": "HUD.01",
+    "kind": "HUD",
+    "note": "",
+    "group": "",
+    "text": "Утро",
+    "file": "Assets/Game/Scripts/UI/StationHud.cs",
+    "line": 58,
+    "interp": false
+  },
+  {
+    "id": "HUD.02",
+    "kind": "HUD",
+    "note": "",
+    "group": "",
+    "text": "День {displayedDay} · {phaseLabel}",
+    "file": "Assets/Game/Scripts/UI/StationHud.cs",
+    "line": 236,
+    "interp": true
+  },
+  {
+    "id": "HUD.03",
+    "kind": "HUD",
+    "note": "",
+    "group": "",
+    "text": "До смены",
+    "file": "Assets/Game/Scripts/UI/StationHud.cs",
+    "line": 309,
+    "interp": false
+  },
+  {
+    "id": "HUD.04",
+    "kind": "HUD",
+    "note": "",
+    "group": "",
+    "text": "{clock} · посетителей: {dayLoopManager.CarsServed}/{dayLoopManager.RegularCarQuota}",
+    "file": "Assets/Game/Scripts/UI/StationHud.cs",
+    "line": 329,
+    "interp": true
+  },
+  {
+    "id": "HUD.05",
+    "kind": "HUD",
+    "note": "",
+    "group": "",
+    "text": "посетитель",
+    "file": "Assets/Game/Scripts/UI/StationHud.cs",
+    "line": 335,
+    "interp": false
+  },
+  {
+    "id": "HUD.06",
+    "kind": "HUD",
+    "note": "",
+    "group": "",
+    "text": "Заказ: {who} — {order.liters:0} л{item}",
+    "file": "Assets/Game/Scripts/UI/StationHud.cs",
+    "line": 336,
+    "interp": true
+  },
+  {
+    "id": "HUD.07",
+    "kind": "HUD",
+    "note": "",
+    "group": "",
+    "text": "18:00 · Вечер",
+    "file": "Assets/Game/Scripts/UI/StationHud.cs",
+    "line": 342,
+    "interp": false
+  },
+  {
+    "id": "HUD.08",
+    "kind": "HUD",
+    "note": "",
+    "group": "",
+    "text": "Подобрать открытку",
+    "file": "Assets/Game/Scripts/UI/StationHud.cs",
+    "line": 346,
+    "interp": false
+  },
+  {
+    "id": "HUD.09",
+    "kind": "HUD",
+    "note": "",
+    "group": "",
+    "text": "Визит Котова",
+    "file": "Assets/Game/Scripts/UI/StationHud.cs",
+    "line": 351,
+    "interp": false
+  },
+  {
+    "id": "HUD.10",
+    "kind": "HUD",
+    "note": "",
+    "group": "",
+    "text": "Ночь",
+    "file": "Assets/Game/Scripts/UI/StationHud.cs",
+    "line": 357,
+    "interp": false
+  },
+  {
+    "id": "HUD.11",
+    "kind": "HUD",
+    "note": "",
+    "group": "",
+    "text": "Лечь спать",
+    "file": "Assets/Game/Scripts/UI/StationHud.cs",
+    "line": 373,
+    "interp": false
+  },
+  {
+    "id": "HUD.12",
+    "kind": "HUD",
+    "note": "",
+    "group": "",
+    "text": "Утро",
+    "file": "Assets/Game/Scripts/UI/StationHud.cs",
+    "line": 383,
+    "interp": false
+  },
+  {
+    "id": "HUD.13",
+    "kind": "HUD",
+    "note": "",
+    "group": "",
+    "text": "Смена",
+    "file": "Assets/Game/Scripts/UI/StationHud.cs",
+    "line": 384,
+    "interp": false
+  },
+  {
+    "id": "HUD.14",
+    "kind": "HUD",
+    "note": "",
+    "group": "",
+    "text": "Вечер",
+    "file": "Assets/Game/Scripts/UI/StationHud.cs",
+    "line": 385,
+    "interp": false
+  },
+  {
+    "id": "HUD.15",
+    "kind": "HUD",
+    "note": "",
+    "group": "",
+    "text": "Ночь",
+    "file": "Assets/Game/Scripts/UI/StationHud.cs",
+    "line": 386,
+    "interp": false
+  },
+  {
+    "id": "NB.01",
+    "kind": "NOTEBOOK",
+    "note": "",
+    "group": "",
+    "text": "Смена",
+    "file": "Assets/Game/Scripts/UI/NotebookUI.cs",
+    "line": 17,
+    "interp": false
+  },
+  {
+    "id": "NB.02",
+    "kind": "NOTEBOOK",
+    "note": "",
+    "group": "",
+    "text": "Письма",
+    "file": "Assets/Game/Scripts/UI/NotebookUI.cs",
+    "line": 17,
+    "interp": false
+  },
+  {
+    "id": "NB.03",
+    "kind": "NOTEBOOK",
+    "note": "",
+    "group": "",
+    "text": "Наблюдения",
+    "file": "Assets/Game/Scripts/UI/NotebookUI.cs",
+    "line": 17,
+    "interp": false
+  },
+  {
+    "id": "NB.04",
+    "kind": "NOTEBOOK",
+    "note": "",
+    "group": "",
+    "text": "Записная книжка — День {day}",
+    "file": "Assets/Game/Scripts/UI/NotebookUI.cs",
+    "line": 103,
+    "interp": true
+  },
+  {
+    "id": "NB.05",
+    "kind": "NOTEBOOK",
+    "note": "",
+    "group": "",
+    "text": "Tab — закрыть · 1/2/3 — вкладки",
+    "file": "Assets/Game/Scripts/UI/NotebookUI.cs",
+    "line": 146,
+    "interp": false
+  },
+  {
+    "id": "NB.06",
+    "kind": "NOTEBOOK",
+    "note": "",
+    "group": "",
+    "text": "Журнал смены",
+    "file": "Assets/Game/Scripts/UI/NotebookUI.cs",
+    "line": 178,
+    "interp": false
+  },
+  {
+    "id": "NB.07",
+    "kind": "NOTEBOOK",
+    "note": "",
+    "group": "",
+    "text": "— пусто —",
+    "file": "Assets/Game/Scripts/UI/NotebookUI.cs",
+    "line": 180,
+    "interp": false
+  },
+  {
+    "id": "NB.08",
+    "kind": "NOTEBOOK",
+    "note": "",
+    "group": "",
+    "text": "Заметки",
+    "file": "Assets/Game/Scripts/UI/NotebookUI.cs",
+    "line": 183,
+    "interp": false
+  },
+  {
+    "id": "NB.09",
+    "kind": "NOTEBOOK",
+    "note": "",
+    "group": "",
+    "text": "— пусто —",
+    "file": "Assets/Game/Scripts/UI/NotebookUI.cs",
+    "line": 185,
+    "interp": false
+  },
+  {
+    "id": "NB.10",
+    "kind": "NOTEBOOK",
+    "note": "",
+    "group": "",
+    "text": "Письмо №{n}",
+    "file": "Assets/Game/Scripts/UI/NotebookUI.cs",
+    "line": 191,
+    "interp": true
+  },
+  {
+    "id": "NB.11",
+    "kind": "NOTEBOOK",
+    "note": "",
+    "group": "",
+    "text": "— не получено —",
+    "file": "Assets/Game/Scripts/UI/NotebookUI.cs",
+    "line": 192,
+    "interp": false
+  },
+  {
+    "id": "NB.12",
+    "kind": "NOTEBOOK",
+    "note": "",
+    "group": "",
+    "text": "— пусто —",
+    "file": "Assets/Game/Scripts/UI/NotebookUI.cs",
+    "line": 199,
+    "interp": false
+  },
+  {
+    "id": "NB.13",
+    "kind": "NOTEBOOK",
+    "note": "",
+    "group": "",
+    "text": "[Tab] Записная книжка",
+    "file": "Assets/Game/Scripts/UI/NotebookUI.cs",
+    "line": 218,
+    "interp": false
+  },
+  {
+    "id": "PAUSE.01",
+    "kind": "PAUSE",
+    "note": "",
+    "group": "",
+    "text": "Настройки",
+    "file": "Assets/Game/Scripts/UI/PauseMenu.cs",
+    "line": 241,
+    "interp": false
+  },
+  {
+    "id": "PAUSE.02",
+    "kind": "PAUSE",
+    "note": "",
+    "group": "",
+    "text": "Пауза",
+    "file": "Assets/Game/Scripts/UI/PauseMenu.cs",
+    "line": 241,
+    "interp": false
+  },
+  {
+    "id": "PAUSE.03",
+    "kind": "PAUSE",
+    "note": "",
+    "group": "",
+    "text": "Продолжить",
+    "file": "Assets/Game/Scripts/UI/PauseMenu.cs",
+    "line": 251,
+    "interp": false
+  },
+  {
+    "id": "PAUSE.04",
+    "kind": "PAUSE",
+    "note": "",
+    "group": "",
+    "text": "Настройки",
+    "file": "Assets/Game/Scripts/UI/PauseMenu.cs",
+    "line": 258,
+    "interp": false
+  },
+  {
+    "id": "PAUSE.05",
+    "kind": "PAUSE",
+    "note": "",
+    "group": "",
+    "text": "Громкость звуков: {currentSfxVolume * 100f:0}%",
+    "file": "Assets/Game/Scripts/UI/PauseMenu.cs",
+    "line": 273,
+    "interp": true
+  },
+  {
+    "id": "PAUSE.06",
+    "kind": "PAUSE",
+    "note": "",
+    "group": "",
+    "text": "Громкость музыки: {currentMusicVolume * 100f:0}%",
+    "file": "Assets/Game/Scripts/UI/PauseMenu.cs",
+    "line": 286,
+    "interp": true
+  },
+  {
+    "id": "PAUSE.07",
+    "kind": "PAUSE",
+    "note": "",
+    "group": "",
+    "text": "Метель: недоступна",
+    "file": "Assets/Game/Scripts/UI/PauseMenu.cs",
+    "line": 299,
+    "interp": false
+  },
+  {
+    "id": "PAUSE.08",
+    "kind": "PAUSE",
+    "note": "",
+    "group": "",
+    "text": "Метель: {(snowEnabled ? \"Вкл\" : \"Выкл\")}",
+    "file": "Assets/Game/Scripts/UI/PauseMenu.cs",
+    "line": 300,
+    "interp": true
+  },
+  {
+    "id": "PAUSE.09",
+    "kind": "PAUSE",
+    "note": "",
+    "group": "",
+    "text": "Сила метели: недоступна",
+    "file": "Assets/Game/Scripts/UI/PauseMenu.cs",
+    "line": 315,
+    "interp": false
+  },
+  {
+    "id": "PAUSE.10",
+    "kind": "PAUSE",
+    "note": "",
+    "group": "",
+    "text": "Сила метели: {currentIntensity * 100f:0}%",
+    "file": "Assets/Game/Scripts/UI/PauseMenu.cs",
+    "line": 316,
+    "interp": true
+  },
+  {
+    "id": "PAUSE.11",
+    "kind": "PAUSE",
+    "note": "",
+    "group": "",
+    "text": "Назад",
+    "file": "Assets/Game/Scripts/UI/PauseMenu.cs",
+    "line": 329,
+    "interp": false
+  },
+  {
+    "id": "RADIOUI.01",
+    "kind": "RADIOUI",
+    "note": "",
+    "group": "",
+    "text": "Радио",
+    "file": "Assets/Game/Scripts/UI/RadioMusicUI.cs",
+    "line": 168,
+    "interp": false
+  },
+  {
+    "id": "RADIOUI.02",
+    "kind": "RADIOUI",
+    "note": "",
+    "group": "",
+    "text": "Музыка: {(musicEnabled ? \"Вкл\" : \"Выкл\")}",
+    "file": "Assets/Game/Scripts/UI/RadioMusicUI.cs",
+    "line": 171,
+    "interp": true
+  },
+  {
+    "id": "RADIOUI.03",
+    "kind": "RADIOUI",
+    "note": "",
+    "group": "",
+    "text": "Громкость музыки: {volume * 100f:0}%",
+    "file": "Assets/Game/Scripts/UI/RadioMusicUI.cs",
+    "line": 178,
+    "interp": true
+  },
+  {
+    "id": "RADIOUI.04",
+    "kind": "RADIOUI",
+    "note": "",
+    "group": "",
+    "text": "Трек: {audioManager.CurrentTrackName}",
+    "file": "Assets/Game/Scripts/UI/RadioMusicUI.cs",
+    "line": 191,
+    "interp": true
+  },
+  {
+    "id": "RADIOUI.05",
+    "kind": "RADIOUI",
+    "note": "",
+    "group": "",
+    "text": "Музыка: загрузка…",
+    "file": "Assets/Game/Scripts/UI/RadioMusicUI.cs",
+    "line": 191,
+    "interp": false
+  },
+  {
+    "id": "RADIOUI.06",
+    "kind": "RADIOUI",
+    "note": "",
+    "group": "",
+    "text": "Предыдущий",
+    "file": "Assets/Game/Scripts/UI/RadioMusicUI.cs",
+    "line": 195,
+    "interp": false
+  },
+  {
+    "id": "RADIOUI.07",
+    "kind": "RADIOUI",
+    "note": "",
+    "group": "",
+    "text": "Следующий",
+    "file": "Assets/Game/Scripts/UI/RadioMusicUI.cs",
+    "line": 200,
+    "interp": false
+  },
+  {
+    "id": "RADIOUI.08",
+    "kind": "RADIOUI",
+    "note": "",
+    "group": "",
+    "text": "Музыка временно приглушена",
+    "file": "Assets/Game/Scripts/UI/RadioMusicUI.cs",
+    "line": 209,
+    "interp": false
+  },
+  {
+    "id": "RADIOUI.09",
+    "kind": "RADIOUI",
+    "note": "",
+    "group": "",
+    "text": "Закрыть  [Esc]",
+    "file": "Assets/Game/Scripts/UI/RadioMusicUI.cs",
+    "line": 211,
+    "interp": false
+  },
+  {
+    "id": "LOAD.01",
+    "kind": "LOADING",
+    "note": "",
+    "group": "",
+    "text": "Не удалось загрузить сцену",
+    "file": "Assets/Game/Scripts/UI/SceneLoadingScreen.cs",
+    "line": 265,
+    "interp": false
+  },
+  {
+    "id": "LOAD.02",
+    "kind": "LOADING",
+    "note": "",
+    "group": "",
+    "text": "Загрузка",
+    "file": "Assets/Game/Scripts/UI/SceneLoadingScreen.cs",
+    "line": 265,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.01",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Чит-меню  [~]",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 153,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.02",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "День {loop.CurrentDay}/{DayPlans.DayCount} · {PhaseName(loop)}",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 155,
+    "interp": true
+  },
+  {
+    "id": "ADMIN.03",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Дневной цикл недоступен",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 156,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.04",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "{progress}   |   Тепло: {heatText}",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 158,
+    "interp": true
+  },
+  {
+    "id": "ADMIN.05",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Дни и задачи",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 160,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.06",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Инструменты",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 165,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.07",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Для тестирования дней запустите игру из сцены StationMain.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 182,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.08",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Закрыть  [Esc / ~]",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 186,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.09",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Финал",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 199,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.10",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Утро",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 204,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.11",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Смена",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 205,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.12",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Вечер",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 206,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.13",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Ночь",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 207,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.14",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "День {day} заново",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 216,
+    "interp": true
+  },
+  {
+    "id": "ADMIN.15",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Запустить день {day}",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 216,
+    "interp": true
+  },
+  {
+    "id": "ADMIN.16",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Запуск дня сбрасывает письма, журнал и запасы.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 225,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.17",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Следующий день (сохранить прогресс)",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 226,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.18",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Подобрать открытку → ночь",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 242,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.19",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Пропустить визит и получить письмо",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 242,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.20",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Письмо получено.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 246,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.21",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Готово",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 267,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.22",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Пропустить",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 267,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.23",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Закрыто",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 267,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.24",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Засчитано: {task.label}.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 273,
+    "interp": true
+  },
+  {
+    "id": "ADMIN.25",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Пропустить утро → смена",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 280,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.26",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Обязательные задачи утра засчитаны.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 290,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.27",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "гости обслужены",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 338,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.28",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "есть сюжетные гости",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 338,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.29",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Машины: {loop.CarsServed}/{loop.RegularCarQuota} · {guests}",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 340,
+    "interp": true
+  },
+  {
+    "id": "ADMIN.30",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "{order.displayName} · {order.liters:0} л",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 341,
+    "interp": true
+  },
+  {
+    "id": "ADMIN.31",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Нет активного заказа",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 341,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.32",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Пропустить текущий заказ",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 347,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.33",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Очередь заказов продвинулась.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 349,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.34",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Пропустить оставшиеся заказы → вечер",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 351,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.35",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Смена завершена.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 354,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.36",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Все дни завершены. Выберите день для нового теста.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 362,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.37",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Засчитать ночные задачи",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 373,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.38",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Ночные задачи засчитаны. Теперь можно лечь спать.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 377,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.39",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "следующий день",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 380,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.40",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "финал",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 380,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.41",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Пропустить ночь → {next}",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 381,
+    "interp": true
+  },
+  {
+    "id": "ADMIN.42",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Быстро расчистить снег",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 416,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.43",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Расчищено сугробов: {count}.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 420,
+    "interp": true
+  },
+  {
+    "id": "ADMIN.44",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Нет доступных сугробов. Проверьте задачи утра или выйдите во двор.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 420,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.45",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Быстро нарубить одно полено",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 422,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.46",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Полено добавлено в запас.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 426,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.47",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Колода недоступна, лапы полны или нужно прочитать записку.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 426,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.48",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Тепло −10",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 431,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.49",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Тепло уменьшено.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 434,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.50",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Тепло +10",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 436,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.51",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Тепло увеличено.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 439,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.52",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "PS1-эффект: вкл ({psx.TargetHeight}p)  [F9]",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 448,
+    "interp": true
+  },
+  {
+    "id": "ADMIN.53",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "PS1-эффект: выкл  [F9]",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 449,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.54",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Эффект включён.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 453,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.55",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Эффект выключен.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 453,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.56",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Сменить разрешение кадра",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 456,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.57",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Кадр: {psx.TargetHeight} строк.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 459,
+    "interp": true
+  },
+  {
+    "id": "ADMIN.58",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Кадр: 4:3 с полями",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 463,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.59",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Кадр: во весь экран",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 464,
+    "interp": false
+  },
+  {
+    "id": "ADMIN.60",
+    "kind": "ADMIN",
+    "note": "",
+    "group": "",
+    "text": "Формат кадра изменён.",
+    "file": "Assets/Game/Scripts/UI/AdminPanel.cs",
+    "line": 470,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV1.01",
+    "kind": "диалог",
+    "note": "шапка",
+    "group": "kotov_day1",
+    "text": "[18:00. Три тихих стука.]",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 24,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV1.02",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "kotov_day1",
+    "text": "КОТОВ",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 25,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV1.03",
+    "kind": "диалог",
+    "note": "реплика: КОТОВ",
+    "group": "kotov_day1",
+    "text": "Вечер добрый, Рыжиков. Вам письмо.",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 25,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV1.04",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "kotov_day1",
+    "text": "Откуда он меня знает? Я его впервые вижу...",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 27,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV1.05",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "kotov_day1",
+    "text": "Взять открытку",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 28,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV1.06",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "kotov_day1",
+    "text": "«Заходите, погрейтесь»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 28,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV1.07",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "kotov_day1",
+    "text": "«Нельзя мне. Работы много.»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 29,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV1.08",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "kotov_day1",
+    "text": "Отвести взгляд",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 32,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV1.09",
+    "kind": "диалог",
+    "note": "реплика: КОТОВ · вариант: печь растоплена",
+    "group": "kotov_day1",
+    "text": "КОТОВ",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 32,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV1.10",
+    "kind": "диалог",
+    "note": "реплика: КОТОВ · вариант: печь не растоплена",
+    "group": "kotov_day1",
+    "text": "Хорошо у тебя печь дышит.",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 32,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV1.11",
+    "kind": "диалог",
+    "note": "мысль",
+    "group": "kotov_day1",
+    "text": "Холодно у тебя. Перевал этого не любит.",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 33,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV2.01",
+    "kind": "диалог",
+    "note": "шапка",
+    "group": "kotov_day2",
+    "text": "[18:00. Три тихих стука.]",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 39,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV2.02",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "kotov_day2",
+    "text": "КОТОВ",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 40,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV2.03",
+    "kind": "диалог",
+    "note": "реплика: КОТОВ",
+    "group": "kotov_day2",
+    "text": "Тяжёлый сегодня снег.",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 40,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV2.04",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "kotov_day2",
+    "text": "«Вы откуда идёте?»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 42,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV2.05",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "kotov_day2",
+    "text": "«Сверху. Откуда ж ещё? Там, на перевале, снег ещё тяжелее.»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 42,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV2.06",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "kotov_day2",
+    "text": "Сверху? Но перевал же замело...",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 43,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV2.07",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "kotov_day2",
+    "text": "«Кто вы?»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 43,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV2.08",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "kotov_day2",
+    "text": "«Котов. Почтальон. И не смотрите так, я не привидение.»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 44,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV2.09",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "kotov_day2",
+    "text": "Взять письмо",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 47,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV2.10",
+    "kind": "диалог",
+    "note": "реплика: КОТОВ · вариант: задачи утра выполнены",
+    "group": "kotov_day2",
+    "text": "КОТОВ",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 47,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV2.11",
+    "kind": "диалог",
+    "note": "реплика: КОТОВ · вариант: задачи утра не выполнены",
+    "group": "kotov_day2",
+    "text": "Вижу, чистишь снег. Молодец.",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 47,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV3.01",
+    "kind": "диалог",
+    "note": "шапка",
+    "group": "kotov_day3",
+    "text": "[18:00. Три чётких стука.]",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 53,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV3.02",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "kotov_day3",
+    "text": "КОТОВ",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 54,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV3.03",
+    "kind": "диалог",
+    "note": "реплика: КОТОВ",
+    "group": "kotov_day3",
+    "text": "Громко сегодня.",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 54,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV3.04",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "kotov_day3",
+    "text": "«Вам не холодно?»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 56,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV3.05",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "kotov_day3",
+    "text": "«Уже нет»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 56,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV3.06",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "kotov_day3",
+    "text": "Взять письмо",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 57,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV3.07",
+    "kind": "диалог",
+    "note": "мысль",
+    "group": "kotov_day3",
+    "text": "На нём ни снежинки.",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 58,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV3.08",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "kotov_day3",
+    "text": "КОТОВ",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 59,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV3.09",
+    "kind": "диалог",
+    "note": "реплика: КОТОВ",
+    "group": "kotov_day3",
+    "text": "Дрова есть?",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 59,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV3.10",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "kotov_day3",
+    "text": "Кивнуть",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 61,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV3.11",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "kotov_day3",
+    "text": "«Хорошо. Ночь длинная»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 61,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV3.12",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "kotov_day3",
+    "text": "«Мало»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 62,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV3.13",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "kotov_day3",
+    "text": "«Успеешь. Огонь подождёт, если попросить»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 62,
+    "interp": false
+  },
+  {
+    "id": "D.GAZE.01",
+    "kind": "реплика: КОТОВ",
+    "note": "вариант: день 1",
+    "group": "gaze",
+    "text": "Завтра снег тяжелее будет.",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 70,
+    "interp": false
+  },
+  {
+    "id": "D.GAZE.02",
+    "kind": "реплика: КОТОВ",
+    "note": "вариант: день 2",
+    "group": "gaze",
+    "text": "Ты смотришь. Многие отворачиваются.",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 71,
+    "interp": false
+  },
+  {
+    "id": "D.GAZE.03",
+    "kind": "реплика: КОТОВ",
+    "note": "вариант: день 3",
+    "group": "gaze",
+    "text": "У сосны лежит чужое. Вернуть бы.",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 72,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA1.02",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "kotleta_greeting",
+    "text": "КОТЛЕТА",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 82,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA1.03",
+    "kind": "диалог",
+    "note": "реплика: КОТЛЕТА",
+    "group": "kotleta_greeting",
+    "text": "«О. Живой смотритель. 80л бензина, малой. И кофе».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 82,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA1.04",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "kotleta_greeting",
+    "text": "КОТЛЕТА",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 83,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA1.05",
+    "kind": "диалог",
+    "note": "реплика: КОТЛЕТА",
+    "group": "kotleta_greeting",
+    "text": "«Ну и мороз у вас. В кабине печка орёт, а толку...»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 83,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA1.06",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "kotleta_greeting",
+    "text": "«Внутри теплее»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 85,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA1.07",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "kotleta_greeting",
+    "text": "«Чую. От двери печкой пахнет»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 85,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA1.08",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "kotleta_greeting",
+    "text": "Кивнуть",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 86,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA1.09",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "kotleta_greeting",
+    "text": "«Немногословный ты...»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 86,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA2.01",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "kotleta_fuel",
+    "text": "КОТЛЕТА",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 93,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA2.02",
+    "kind": "диалог",
+    "note": "реплика: КОТЛЕТА · вариант: недолив",
+    "group": "kotleta_fuel",
+    "text": "«Маловато, малой. Давай доливай».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 93,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA2.03",
+    "kind": "диалог",
+    "note": "реплика: КОТЛЕТА · вариант: налито в допуске",
+    "group": "kotleta_fuel",
+    "text": "«Сойдёт».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 94,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA2.04",
+    "kind": "диалог",
+    "note": "реплика: КОТЛЕТА · вариант: полный бак",
+    "group": "kotleta_fuel",
+    "text": "«Вот теперь хорошо. Спасибо».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 95,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA2.05",
+    "kind": "диалог",
+    "note": "реплика: КОТЛЕТА · вариант: перелив",
+    "group": "kotleta_fuel",
+    "text": "«Малой, у меня бак, а не озеро».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 96,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA3.01",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "kotleta_coffee",
+    "text": "КОТЛЕТА",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 103,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA3.02",
+    "kind": "диалог",
+    "note": "реплика: КОТЛЕТА · вариант: кофе ещё горячий",
+    "group": "kotleta_coffee",
+    "text": "«Вот это я понимаю».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 103,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA3.03",
+    "kind": "диалог",
+    "note": "реплика: КОТЛЕТА · вариант: кофе остыл",
+    "group": "kotleta_coffee",
+    "text": "«Печку покорми, голодная она у тебя».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 103,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA4.01",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "kotleta_farewell",
+    "text": "КОТЛЕТА",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 110,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA4.02",
+    "kind": "диалог",
+    "note": "реплика: КОТЛЕТА",
+    "group": "kotleta_farewell",
+    "text": "«Пойду на горы гляну. Столько лет мимо езжу, а ни разу не остановился. Всё дела, дела...».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 110,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA4.03",
+    "kind": "диалог",
+    "note": "мысль",
+    "group": "kotleta_farewell",
+    "text": "[Через окно видно: у сосны он снимает перчатку и трогает кору голой лапой.]",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 111,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA4.04",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "kotleta_farewell",
+    "text": "Посмотреть на лапу",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 112,
+    "interp": false
+  },
+  {
+    "id": "D.KOTLETA4.05",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "kotleta_farewell",
+    "text": "Отвести взгляд",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 113,
+    "interp": false
+  },
+  {
+    "id": "D.COURIER1.01",
+    "kind": "диалог",
+    "note": "шапка",
+    "group": "courier_greeting",
+    "text": "[Курьер ВБ — колонка №1]",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 121,
+    "interp": false
+  },
+  {
+    "id": "D.COURIER1.02",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "courier_greeting",
+    "text": "КУРЬЕР",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 122,
+    "interp": false
+  },
+  {
+    "id": "D.COURIER1.03",
+    "kind": "диалог",
+    "note": "реплика: КУРЬЕР",
+    "group": "courier_greeting",
+    "text": "«Слушай, шеф, где тут ПВЗ? Навигатор сюда тычет. \"Отделение связи «Перевал»\"».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 122,
+    "interp": false
+  },
+  {
+    "id": "D.COURIER1.04",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "courier_greeting",
+    "text": "«Тут заправка»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 124,
+    "interp": false
+  },
+  {
+    "id": "D.COURIER1.05",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "courier_greeting",
+    "text": "«Да вижу! Какое уж отделение, заправка да сосны»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 124,
+    "interp": false
+  },
+  {
+    "id": "D.COURIER1.06",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "courier_greeting",
+    "text": "«Почты нет»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 125,
+    "interp": false
+  },
+  {
+    "id": "D.COURIER1.07",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "courier_greeting",
+    "text": "«Нету? Вот перевал проклятый. Всегда через него езжу — и всегда что-нибудь не так»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 125,
+    "interp": false
+  },
+  {
+    "id": "D.COURIER1.08",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "courier_greeting",
+    "text": "Перевал-то ни при чём. Просто отделение закрыли ещё в прошлом году",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 126,
+    "interp": false
+  },
+  {
+    "id": "D.COURIER1.09",
+    "kind": "диалог",
+    "note": "реплика: КУРЬЕР",
+    "group": "courier_greeting",
+    "text": "КУРЬЕР",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 126,
+    "interp": false
+  },
+  {
+    "id": "D.COURIER2.01",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "courier_fuel",
+    "text": "КУРЬЕР",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 133,
+    "interp": false
+  },
+  {
+    "id": "D.COURIER2.02",
+    "kind": "диалог",
+    "note": "реплика: КУРЬЕР · вариант: недолив",
+    "group": "courier_fuel",
+    "text": "«Маловато будет. Давай доливай, шеф».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 133,
+    "interp": false
+  },
+  {
+    "id": "D.COURIER2.03",
+    "kind": "диалог",
+    "note": "реплика: КУРЬЕР · вариант: налито в допуске",
+    "group": "courier_fuel",
+    "text": "«Не полный бак, но доеду. Погнал».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 134,
+    "interp": false
+  },
+  {
+    "id": "D.COURIER2.04",
+    "kind": "диалог",
+    "note": "реплика: КУРЬЕР · вариант: полный бак",
+    "group": "courier_fuel",
+    "text": "«Полный бак — полный вперёд. Спасибо».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 135,
+    "interp": false
+  },
+  {
+    "id": "D.COURIER2.05",
+    "kind": "диалог",
+    "note": "реплика: КУРЬЕР · вариант: перелив",
+    "group": "courier_fuel",
+    "text": "«Шеф, у меня бак не резиновый».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 136,
+    "interp": false
+  },
+  {
+    "id": "D.COURIER3.01",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "courier_farewell",
+    "text": "КУРЬЕР",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 143,
+    "interp": false
+  },
+  {
+    "id": "D.COURIER3.02",
+    "kind": "диалог",
+    "note": "реплика: КУРЬЕР",
+    "group": "courier_farewell",
+    "text": "«О, почтовый ящик. Может здесь оставить? Шучу».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 143,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA1.02",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "danila_greeting",
+    "text": "ДАНИЛА",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 152,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA1.03",
+    "kind": "диалог",
+    "note": "реплика: ДАНИЛА",
+    "group": "danila_greeting",
+    "text": "«Слышь, братан, заправь двадцатку. И сигарет дай, какие есть».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 152,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA2.01",
+    "kind": "диалог",
+    "note": "шапка",
+    "group": "danila_legend",
+    "text": "[Выходит, закуривает, смотрит на сосну.]",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 158,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA2.02",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "danila_legend",
+    "text": "ДАНИЛА",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 159,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA2.03",
+    "kind": "диалог",
+    "note": "реплика: ДАНИЛА",
+    "group": "danila_legend",
+    "text": "«Дед мой рассказывал, тут раньше почтовая станция стояла. Почтальон ходил чудной, письма в любую пургу носил. Брешут старики или было такое?»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 159,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA2.04",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "danila_legend",
+    "text": "«Не слыхал»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 161,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA2.05",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "danila_legend",
+    "text": "«Вот и я думаю, брешут. Хотя дед врать не любил»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 161,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA2.06",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "danila_legend",
+    "text": "«Может, и было»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 162,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA2.07",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "danila_legend",
+    "text": "«Дед говорил, его в шесть вечера тут ждали. Как по часам»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 162,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA2.08",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "danila_legend",
+    "text": "«Он и ко мне приходит. В шесть»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 163,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA2.09",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "danila_legend",
+    "text": "(пауза) «Погоди, ты серьёзно? А я думал брешут»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 163,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA2.10",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "danila_legend",
+    "text": "ДАНИЛА",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 164,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA2.11",
+    "kind": "диалог",
+    "note": "реплика: ДАНИЛА",
+    "group": "danila_legend",
+    "text": "«Дед его по фамилии помнил. А я забыл. Ладно, бывай».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 164,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA3.01",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "danila_fuel",
+    "text": "ДАНИЛА",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 171,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA3.02",
+    "kind": "диалог",
+    "note": "реплика: ДАНИЛА · вариант: недолив",
+    "group": "danila_fuel",
+    "text": "«Братан, маловато. Я ж не на велосипеде. Давай ещё».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 171,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA3.03",
+    "kind": "диалог",
+    "note": "реплика: ДАНИЛА · вариант: налито в допуске",
+    "group": "danila_fuel",
+    "text": "«Не полный, но сойдёт. Ладно, спасибо».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 172,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA3.04",
+    "kind": "диалог",
+    "note": "реплика: ДАНИЛА · вариант: полный бак",
+    "group": "danila_fuel",
+    "text": "«Чётко. Спасибо, братан».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 173,
+    "interp": false
+  },
+  {
+    "id": "D.DANILA3.05",
+    "kind": "диалог",
+    "note": "реплика: ДАНИЛА · вариант: перелив",
+    "group": "danila_fuel",
+    "text": "«Братан, я двадцать просил, а ты мне как фуре залил».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 174,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP1.01",
+    "kind": "диалог",
+    "note": "шапка",
+    "group": "pickup_arrival",
+    "text": "[Из пурги проступают фары. Красный пикап встаёт у колонок, мотор глохнет.]",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 182,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP1.02",
+    "kind": "диалог",
+    "note": "мысль",
+    "group": "pickup_arrival",
+    "text": "[Серый полосатый кот, иней на усах, лёгкая куртка, его трясёт.]",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 183,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP1.03",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "pickup_arrival",
+    "text": "ВОДИТЕЛЬ",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 184,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP1.04",
+    "kind": "диалог",
+    "note": "реплика: ВОДИТЕЛЬ",
+    "group": "pickup_arrival",
+    "text": "«Д-добрый... Думал, не доеду. Свет увидел и сразу повернул».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 184,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP1.05",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "pickup_arrival",
+    "text": "ВОДИТЕЛЬ",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 185,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP1.06",
+    "kind": "диалог",
+    "note": "реплика: ВОДИТЕЛЬ",
+    "group": "pickup_arrival",
+    "text": "«Мне бы канистру бензина про запас. И грелку. Лап не чувствую».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 185,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP2.01",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "pickup_stove",
+    "text": "«Погрейтесь у печи»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 193,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP2.02",
+    "kind": "диалог",
+    "note": "ответ · вариант: тепло ≥ 50%",
+    "group": "pickup_stove",
+    "text": "«...Вот. Теперь живой».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 195,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP2.03",
+    "kind": "диалог",
+    "note": "ответ · вариант: тепло < 50%",
+    "group": "pickup_stove",
+    "text": "«Тут тоже не жарко...». (Подкиньте полено в печь.)",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 196,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP3.01",
+    "kind": "диалог",
+    "note": "шапка",
+    "group": "pickup_payment",
+    "text": "Оплата:",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 203,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP3.02",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "pickup_payment",
+    "text": "Взять деньги",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 205,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP3.03",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "pickup_payment",
+    "text": "«Вот. Спасибо»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 205,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP3.04",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "pickup_payment",
+    "text": "«Грелку оставьте»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 206,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP3.05",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "pickup_payment",
+    "text": "«Правда? Спасибо, что не бросил в такую метель...»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 206,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP4.01",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "pickup_farewell",
+    "text": "ВОДИТЕЛЬ",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 213,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP4.02",
+    "kind": "диалог",
+    "note": "реплика: ВОДИТЕЛЬ",
+    "group": "pickup_farewell",
+    "text": "«А ты как будто ждал. У колонок».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 213,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP4.03",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "pickup_farewell",
+    "text": "«Радио подсказало»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 215,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP4.04",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "pickup_farewell",
+    "text": "(неуверенно смеётся) «Хорошее у вас радио»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 215,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP4.05",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "pickup_farewell",
+    "text": "Промолчать",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 216,
+    "interp": false
+  },
+  {
+    "id": "D.PICKUP4.06",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "pickup_farewell",
+    "text": "[Кивает, уезжает]",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 216,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT1.02",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "night1_radio",
+    "text": "РАДИО",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 225,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT1.03",
+    "kind": "диалог",
+    "note": "реплика: РАДИО",
+    "group": "night1_radio",
+    "text": "«Слушай метель...»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 225,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT1.04",
+    "kind": "диалог",
+    "note": "мысль",
+    "group": "night1_radio",
+    "text": "Хвост Рыжикова дёргается, он подкручивает громкость. Показалось.",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 226,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT1.06",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "night1_radio",
+    "text": "Пора в постель",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 228,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT2.02",
+    "kind": "диалог",
+    "note": "плашка",
+    "group": "night2_radio",
+    "text": "РАДИО",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 235,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT2.03",
+    "kind": "диалог",
+    "note": "реплика: РАДИО",
+    "group": "night2_radio",
+    "text": "«...Красный пикап... на... помоги ему...»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 235,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT2.04",
+    "kind": "диалог",
+    "note": "мысль",
+    "group": "night2_radio",
+    "text": "[Помехи, щелчок, радио гаснет.] Я его выключал. Точно выключал. Или нет?",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 236,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT2.05",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "night2_radio",
+    "text": "Подкрутить ручку настройки",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 238,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT2.06",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "night2_radio",
+    "text": "[Помехи становятся громче. Голос на секунду прорывается: «...помоги...», потом шкала гаснет.]",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 238,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT2.07",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "night2_radio",
+    "text": "Выключить радио",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 239,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT3A.01",
+    "kind": "диалог",
+    "note": "шапка",
+    "group": "night3_silhouette",
+    "text": "[Дверь закрылась. Через окно у сосны виден тёмный высокий силуэт.]",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 245,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT3A.02",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "night3_silhouette",
+    "text": "Отвести взгляд и посмотреть снова",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 247,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT3A.03",
+    "kind": "диалог",
+    "note": "ответ",
+    "group": "night3_silhouette",
+    "text": "[Его нет.]",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 247,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT3A.04",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "night3_silhouette",
+    "text": "Выйти во двор",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 248,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT3B.01",
+    "kind": "диалог",
+    "note": "шапка",
+    "group": "night3_footprints",
+    "text": "[Снаружи фонарь раскачивается, ветер выдул рыхлый снег, и над настом выступают большие старые следы: от стоянки грузовика к сосне. Между корнями из сугроба торчит кожаный манжет. Там, где стоял силуэт, снег гладкий.]",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 254,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT3B.02",
+    "kind": "диалог",
+    "note": "мысль",
+    "group": "night3_footprints",
+    "text": "Тут кто-то стоял. А снег ровный.",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 255,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT3B.03",
+    "kind": "диалог",
+    "note": "мысль · вариант: заметил голую лапу",
+    "group": "night3_footprints",
+    "text": "Котлетина.",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 258,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT3B.04",
+    "kind": "диалог",
+    "note": "выбор игрока · вариант: заметил голую лапу",
+    "group": "night3_footprints",
+    "text": "Вернуться",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 260,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT3C.01",
+    "kind": "диалог",
+    "note": "шапка · вариант: заметил голую лапу",
+    "group": "night3_end",
+    "text": "[Ночью ветер бьёт в окна, печь гудит. Рыжиков открывает блокнот. На завтрашнем, ещё пустом листе «Смены» уже есть строка карандашом, и её писал не он:]",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 266,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT3C.02",
+    "kind": "диалог",
+    "note": "мысль · вариант: перчатка уже взята",
+    "group": "night3_end",
+    "text": "«Вернуть чужое».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 267,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT3C.03",
+    "kind": "диалог",
+    "note": "мысль · вариант: перчатка ещё не взята",
+    "group": "night3_end",
+    "text": "«У сосны лежит чужое».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 267,
+    "interp": false
+  },
+  {
+    "id": "D.NIGHT3C.04",
+    "kind": "диалог",
+    "note": "выбор игрока · вариант: заметил голую лапу",
+    "group": "night3_end",
+    "text": "Закрыть блокнот",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 268,
+    "interp": false
+  },
+  {
+    "id": "D.FINAL.01",
+    "kind": "диалог",
+    "note": "шапка · вариант: заметил голую лапу",
+    "group": "slice_end",
+    "text": "[Затемнение.]",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 274,
+    "interp": false
+  },
+  {
+    "id": "D.FINAL.02",
+    "kind": "диалог",
+    "note": "мысль · вариант: заметил голую лапу",
+    "group": "slice_end",
+    "text": "«Перевал помнит. Продолжение следует».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 275,
+    "interp": false
+  },
+  {
+    "id": "D.FINAL.03",
+    "kind": "диалог",
+    "note": "выбор игрока · вариант: заметил голую лапу",
+    "group": "slice_end",
+    "text": "Продолжить",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 276,
+    "interp": false
+  },
+  {
+    "id": "D.REG1.01",
+    "kind": "диалог",
+    "note": "шапка · вариант: заметил голую лапу",
+    "group": "regular_greeting",
+    "text": "[Посетитель у колонки]",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 288,
+    "interp": false
+  },
+  {
+    "id": "D.REG1.02",
+    "kind": "диалог",
+    "note": "плашка · вариант: заметил голую лапу",
+    "group": "regular_greeting",
+    "text": "ПОСЕТИТЕЛЬ",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 289,
+    "interp": false
+  },
+  {
+    "id": "D.REG1.03",
+    "kind": "диалог",
+    "note": "реплика: ПОСЕТИТЕЛЬ · вариант: заметил голую лапу",
+    "group": "regular_greeting",
+    "text": "«{liters:0} литров, пожалуйста».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 289,
+    "interp": true
+  },
+  {
+    "id": "D.REG2.01",
+    "kind": "диалог",
+    "note": "реплика: ПОСЕТИТЕЛЬ · вариант: недолив",
+    "group": "regular_result",
+    "text": "«Маловато. Давай начнём заправку заново».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 298,
+    "interp": false
+  },
+  {
+    "id": "D.REG2.02",
+    "kind": "диалог",
+    "note": "реплика: ПОСЕТИТЕЛЬ · вариант: налито в допуске",
+    "group": "regular_result",
+    "text": "«Не полный бак, но нормально».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 299,
+    "interp": false
+  },
+  {
+    "id": "D.REG2.03",
+    "kind": "диалог",
+    "note": "реплика: ПОСЕТИТЕЛЬ · вариант: полный бак",
+    "group": "regular_result",
+    "text": "«Хорошо заправили. Спасибо».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 300,
+    "interp": false
+  },
+  {
+    "id": "D.REG2.04",
+    "kind": "диалог",
+    "note": "реплика: ПОСЕТИТЕЛЬ · вариант: перелив",
+    "group": "regular_result",
+    "text": "«У меня бак, а не озеро. Следите за объёмом».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 301,
+    "interp": false
+  },
+  {
+    "id": "D.REG3.01",
+    "kind": "диалог",
+    "note": "реплика: ПОСЕТИТЕЛЬ",
+    "group": "too_slow",
+    "text": "«Шеф, у меня слот горит». (Без последствий.)",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 309,
+    "interp": false
+  },
+  {
+    "id": "DUI.01",
+    "kind": "служебное",
+    "note": "",
+    "group": "Диалог",
+    "text": "ВАШ ОТВЕТ",
+    "file": "Assets/Game/Scripts/Dialogue/DialogueManager.cs",
+    "line": 24,
+    "interp": false
+  },
+  {
+    "id": "DUI.02",
+    "kind": "служебное",
+    "note": "",
+    "group": "Диалог",
+    "text": "1–{visibleChoices.Count} — ответить  ·  стрелки + E — выбрать",
+    "file": "Assets/Game/Scripts/Dialogue/DialogueManager.cs",
+    "line": 527,
+    "interp": false
+  },
+  {
+    "id": "DUI.03",
+    "kind": "служебное",
+    "note": "",
+    "group": "Диалог",
+    "text": "1 — ответить",
+    "file": "Assets/Game/Scripts/Dialogue/DialogueManager.cs",
+    "line": 528,
+    "interp": false
+  },
+  {
+    "id": "DUI.04",
+    "kind": "служебное",
+    "note": "шапка диалога-подсказки в магазине",
+    "group": "Диалог",
+    "text": "[Магазин]",
+    "file": "Assets/Game/Scripts/Service/ServiceDirector.cs",
+    "line": 477,
+    "interp": false
+  },
+  {
+    "id": "D.GAZE.04",
+    "kind": "диалог",
+    "note": "выбор игрока · вариант: день 1",
+    "group": "gaze",
+    "text": "Взять открытку",
+    "file": "Assets/Game/Scripts/Story/KotovVisit.cs",
+    "line": 261,
+    "interp": false
+  },
+  {
+    "id": "D.GAZE.05",
+    "kind": "диалог",
+    "note": "выбор игрока · вариант: день 2 и 3",
+    "group": "gaze",
+    "text": "Взять письмо",
+    "file": "Assets/Game/Scripts/Story/KotovVisit.cs",
+    "line": 261,
+    "interp": false
+  },
+  {
+    "id": "D.KEEPER.01",
+    "kind": "диалог",
+    "note": "шапка",
+    "group": "keeper_note",
+    "text": "Записка предыдущего смотрителя:",
+    "file": "Assets/Game/Scripts/Story/Day1Interactables.cs",
+    "line": 32,
+    "interp": false
+  },
+  {
+    "id": "D.KEEPER.02",
+    "kind": "диалог",
+    "note": "мысль",
+    "group": "keeper_note",
+    "text": "«Корми печь, руби дрова во дворе, держи дорожки чистыми. Перевал не прощает холода».",
+    "file": "Assets/Game/Scripts/Story/Day1Interactables.cs",
+    "line": 33,
+    "interp": false
+  },
+  {
+    "id": "D.KEEPER.03",
+    "kind": "диалог",
+    "note": "мысль",
+    "group": "keeper_note",
+    "text": "«Лопата висит на стене в магазине. Возьми её и расчисти сугроб у входа - за ночь снова намело».",
+    "file": "Assets/Game/Scripts/Story/Day1Interactables.cs",
+    "line": 34,
+    "interp": false
+  },
+  {
+    "id": "D.KEEPER.04",
+    "kind": "диалог",
+    "note": "мысль · курсив",
+    "group": "keeper_note",
+    "text": "«Перевал не прощает холода». Ободряюще.",
+    "file": "Assets/Game/Scripts/Story/Day1Interactables.cs",
+    "line": 35,
+    "interp": false
+  },
+  {
+    "id": "D.KEEPER.05",
+    "kind": "диалог",
+    "note": "выбор игрока",
+    "group": "keeper_note",
+    "text": "Убрать записку",
+    "file": "Assets/Game/Scripts/Story/Day1Interactables.cs",
+    "line": 36,
+    "interp": false
+  },
+  {
+    "id": "ITEM.01",
+    "kind": "письмо",
+    "note": "",
+    "group": "Письма",
+    "text": "Спасибо, что согласился приехать, Рыжиков.",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 12,
+    "interp": false
+  },
+  {
+    "id": "ITEM.02",
+    "kind": "письмо",
+    "note": "",
+    "group": "Письма",
+    "text": "Молодец, что чистишь снег и держишь огонь. Но помни: правда открывается тому, кто умеет смотреть.",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 13,
+    "interp": false
+  },
+  {
+    "id": "ITEM.03",
+    "kind": "письмо",
+    "note": "",
+    "group": "Письма",
+    "text": "Сегодня ветер будет выть особенно сильно. Запаси дрова, не дай огню погаснуть.",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 14,
+    "interp": false
+  },
+  {
+    "id": "ITEM.04",
+    "kind": "подпись",
+    "note": "строка под письмом в инвентаре",
+    "group": "Письма",
+    "text": "Открытка с заснеженными пиками, без марки.",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 19,
+    "interp": false
+  },
+  {
+    "id": "ITEM.05",
+    "kind": "подпись",
+    "note": "строка под письмом в инвентаре",
+    "group": "Письма",
+    "text": "Конверт без марки, бледный штемпель «Перевальное п/о», дата стёрта.",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 20,
+    "interp": false
+  },
+  {
+    "id": "ITEM.06",
+    "kind": "подпись",
+    "note": "строка под письмом в инвентаре",
+    "group": "Письма",
+    "text": "Серый конверт, сухой, хотя на улице метель.",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 21,
+    "interp": false
+  },
+  {
+    "id": "ITEM.07",
+    "kind": "приписка",
+    "note": "нечёткое письмо, курсив в конце",
+    "group": "Письма",
+    "text": "\\n<i>Часть текста в инее. Можно отогреть у печи (тепло от 60%).</i>",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 85,
+    "interp": false
+  },
+  {
+    "id": "ITEM.08",
+    "kind": "товар",
+    "note": "",
+    "group": "Товары",
+    "text": "Кофе",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 125,
+    "interp": false
+  },
+  {
+    "id": "ITEM.09",
+    "kind": "товар",
+    "note": "",
+    "group": "Товары",
+    "text": "кофе",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 125,
+    "interp": false
+  },
+  {
+    "id": "ITEM.10",
+    "kind": "товар",
+    "note": "",
+    "group": "Товары",
+    "text": "Чай",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 126,
+    "interp": false
+  },
+  {
+    "id": "ITEM.11",
+    "kind": "товар",
+    "note": "",
+    "group": "Товары",
+    "text": "чай",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 126,
+    "interp": false
+  },
+  {
+    "id": "ITEM.12",
+    "kind": "товар",
+    "note": "",
+    "group": "Товары",
+    "text": "Печенье",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 127,
+    "interp": false
+  },
+  {
+    "id": "ITEM.13",
+    "kind": "товар",
+    "note": "",
+    "group": "Товары",
+    "text": "печенье",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 127,
+    "interp": false
+  },
+  {
+    "id": "ITEM.14",
+    "kind": "товар",
+    "note": "",
+    "group": "Товары",
+    "text": "Сигареты",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 128,
+    "interp": false
+  },
+  {
+    "id": "ITEM.15",
+    "kind": "товар",
+    "note": "",
+    "group": "Товары",
+    "text": "сигареты",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 128,
+    "interp": false
+  },
+  {
+    "id": "ITEM.16",
+    "kind": "товар",
+    "note": "",
+    "group": "Товары",
+    "text": "Канистра",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 129,
+    "interp": false
+  },
+  {
+    "id": "ITEM.17",
+    "kind": "товар",
+    "note": "",
+    "group": "Товары",
+    "text": "канистру",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 129,
+    "interp": false
+  },
+  {
+    "id": "ITEM.18",
+    "kind": "товар",
+    "note": "",
+    "group": "Товары",
+    "text": "Грелка",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 130,
+    "interp": false
+  },
+  {
+    "id": "ITEM.19",
+    "kind": "товар",
+    "note": "",
+    "group": "Товары",
+    "text": "грелку",
+    "file": "Assets/Game/Scripts/Story/Letters.cs",
+    "line": 130,
+    "interp": false
+  },
+  {
+    "id": "TASK.01",
+    "kind": "задача",
+    "note": "",
+    "group": "",
+    "text": "Прочитать записку",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 64,
+    "interp": false
+  },
+  {
+    "id": "TASK.02",
+    "kind": "задача",
+    "note": "",
+    "group": "",
+    "text": "Нарубить поленья",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 65,
+    "interp": false
+  },
+  {
+    "id": "TASK.03",
+    "kind": "задача",
+    "note": "",
+    "group": "",
+    "text": "Растопить печь",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 66,
+    "interp": false
+  },
+  {
+    "id": "TASK.04",
+    "kind": "задача",
+    "note": "",
+    "group": "",
+    "text": "Расчистить вход",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 67,
+    "interp": false
+  },
+  {
+    "id": "TASK.05",
+    "kind": "задача",
+    "note": "",
+    "group": "",
+    "text": "Нарубить поленья",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 72,
+    "interp": false
+  },
+  {
+    "id": "TASK.06",
+    "kind": "задача",
+    "note": "",
+    "group": "",
+    "text": "Растопить печь",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 73,
+    "interp": false
+  },
+  {
+    "id": "TASK.07",
+    "kind": "задача",
+    "note": "",
+    "group": "",
+    "text": "Расчистить колонку",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 74,
+    "interp": false
+  },
+  {
+    "id": "TASK.08",
+    "kind": "задача",
+    "note": "",
+    "group": "",
+    "text": "Расчистить двор",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 79,
+    "interp": false
+  },
+  {
+    "id": "TASK.09",
+    "kind": "задача",
+    "note": "",
+    "group": "",
+    "text": "Наполнить дровник",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 80,
+    "interp": false
+  },
+  {
+    "id": "TASK.10",
+    "kind": "задача",
+    "note": "",
+    "group": "",
+    "text": "Держать тепло",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 81,
+    "interp": false
+  },
+  {
+    "id": "TASK.11",
+    "kind": "задача",
+    "note": "",
+    "group": "",
+    "text": "Послушать радио",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 86,
+    "interp": false
+  },
+  {
+    "id": "TASK.12",
+    "kind": "задача",
+    "note": "",
+    "group": "",
+    "text": "Послушать радио",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 91,
+    "interp": false
+  },
+  {
+    "id": "TASK.13",
+    "kind": "имя гостя",
+    "note": "",
+    "group": "",
+    "text": "Легковушка",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 107,
+    "interp": false
+  },
+  {
+    "id": "TASK.14",
+    "kind": "имя гостя",
+    "note": "",
+    "group": "",
+    "text": "Микроавтобус",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 108,
+    "interp": false
+  },
+  {
+    "id": "TASK.15",
+    "kind": "имя гостя",
+    "note": "",
+    "group": "",
+    "text": "Дядя Котлета",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 112,
+    "interp": false
+  },
+  {
+    "id": "TASK.16",
+    "kind": "имя гостя",
+    "note": "",
+    "group": "",
+    "text": "Каблучок",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 125,
+    "interp": false
+  },
+  {
+    "id": "TASK.17",
+    "kind": "имя гостя",
+    "note": "",
+    "group": "",
+    "text": "Внедорожник",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 126,
+    "interp": false
+  },
+  {
+    "id": "TASK.18",
+    "kind": "имя гостя",
+    "note": "",
+    "group": "",
+    "text": "Курьер ВБ",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 130,
+    "interp": false
+  },
+  {
+    "id": "TASK.19",
+    "kind": "имя гостя",
+    "note": "",
+    "group": "",
+    "text": "Фургон",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 143,
+    "interp": false
+  },
+  {
+    "id": "TASK.20",
+    "kind": "имя гостя",
+    "note": "",
+    "group": "",
+    "text": "Старый седан",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 144,
+    "interp": false
+  },
+  {
+    "id": "TASK.21",
+    "kind": "имя гостя",
+    "note": "",
+    "group": "",
+    "text": "Данила",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 149,
+    "interp": false
+  },
+  {
+    "id": "TASK.22",
+    "kind": "имя гостя",
+    "note": "",
+    "group": "",
+    "text": "Красный пикап",
+    "file": "Assets/Game/Scripts/Story/DayPlans.cs",
+    "line": 150,
+    "interp": false
+  },
+  {
+    "id": "NOTES.01",
+    "kind": "заметка",
+    "note": "",
+    "group": "Наблюдения и журнал",
+    "text": "Котлета уехал в одной перчатке.",
+    "file": "Assets/Game/Scripts/Story/GameState.cs",
+    "line": 97,
+    "interp": false
+  },
+  {
+    "id": "NOTES.02",
+    "kind": "заметка",
+    "note": "",
+    "group": "Наблюдения и журнал",
+    "text": "Красному пикапу помогли: канистра и грелка.",
+    "file": "Assets/Game/Scripts/Story/GameState.cs",
+    "line": 112,
+    "interp": false
+  },
+  {
+    "id": "NOTES.03",
+    "kind": "заметка",
+    "note": "",
+    "group": "Наблюдения и журнал",
+    "text": "Взял лопату в магазине. Теперь можно расчистить сугробы.",
+    "file": "Assets/Game/Scripts/Story/GameState.cs",
+    "line": 138,
+    "interp": false
+  },
+  {
+    "id": "NOTES.04",
+    "kind": "заметка",
+    "note": "",
+    "group": "Наблюдения и журнал",
+    "text": "Записка смотрителя: «Перевал не прощает холода». Лопата висит на стене в магазине - взять её и расчистить сугроб у входа.",
+    "file": "Assets/Game/Scripts/Story/Day1Interactables.cs",
+    "line": 68,
+    "interp": false
+  },
+  {
+    "id": "NOTES.05",
+    "kind": "заметка",
+    "note": "",
+    "group": "Наблюдения и журнал",
+    "text": "Письмо №{letterNumber}: {Letters.GetDescription(letterNumber)}",
+    "file": "Assets/Game/Scripts/Story/StoryDirector.cs",
+    "line": 125,
+    "interp": true
+  },
+  {
+    "id": "NOTES.06",
+    "kind": "заметка",
+    "note": "",
+    "group": "Наблюдения и журнал",
+    "text": "Марки на конверте нет.",
+    "file": "Assets/Game/Scripts/Story/StoryDirector.cs",
+    "line": 129,
+    "interp": false
+  },
+  {
+    "id": "NOTES.07",
+    "kind": "заметка",
+    "note": "",
+    "group": "Наблюдения и журнал",
+    "text": "Котов не заходит: «Нельзя мне. Дом выстудишь».",
+    "file": "Assets/Game/Scripts/Story/StoryDirector.cs",
+    "line": 149,
+    "interp": false
+  },
+  {
+    "id": "NOTES.08",
+    "kind": "заметка",
+    "note": "",
+    "group": "Наблюдения и журнал",
+    "text": "Данила: почтальон приходил в шесть вечера, как по часам. Фамилия на «К».",
+    "file": "Assets/Game/Scripts/Story/StoryDirector.cs",
+    "line": 150,
+    "interp": false
+  },
+  {
+    "id": "NOTES.09",
+    "kind": "заметка",
+    "note": "",
+    "group": "Наблюдения и журнал",
+    "text": "Водитель красного пикапа погрелся у печи.",
+    "file": "Assets/Game/Scripts/Story/StoryDirector.cs",
+    "line": 153,
+    "interp": false
+  },
+  {
+    "id": "NOTES.10",
+    "kind": "заметка",
+    "note": "",
+    "group": "Наблюдения и журнал",
+    "text": "Красный пикап расплатился и уехал.",
+    "file": "Assets/Game/Scripts/Story/StoryDirector.cs",
+    "line": 156,
+    "interp": false
+  },
+  {
+    "id": "NIGHT.01",
+    "kind": "заметка",
+    "note": "ночь после дня 1",
+    "group": "Наблюдения и журнал",
+    "text": "«Печь растопил с третьей спички. Дальнобойщик пьёт кофе, как воду. В шесть приходил почтальон. Откуда тут почта?»",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 319,
+    "interp": false
+  },
+  {
+    "id": "NIGHT.02",
+    "kind": "заметка",
+    "note": "ночь после дня 2",
+    "group": "Наблюдения и журнал",
+    "text": "«Курьер искал ПВЗ, не нашёл. Радио включилось само. Я его выключал».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 320,
+    "interp": false
+  },
+  {
+    "id": "NIGHT.03",
+    "kind": "заметка",
+    "note": "ночь после дня 3",
+    "group": "Наблюдения и журнал",
+    "text": "«Метель. Пикап был красный. Как сказали».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 321,
+    "interp": false
+  },
+  {
+    "id": "NIGHT.04",
+    "kind": "заметка",
+    "note": "ночь после дня 3 — только если игрок забрал перчатку",
+    "group": "Наблюдения и журнал",
+    "text": " «Под сосной никого. Следов тоже. Только старые, большие».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 322,
+    "interp": false
+  },
+  {
+    "id": "PUMP.01",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Заправка",
+    "text": "СНАЧАЛА ОТКРОЙТЕ КРЫШКУ",
+    "file": "Assets/Game/Scripts/Interaction/FuelingMinigame.cs",
+    "line": 591,
+    "interp": false
+  },
+  {
+    "id": "PUMP.02",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Заправка",
+    "text": "ОТКРОЙТЕ КРЫШКУ БЕНЗОБАКА",
+    "file": "Assets/Game/Scripts/Interaction/FuelingMinigame.cs",
+    "line": 598,
+    "interp": false
+  },
+  {
+    "id": "PUMP.03",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Заправка",
+    "text": "ОТКРОЙТЕ ЛЮЧОК БЕНЗОБАКА",
+    "file": "Assets/Game/Scripts/Interaction/FuelingMinigame.cs",
+    "line": 598,
+    "interp": false
+  },
+  {
+    "id": "PUMP.04",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Заправка",
+    "text": "ВОЗЬМИТЕ ЗАПРАВОЧНЫЙ ПИСТОЛЕТ",
+    "file": "Assets/Game/Scripts/Interaction/FuelingMinigame.cs",
+    "line": 602,
+    "interp": false
+  },
+  {
+    "id": "PUMP.05",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Заправка",
+    "text": "НАЖМИТЕ ЛКМ, ЧТОБЫ ВСТАВИТЬ ПИСТОЛЕТ",
+    "file": "Assets/Game/Scripts/Interaction/FuelingMinigame.cs",
+    "line": 607,
+    "interp": false
+  },
+  {
+    "id": "PUMP.06",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Заправка",
+    "text": "НАВЕДИТЕ НОСИК В ГОРЛОВИНУ И НАЖМИТЕ ЛКМ",
+    "file": "Assets/Game/Scripts/Interaction/FuelingMinigame.cs",
+    "line": 608,
+    "interp": false
+  },
+  {
+    "id": "PUMP.07",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Заправка",
+    "text": "ПЕРЕЛИВ! ПКМ — ВЫНУТЬ ПИСТОЛЕТ",
+    "file": "Assets/Game/Scripts/Interaction/FuelingMinigame.cs",
+    "line": 614,
+    "interp": false
+  },
+  {
+    "id": "PUMP.08",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Заправка",
+    "text": "ДОСТАТОЧНО · ПКМ — ВЫНУТЬ ПИСТОЛЕТ",
+    "file": "Assets/Game/Scripts/Interaction/FuelingMinigame.cs",
+    "line": 618,
+    "interp": false
+  },
+  {
+    "id": "PUMP.09",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Заправка",
+    "text": "УДЕРЖИВАЙТЕ ЛКМ — ПОДАЧА БЕНЗИНА · ПКМ — ВЫНУТЬ",
+    "file": "Assets/Game/Scripts/Interaction/FuelingMinigame.cs",
+    "line": 622,
+    "interp": false
+  },
+  {
+    "id": "PUMP.10",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Заправка",
+    "text": "ВЕРНИТЕ ПИСТОЛЕТ НА МЕСТО",
+    "file": "Assets/Game/Scripts/Interaction/FuelingMinigame.cs",
+    "line": 627,
+    "interp": false
+  },
+  {
+    "id": "PUMP.11",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Заправка",
+    "text": "ВСТАВЬТЕ НОСИК В БАК ИЛИ ВЕРНИТЕ ПИСТОЛЕТ",
+    "file": "Assets/Game/Scripts/Interaction/FuelingMinigame.cs",
+    "line": 627,
+    "interp": false
+  },
+  {
+    "id": "PUMP.12",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Заправка",
+    "text": "ЗАКРОЙТЕ КРЫШКУ БЕНЗОБАКА",
+    "file": "Assets/Game/Scripts/Interaction/FuelingMinigame.cs",
+    "line": 633,
+    "interp": false
+  },
+  {
+    "id": "PUMP.13",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Заправка",
+    "text": "ЗАКРОЙТЕ ЛЮЧОК БЕНЗОБАКА",
+    "file": "Assets/Game/Scripts/Interaction/FuelingMinigame.cs",
+    "line": 633,
+    "interp": false
+  },
+  {
+    "id": "PUMP.14",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Заправка",
+    "text": "МАЛО ТОПЛИВА — ДОЛЕЙТЕ ЕЩЁ",
+    "file": "Assets/Game/Scripts/Interaction/FuelingMinigame.cs",
+    "line": 637,
+    "interp": false
+  },
+  {
+    "id": "PUMP.TRUCK",
+    "kind": "надпись",
+    "note": "надпись на кузове фургона",
+    "group": "Заправка",
+    "text": "ПОЧТА",
+    "file": "Assets/Game/Scripts/Interaction/FuelingMinigame.Panel.cs",
+    "line": 366,
+    "interp": false
+  },
+  {
+    "id": "CHOP.01",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Колка дров",
+    "text": "Точно в сучок!",
+    "file": "Assets/Game/Scripts/Story/Day1WorldBootstrap.cs",
+    "line": 431,
+    "interp": false
+  },
+  {
+    "id": "CHOP.02",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Колка дров",
+    "text": "Хороший замах!",
+    "file": "Assets/Game/Scripts/Story/Day1WorldBootstrap.cs",
+    "line": 431,
+    "interp": false
+  },
+  {
+    "id": "CHOP.03",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Колка дров",
+    "text": "Чуть правее…",
+    "file": "Assets/Game/Scripts/Story/Day1WorldBootstrap.cs",
+    "line": 445,
+    "interp": false
+  },
+  {
+    "id": "CHOP.04",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Колка дров",
+    "text": "Чуть левее…",
+    "file": "Assets/Game/Scripts/Story/Day1WorldBootstrap.cs",
+    "line": 445,
+    "interp": false
+  },
+  {
+    "id": "CHOP.05",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Колка дров",
+    "text": "КОЛКА ДРОВ",
+    "file": "Assets/Game/Scripts/Story/Day1WorldBootstrap.cs",
+    "line": 478,
+    "interp": false
+  },
+  {
+    "id": "CHOP.06",
+    "kind": "подсказка",
+    "note": "",
+    "group": "Колка дров",
+    "text": "ЛКМ или ПРОБЕЛ — замах   Q — выйти",
+    "file": "Assets/Game/Scripts/Story/Day1WorldBootstrap.cs",
+    "line": 487,
+    "interp": false
+  },
+  {
+    "id": "SLEEP.01",
+    "kind": "реплика",
+    "note": "",
+    "group": "Сон и финал",
+    "text": "Ещё рано спать. Сначала нужно закончить дела.",
+    "file": "Assets/Game/Scripts/Interaction/BedInteractable.cs",
+    "line": 16,
+    "interp": false
+  },
+  {
+    "id": "SLEEP.02",
+    "kind": "подпись",
+    "note": "финальная карточка третьего дня",
+    "group": "Сон и финал",
+    "text": "zzz...",
+    "file": "Assets/Game/Scripts/Interaction/BedInteractable.cs",
+    "line": 27,
+    "interp": false
+  },
+  {
+    "id": "SLEEP.03",
+    "kind": "подпись",
+    "note": "финальная карточка третьего дня",
+    "group": "Сон и финал",
+    "text": "zzz\\nПродолжение следует...",
+    "file": "Assets/Game/Scripts/Interaction/BedInteractable.cs",
+    "line": 28,
+    "interp": false
+  },
+  {
+    "id": "SCENE.01",
+    "kind": "значение в сцене",
+    "note": "StationMain · SceneDoorTrigger.cs.promptText · HouseDoor_Enter",
+    "group": "promptText",
+    "text": "войти в дом",
+    "file": "Assets/Scenes/StationMain.unity",
+    "line": 79285,
+    "interp": false
+  },
+  {
+    "id": "SCENE.02",
+    "kind": "значение в сцене",
+    "note": "StationMain · SceneDoorTrigger.cs.promptText · Door_Enter",
+    "group": "promptText",
+    "text": "войти",
+    "file": "Assets/Scenes/StationMain.unity",
+    "line": 128272,
+    "interp": false
+  },
+  {
+    "id": "SCENE.03",
+    "kind": "значение в сцене",
+    "note": "GasStationInterior · RadioInteractable.cs.turnOnPrompt · —",
+    "group": "turnOnPrompt",
+    "text": "включить радио",
+    "file": "Assets/Scenes/GasStationInterior.unity",
+    "line": 1217,
+    "interp": false
+  },
+  {
+    "id": "SCENE.04",
+    "kind": "значение в сцене",
+    "note": "GasStationInterior · RadioInteractable.cs.turnOffPrompt · —",
+    "group": "turnOffPrompt",
+    "text": "выключить радио",
+    "file": "Assets/Scenes/GasStationInterior.unity",
+    "line": 1218,
+    "interp": false
+  },
+  {
+    "id": "SCENE.05",
+    "kind": "значение в сцене",
+    "note": "GasStationInterior · RadioInteractable.cs.storyRadioPrompt · —",
+    "group": "storyRadioPrompt",
+    "text": "слушать радио",
+    "file": "Assets/Scenes/GasStationInterior.unity",
+    "line": 1219,
+    "interp": false
+  },
+  {
+    "id": "SCENE.06",
+    "kind": "значение в сцене",
+    "note": "GasStationInterior · SceneDoorTrigger.cs.promptText · Door_Exit",
+    "group": "promptText",
+    "text": "выйти",
+    "file": "Assets/Scenes/GasStationInterior.unity",
+    "line": 2797,
+    "interp": false
+  },
+  {
+    "id": "SCENE.07",
+    "kind": "значение в сцене",
+    "note": "GasStationInterior · SceneDoorTrigger.cs.promptText · HouseDoor_Enter",
+    "group": "promptText",
+    "text": "войти в комнату",
+    "file": "Assets/Scenes/GasStationInterior.unity",
+    "line": 3799,
+    "interp": false
+  },
+  {
+    "id": "SCENE.08",
+    "kind": "значение в сцене",
+    "note": "HouseInterior · SceneDoorTrigger.cs.promptText · Door_Street",
+    "group": "promptText",
+    "text": "выйти на улицу",
+    "file": "Assets/Scenes/HouseInterior.unity",
+    "line": 1219,
+    "interp": false
+  },
+  {
+    "id": "SCENE.09",
+    "kind": "значение в сцене",
+    "note": "HouseInterior · SceneDoorTrigger.cs.promptText · Door_Exit",
+    "group": "promptText",
+    "text": "выйти в магазин",
+    "file": "Assets/Scenes/HouseInterior.unity",
+    "line": 1631,
+    "interp": false
+  },
+  {
+    "id": "SCENE.10",
+    "kind": "значение в сцене",
+    "note": "HouseInterior · NotebookInteractable.cs.prompt · —",
+    "group": "prompt",
+    "text": "открыть дневник",
+    "file": "Assets/Scenes/HouseInterior.unity",
+    "line": 2368,
+    "interp": false
+  },
+  {
+    "id": "SCENE.11",
+    "kind": "значение в сцене",
+    "note": "HouseInterior · BedInteractable.cs.prompt · —",
+    "group": "prompt",
+    "text": "лечь спать",
+    "file": "Assets/Scenes/HouseInterior.unity",
+    "line": 3297,
+    "interp": false
+  },
+  {
+    "id": "SCENE.12",
+    "kind": "значение в сцене",
+    "note": "HouseInterior · BedInteractable.cs.speakerName · —",
+    "group": "speakerName",
+    "text": "РЫЖИКОВ",
+    "file": "Assets/Scenes/HouseInterior.unity",
+    "line": 3298,
+    "interp": false
+  },
+  {
+    "id": "SCENE.13",
+    "kind": "значение в сцене",
+    "note": "HouseInterior · BedInteractable.cs.earlyDialogueText · —",
+    "group": "earlyDialogueText",
+    "text": "Ещё рано спать. Сначала нужно закончить дела.",
+    "file": "Assets/Scenes/HouseInterior.unity",
+    "line": 3299,
+    "interp": false
+  },
+  {
+    "id": "D.KOTOV2.12",
+    "kind": "реплика",
+    "note": "реплика: КОТОВ · вариант: задачи утра не выполнены",
+    "group": "KOTOV2",
+    "text": "Снег ждать не будет...",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 49,
+    "interp": false
+  },
+  {
+    "id": "D.COURIER1.10",
+    "kind": "реплика",
+    "note": "реплика: КУРЬЕР",
+    "group": "COURIER1",
+    "text": "«Залей тридцатку и пачку печенья дай. До города дотянуть».",
+    "file": "Assets/Game/Scripts/Story/StoryDialogues.cs",
+    "line": 129,
+    "interp": false
+  }
+]

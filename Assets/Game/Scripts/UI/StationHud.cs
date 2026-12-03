@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public sealed class StationHud : MonoBehaviour
@@ -7,7 +7,7 @@ public sealed class StationHud : MonoBehaviour
 
     [SerializeField] private DayLoopManager dayLoopManager;
     [SerializeField] private StationHeatSystem heatSystem;
-    [SerializeField, Tooltip("Показывать HUD: текущий день, фаза смены и процент тепла.")]
+    [SerializeField, Tooltip("Показывать HUD: текущий день, фаза смены и уровень тепла.")]
     private bool hud = true;
 
     /// <summary>
@@ -191,6 +191,12 @@ public sealed class StationHud : MonoBehaviour
             return;
         }
 
+        // HUD переживает смену сцен: пока идёт загрузка, экран загрузки должен быть пустым.
+        if (SceneLoadingScreen.IsCoveringScreen)
+        {
+            return;
+        }
+
         BuildStoryRows();
 
         float s = UiTheme.Scale;
@@ -201,11 +207,10 @@ public sealed class StationHud : MonoBehaviour
         float barHeight = 16f * s;
         float markSize = 12f * s;
 
-        GUIStyle title = UiTheme.Label(20f, UiTheme.Cream, FontStyle.Bold, TextAnchor.MiddleLeft);
-        GUIStyle caption = UiTheme.Label(16f, UiTheme.Ice, FontStyle.Bold, TextAnchor.MiddleLeft);
-        GUIStyle row = UiTheme.Label(16f, UiTheme.Text, FontStyle.Normal, TextAnchor.MiddleLeft);
-        GUIStyle rowDone = UiTheme.Label(16f, UiTheme.Muted, FontStyle.Normal, TextAnchor.MiddleLeft);
-        GUIStyle percent = UiTheme.Label(16f, UiTheme.Text, FontStyle.Bold, TextAnchor.MiddleRight);
+        GUIStyle title = UiTheme.Label(20f, UiTheme.White, FontStyle.Bold, TextAnchor.MiddleLeft);
+        GUIStyle caption = UiTheme.Label(16f, UiTheme.WhiteDim, FontStyle.Bold, TextAnchor.MiddleLeft);
+        GUIStyle row = UiTheme.Label(16f, UiTheme.White, FontStyle.Normal, TextAnchor.MiddleLeft);
+        GUIStyle rowDone = UiTheme.Label(16f, UiTheme.WhiteFaint, FontStyle.Normal, TextAnchor.MiddleLeft);
 
         // Ширина панели подстраивается под самую длинную строку.
         float inner = 280f * s;
@@ -220,6 +225,11 @@ public sealed class StationHud : MonoBehaviour
             inner = Mathf.Max(inner, row.CalcSize(new GUIContent(storyRows[i])).x + indent);
         }
 
+        float heatIconCell = Mathf.Max(1f, UiTheme.PixelSize * 0.5f);
+        float heatIconWidth = HeatStoveShape[0].Length * heatIconCell;
+        float heatIconHeight = HeatStoveShape.Length * heatIconCell;
+        float heatIconGap = 10f * s;
+
         inner = Mathf.Min(inner, Screen.width - margin * 2f - pad * 2f);
 
         float height = pad * 2f + titleHeight + 6f * s + barHeight;
@@ -229,27 +239,27 @@ public sealed class StationHud : MonoBehaviour
         }
 
         Rect panel = new Rect(margin, 72f * s, inner + pad * 2f, height);
-        UiTheme.Frame(panel, UiTheme.Night, UiTheme.Frost);
+        UiTheme.Fill(panel, UiTheme.Scrim);
 
         float x = panel.x + pad;
         float y = panel.y + pad;
+
+        float normalizedHeat = maximumHeat > 0f ? Mathf.Clamp01(displayedHeat / maximumHeat) : 0f;
+
         GUI.Label(new Rect(x, y, inner, titleHeight), $"День {displayedDay} · {phaseLabel}", title);
         y += titleHeight + 6f * s;
 
-        // Тепло: холодная полоса — лёд, тёплая — огонь печи.
-        float normalizedHeat = maximumHeat > 0f ? Mathf.Clamp01(displayedHeat / maximumHeat) : 0f;
-        float percentWidth = 52f * s;
-        Color heatColor = Color.Lerp(UiTheme.Ice, UiTheme.Ember, Mathf.InverseLerp(0.2f, 0.7f, normalizedHeat));
-        UiTheme.Bar(new Rect(x, y, inner - percentWidth, barHeight), normalizedHeat, heatColor);
+        // Тепло: печка слева, полоса справа — уровень показывает сама полоса,
+        // цифра больше не нужна.
+        float lineThickness = Mathf.Max(3f, Mathf.Round(2.5f * s));
+        float lineY = Mathf.Round(y + (barHeight - lineThickness) * 0.5f);
+        float trackWidth = inner - heatIconWidth - heatIconGap;
+        float trackX = x + heatIconWidth + heatIconGap;
+        UiTheme.Fill(new Rect(trackX, lineY, trackWidth, lineThickness), new Color(1f, 1f, 1f, 0.22f));
+        UiTheme.Fill(new Rect(trackX, lineY, trackWidth * normalizedHeat, lineThickness), UiTheme.White);
 
-        // Когда станция выстывает, процент мигает — без звука и лишних окон.
-        if (normalizedHeat < 0.25f)
-        {
-            float blink = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 6f);
-            percent.normal.textColor = Color.Lerp(UiTheme.Muted, UiTheme.Ice, blink);
-        }
-
-        GUI.Label(new Rect(x + inner - percentWidth, y - 4f * s, percentWidth, barHeight + 8f * s), $"{displayedHeat:0}%", percent);
+        float iconY = Mathf.Round(y + (barHeight - heatIconHeight) * 0.5f);
+        DrawHeatStove(new Rect(x, iconY, heatIconWidth, heatIconHeight), 1f);
         y += barHeight;
 
         if (storyTitle == null)
@@ -258,7 +268,7 @@ public sealed class StationHud : MonoBehaviour
         }
 
         y += 6f * s;
-        UiTheme.Fill(new Rect(x, y, inner, Mathf.Max(1f, UiTheme.PixelSize * 0.5f)), new Color(UiTheme.Frost.r, UiTheme.Frost.g, UiTheme.Frost.b, 0.6f));
+        UiTheme.Fill(new Rect(x, y, inner, Mathf.Max(1f, UiTheme.PixelSize * 0.5f)), new Color(1f, 1f, 1f, 0.18f));
         y += 6f * s;
 
         GUI.Label(new Rect(x, y, inner, rowHeight), storyTitle, caption);
@@ -279,17 +289,84 @@ public sealed class StationHud : MonoBehaviour
         }
     }
 
+    /// <summary>Счётчик «сделано/нужно» только у задач с несколькими шагами — иначе строка остаётся короткой.</summary>
+    private static string WithProgress(string label, int progress, int target)
+    {
+        return target > 1 ? $"{label} · {Mathf.Min(progress, target)}/{target}" : label;
+    }
+
+    /// <summary>Печка из референса, 32×27: стоит слева от полосы тепла.</summary>
+    private static readonly string[] HeatStoveShape =
+    {
+        ".............xxxxx..............",
+        ".............xxxxx..............",
+        "...........xxxxxxxxxx...........",
+        "...........xxxxxxxxxx....xxx....",
+        ".........xxxxx....xxxxx..xxx....",
+        ".........xxxxx....xxxxx..xxx....",
+        ".......xxxxx........xxxxxxxx....",
+        ".......xxxxx........xxxxxxxx....",
+        ".....xxxx.............xxxxxx....",
+        "....xxxxx.............xxxxxx....",
+        "..xxxxx..................xxxxx..",
+        "..xxxxx..................xxxxx..",
+        "xxxxx.....x....xx....x.....xxxxx",
+        "xxxxx....xx....xx....xx....xxxxx",
+        "...xx...xx...xx....xx......xx...",
+        "...xx...xx...xx....xx......xx...",
+        "...xx...xx...xx....xx......xx...",
+        "...xx....xx...xx....xx.....xx...",
+        "...xx.....xx...xxx...xxx...xx...",
+        "...xx.....xx....xx....xx...xx...",
+        "...xx.....xx....xx....xx...xx...",
+        "...xx....x....xx....xx.....xx...",
+        "...xx....x....xx....xx.....xx...",
+        "...xx......................xx...",
+        "...xx......................xx...",
+        "...xxxxxxxxxxxxxxxxxxxxxxxxxx...",
+        "...xxxxxxxxxxxxxxxxxxxxxxxxxx...",
+    };
+
+    private static void DrawHeatStove(Rect area, float alpha)
+    {
+        float cell = Mathf.Max(1f, UiTheme.PixelSize * 0.5f);
+        int columns = HeatStoveShape[0].Length;
+        int rows = HeatStoveShape.Length;
+        float width = columns * cell;
+        float height = rows * cell;
+        float originX = Mathf.Round(area.center.x - width * 0.5f);
+        float originY = Mathf.Round(area.center.y - height * 0.5f);
+        Color color = new Color(1f, 1f, 1f, Mathf.Clamp01(alpha));
+
+        for (int y = 0; y < rows; y++)
+        {
+            string line = HeatStoveShape[y];
+            for (int x = 0; x < line.Length; x++)
+            {
+                if (line[x] != 'x')
+                {
+                    continue;
+                }
+
+                UiTheme.Fill(new Rect(originX + x * cell, originY + y * cell, cell, cell), color);
+            }
+        }
+    }
+
     /// <summary>Пиксельный чекбокс вместо символов «✓/•»: их может не быть в шрифте.</summary>
     private static void DrawMark(Rect rect, bool done)
     {
-        float pixel = UiTheme.PixelSize;
-        UiTheme.Fill(rect, UiTheme.Outline);
-        Rect inner = new Rect(rect.x + pixel, rect.y + pixel, rect.width - pixel * 2f, rect.height - pixel * 2f);
-        UiTheme.Fill(inner, done ? UiTheme.Ember : UiTheme.Frost);
-        if (!done)
+        float pixel = Mathf.Max(1f, UiTheme.PixelSize);
+        if (done)
         {
-            UiTheme.Fill(new Rect(inner.x + pixel, inner.y + pixel, inner.width - pixel * 2f, inner.height - pixel * 2f), UiTheme.Night);
+            // Сделано — сплошной приглушённый белый квадрат.
+            UiTheme.Fill(rect, new Color(1f, 1f, 1f, 0.45f));
+            return;
         }
+
+        // Не сделано — тонкая белая рамка, внутри просвечивает подложка HUD.
+        UiTheme.Fill(rect, new Color(1f, 1f, 1f, 0.32f));
+        UiTheme.Fill(new Rect(rect.x + pixel, rect.y + pixel, rect.width - pixel * 2f, rect.height - pixel * 2f), UiTheme.Scrim);
     }
 
     /// <summary>Утренние задачи (фаза «Утро»), текущий заказ и часы (фаза «Смена»).</summary>
@@ -310,7 +387,8 @@ public sealed class StationHud : MonoBehaviour
             System.Collections.Generic.List<DayPlan.MorningTask> tasks = DayPlans.GetMorningTasks(dayLoopManager.CurrentDay);
             for (int i = 0; i < tasks.Count; i++)
             {
-                bool done = dayLoopManager.GetTaskProgress(tasks[i].id) >= tasks[i].target;
+                int progress = dayLoopManager.GetTaskProgress(tasks[i].id);
+                bool done = progress >= tasks[i].target;
 
                 // Закрытые задачи в списке не показываем: игрок видит только то, что уже доступно.
                 if (!done && !dayLoopManager.IsMorningTaskUnlocked(tasks[i].id))
@@ -318,7 +396,7 @@ public sealed class StationHud : MonoBehaviour
                     continue;
                 }
 
-                storyRows.Add(tasks[i].label);
+                storyRows.Add(WithProgress(tasks[i].label, progress, tasks[i].target));
                 storyMarks.Add(done ? MarkDone : MarkTodo);
             }
         }
@@ -343,7 +421,7 @@ public sealed class StationHud : MonoBehaviour
             KotovVisit kotov = StoryDirector.Instance != null ? StoryDirector.Instance.Kotov : null;
             if (kotov != null && kotov.IsLetterWaiting)
             {
-                storyRows.Add("Подобрать открытку у порога");
+                storyRows.Add("Подобрать открытку");
                 storyMarks.Add(MarkTodo);
             }
             else
@@ -359,18 +437,19 @@ public sealed class StationHud : MonoBehaviour
             bool allDone = true;
             for (int i = 0; i < nightTasks.Count; i++)
             {
-                bool done = dayLoopManager.GetTaskProgress(nightTasks[i].id) >= nightTasks[i].target;
+                int nightProgress = dayLoopManager.GetTaskProgress(nightTasks[i].id);
+                bool done = nightProgress >= nightTasks[i].target;
                 if (!done)
                 {
                     allDone = false;
-                    storyRows.Add(nightTasks[i].label);
+                    storyRows.Add(WithProgress(nightTasks[i].label, nightProgress, nightTasks[i].target));
                     storyMarks.Add(MarkTodo);
                 }
             }
 
             if (allDone)
             {
-                storyRows.Add("Лечь спать (кровать в доме)");
+                storyRows.Add("Лечь спать");
                 storyMarks.Add(MarkTodo);
             }
         }

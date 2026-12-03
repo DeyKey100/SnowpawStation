@@ -1,4 +1,4 @@
-using StarterAssets;
+﻿using StarterAssets;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 #if ENABLE_INPUT_SYSTEM
@@ -220,7 +220,7 @@ public sealed class PauseMenu : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!IsPaused || persistent != this)
+        if (!IsPaused || persistent != this || SceneLoadingScreen.IsCoveringScreen)
         {
             return;
         }

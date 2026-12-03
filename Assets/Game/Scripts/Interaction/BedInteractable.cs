@@ -9,7 +9,7 @@ using UnityEngine;
 public class BedInteractable : MonoBehaviour, IInteractable
 {
     [Header("Prompt")]
-    [SerializeField] private string prompt = "[E] Лечь спать";
+    [SerializeField] private string prompt = "лечь спать";
 
     [Header("Early Sleep Dialogue")]
     [SerializeField] private string speakerName = "РЫЖИКОВ";

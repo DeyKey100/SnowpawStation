@@ -23,7 +23,7 @@ public class WoodPileInteractable : MonoBehaviour, IInteractable
             return string.Empty;
         }
 
-        return s.CanAddFirewood ? "[E] Колоть полено" : "Лапы полны (до 3 поленьев)";
+        return s.CanAddFirewood ? "колоть полено" : "лапы полны";
     }
 
     private static bool IsUnlocked()
