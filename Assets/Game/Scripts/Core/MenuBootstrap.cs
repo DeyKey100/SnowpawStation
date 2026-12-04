@@ -25,6 +25,16 @@ public static class GameBoot
         SessionStarted = true;
     }
 
+    /// <summary>
+    /// Перезагрузка домена выключена, поэтому статики переживают выход из Play Mode.
+    /// Без сброса <see cref="SessionStarted"/> меню больше не открывается после первой смены.
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetSession()
+    {
+        SessionStarted = false;
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Boot()
     {

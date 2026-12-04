@@ -214,6 +214,30 @@ public static class GameState
     public static IReadOnlyList<string> GetNotes() => Notes;
     public static IReadOnlyList<string> GetShiftLog() => ShiftLog;
 
+    /// <summary>
+    /// Домен не перезагружается между запусками Play Mode, поэтому флаги прошлой
+    /// смены нужно гасить до старта сцены — без логов и событий, слушателей ещё нет.
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        for (int i = 0; i < LetterCount; i++)
+        {
+            LetterClarity[i] = false;
+            LettersReceived[i] = false;
+            GazeHeld[i] = false;
+        }
+
+        NoticedBarePaw = false;
+        RedPickupHelped = false;
+        HasGlove = false;
+        HasShovel = false;
+        DoneDayEvents.Clear();
+        Observations.Clear();
+        Notes.Clear();
+        ShiftLog.Clear();
+    }
+
     /// <summary>Полный сброс прогона: чистый запуск с дня 1.</summary>
     public static void ResetRun()
     {

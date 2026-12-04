@@ -8,6 +8,13 @@ public sealed class MainMenuUI
 {
     private static MainMenuUI current;
 
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        current = null;
+    }
+
     private readonly MainMenuBook book;
 
     private MainMenuUI(MainMenuBook book)

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
@@ -27,6 +27,13 @@ public sealed class DialogueManager : MonoBehaviour
     private const string DialogueLockId = "dialogue_move";
 
     public static DialogueManager Instance { get; private set; }
+
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
     public static bool IsActive => Instance != null && Instance.script != null;
 
     public event Action<DialogueScript> DialogueStarted;

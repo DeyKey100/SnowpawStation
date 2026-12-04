@@ -10,6 +10,15 @@ public sealed class PauseMenu : MonoBehaviour
 {
     private static PauseMenu persistent;
 
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        persistent = null;
+        IsPaused = false;
+        Time.timeScale = 1f;
+    }
+
     [Header("References")]
     [SerializeField] private MusicPlayer musicPlayer;
     [Tooltip("Назначать не обязательно: BlizzardManager создаётся кодом при запуске игры, ссылка подтягивается автоматически (Instance / FindFirstObjectByType).")]

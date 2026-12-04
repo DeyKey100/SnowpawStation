@@ -109,6 +109,13 @@ public sealed class ServiceDirector : MonoBehaviour
 
     public static ServiceDirector Instance { get; private set; }
 
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     public event System.Action<Order> OrderChanged;
 
     private void Start()

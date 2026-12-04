@@ -5,6 +5,13 @@ public sealed class StationHud : MonoBehaviour
 {
     private static StationHud persistent;
 
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        persistent = null;
+    }
+
     [SerializeField] private DayLoopManager dayLoopManager;
     [SerializeField] private StationHeatSystem heatSystem;
     [SerializeField, Tooltip("Показывать HUD: текущий день, фаза смены и уровень тепла.")]

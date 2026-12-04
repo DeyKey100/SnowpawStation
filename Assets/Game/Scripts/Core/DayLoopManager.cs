@@ -15,6 +15,13 @@ public class DayLoopManager : MonoBehaviour
 
     public static DayLoopManager Instance { get; private set; }
 
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     [SerializeField] private int currentDay = 1;
     [SerializeField] private bool stoveFueledToday;
 

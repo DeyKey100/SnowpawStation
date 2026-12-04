@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -13,7 +14,9 @@ public sealed class MainMenuBook : MonoBehaviour
 {
     private static readonly Color Ink = new Color(0.231f, 0.290f, 0.271f);
     private static readonly Color Accent = new Color(0.659f, 0.251f, 0.180f);
-    private static readonly Color Disabled = new Color(0.35f, 0.33f, 0.28f);
+    // Выцветший цвет для недоступного пункта: на кремовой бумаге он читается
+    // как серая надпись, а не как обычный тёмный текст.
+    private static readonly Color Disabled = new Color(0.58f, 0.55f, 0.48f);
 
     /// <summary>Длина клипов перелистывания (TurnMenuToSettings / TurnSettingsToMenu).</summary>
     private const float FlipDuration = 2f;
@@ -27,14 +30,18 @@ public sealed class MainMenuBook : MonoBehaviour
     private AnimationClip menuPose;
     private AnimationClip settingsPose;
 
-    private readonly Row[] rows = new Row[4];
+    private readonly Row[] rows = new Row[5];
     private Renderer startRenderer;
     private Renderer continueRenderer;
     private Renderer settingsRenderer;
     private Renderer backRenderer;
+    private Renderer quitRenderer;
 
     private TextMesh startText;
     private TextMesh continueText;
+
+    // Надпись модели, к которой дорисовываем подсказку «E — ».
+    private Renderer backWord;
 
     private Transform sliderSound;
     private Transform sliderMusic;
@@ -53,6 +60,9 @@ public sealed class MainMenuBook : MonoBehaviour
     private Camera viewCamera;
     private CursorLockMode previousLock;
     private bool previousVisible;
+
+    // HUD на время меню гасим, иначе «День 1 · Утро» висит поверх книги.
+    private readonly List<StationHud> hiddenHuds = new List<StationHud>();
     private Light menuLight;
 
     private Renderer[] modelParts;
@@ -92,7 +102,10 @@ public sealed class MainMenuBook : MonoBehaviour
         startRenderer = FindRenderer("Начать игру");
         continueRenderer = FindRenderer("Продолжить");
         settingsRenderer = FindRenderer("Настройки");
-        backRenderer = FindRenderer("Настройки_2");
+        quitRenderer = FindRenderer("Выйти из игры");
+        // На странице настроек кликабельна только «Назад»: название страницы
+        // больше не ловит мышь.
+        backRenderer = FindRenderer("Назад");
 
         startText = FindText("Начать игру");
         continueText = FindText("Продолжить");
@@ -103,6 +116,7 @@ public sealed class MainMenuBook : MonoBehaviour
         trackMusic = MakeTrack("Шкала музыка");
 
         BuildRows();
+        CacheWords();
 
         // Модель меню лежит ровно на месте обычного дневника, поэтому в комнате
         // видна только одна из двух: дневник — до старта, блокнот меню — на странице.
@@ -121,7 +135,51 @@ public sealed class MainMenuBook : MonoBehaviour
         rows[0] = new Row { Path = "Начать игру", Renderer = startRenderer, Collider = MakeCollider("Начать игру"), Action = StartGame };
         rows[1] = new Row { Path = "Продолжить", Renderer = continueRenderer, Collider = MakeCollider("Продолжить"), Action = ContinueGame };
         rows[2] = new Row { Path = "Настройки", Renderer = settingsRenderer, Collider = MakeCollider("Настройки"), Action = OpenSettings };
-        rows[3] = new Row { Path = "Настройки_2", Renderer = backRenderer, Collider = MakeCollider("Настройки_2"), Action = CloseSettings };
+        rows[3] = new Row { Path = "Выйти из игры", Renderer = quitRenderer, Collider = MakeCollider("Выйти из игры"), Action = QuitGame };
+        // «Назад» — единственный кликабельный пункт страницы настроек.
+        rows[4] = new Row { Path = "Назад", Renderer = backRenderer, Collider = MakeCollider("Назад"), Action = CloseSettings };
+    }
+
+    // Надпись модели, рядом с которой рисуется подсказка.
+    private void CacheWords()
+    {
+        backWord = FindRenderer("Назад");
+    }
+
+    /// <summary>
+    /// Текст на страницах — выжженная геометрия модели, поэтому подсказку «E — »
+    /// дорисовываем поверх кадра у экранной позиции надписи «Назад».
+    /// </summary>
+    private void OnGUI()
+    {
+        if (!opened || viewCamera == null || flipPending || Event.current.type != EventType.Repaint)
+        {
+            return;
+        }
+
+        float pixels = Mathf.Clamp(Screen.height * 0.0125f, 8f, 30f);
+        if (backWord == null)
+        {
+            CacheWords();
+        }
+
+        if (!onSettings || backWord == null)
+        {
+            return;
+        }
+
+        Vector3 point = viewCamera.WorldToScreenPoint(backWord.bounds.center);
+        if (point.z <= 0f)
+        {
+            return;
+        }
+
+        GUIStyle style = UiTheme.Label(pixels, Ink);
+        Vector2 word = style.CalcSize(new GUIContent("Назад"));
+        Vector2 hint = style.CalcSize(new GUIContent("E — "));
+        float centerY = Screen.height - point.y;
+        GUI.Label(new Rect(point.x - word.x * 0.5f - pixels * 2.6f - hint.x,
+            centerY - hint.y * 0.5f, hint.x, hint.y), "E — ", style);
     }
 
     // ================= ЖИЗНЕННЫЙ ЦИКЛ =================
@@ -157,6 +215,7 @@ public sealed class MainMenuBook : MonoBehaviour
 
         SetModelVisible(true);
         SetNotebookVisible(false);
+        HideHud();
         PsxPixelSize.Apply(PsxPixelSize.Menu);
 
         Sound(true);
@@ -184,6 +243,7 @@ public sealed class MainMenuBook : MonoBehaviour
         // а кадр возвращается к обычной крупности пикселя.
         SetModelVisible(false);
         SetNotebookVisible(true);
+        ShowHud();
         PsxPixelSize.Apply(PsxPixelSize.Game);
 
         Cursor.lockState = previousLock;
@@ -193,9 +253,38 @@ public sealed class MainMenuBook : MonoBehaviour
     private void OnDestroy()
     {
         UnbindAudio();
+        ShowHud();
 
         // Ассет рендерера общий: не оставляем в нём крупный пиксель меню.
         PsxPixelSize.Apply(PsxPixelSize.Game);
+    }
+
+    /// <summary>Прячет HUD на время меню и запоминает погашенные экземпляры.</summary>
+    private void HideHud()
+    {
+        hiddenHuds.Clear();
+        foreach (StationHud hud in FindObjectsOfType<StationHud>(true))
+        {
+            if (hud != null && hud.enabled)
+            {
+                hud.enabled = false;
+                hiddenHuds.Add(hud);
+            }
+        }
+    }
+
+    /// <summary>Возвращает HUD, когда меню закрывается.</summary>
+    private void ShowHud()
+    {
+        for (int i = 0; i < hiddenHuds.Count; i++)
+        {
+            if (hiddenHuds[i] != null)
+            {
+                hiddenHuds[i].enabled = true;
+            }
+        }
+
+        hiddenHuds.Clear();
     }
 
     /// <summary>Прячет/показывает именно модель меню, не трогая компонент.</summary>
@@ -313,7 +402,8 @@ public sealed class MainMenuBook : MonoBehaviour
             }
         }
 
-        if (PressedEscape() && onSettings)
+        // Страница настроек закрывается и по Esc, и по E — так же, как подписано на ней.
+        if (onSettings && !flipPending && (PressedEscape() || PressedInteract()))
         {
             CloseSettings();
         }
@@ -377,6 +467,17 @@ public sealed class MainMenuBook : MonoBehaviour
         flipPending = true;
         flipUntil = Time.unscaledTime + FlipDuration;
         PlayFlip("ToMenuState");
+    }
+
+    /// <summary>Выход из игры: в редакторе просто останавливает Play Mode.</summary>
+    private void QuitGame()
+    {
+        Sound(false);
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     private void EndFlip()
@@ -469,7 +570,10 @@ public sealed class MainMenuBook : MonoBehaviour
         {
             if (rows[i].Renderer != null)
             {
-                rows[i].Renderer.material.color = i == hover && (i != 3 || onSettings) ? Accent : Ink;
+                // «Назад» подсвечивается только когда открыта страница настроек,
+                // «Продолжить» — только когда есть сохранение.
+                bool lit = i == hover && (i != 4 || onSettings) && (i != 1 || hasProgress);
+                rows[i].Renderer.material.color = lit ? Accent : Ink;
             }
         }
 
@@ -524,6 +628,15 @@ public sealed class MainMenuBook : MonoBehaviour
 #endif
     }
 
+    private static bool PressedInteract()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.E);
+#endif
+    }
+
     private int Pick(Vector2 screen)
     {
         Ray ray = viewCamera.ScreenPointToRay(screen);
@@ -531,8 +644,14 @@ public sealed class MainMenuBook : MonoBehaviour
         {
             // На каждой странице живут только её пункты: остальные физически
             // стоят с обратной стороны разворота и не должны ловить клики.
-            bool pageRow = onSettings ? i == 3 : i < 3;
+            bool pageRow = onSettings ? i == 4 : i < 4;
             if (!pageRow)
+            {
+                continue;
+            }
+
+            // Без сохранения «Продолжить» не ловит клики и не подсвечивается.
+            if (i == 1 && !hasProgress)
             {
                 continue;
             }
@@ -555,13 +674,12 @@ public sealed class MainMenuBook : MonoBehaviour
             return -1;
         }
 
-        Ray ray = viewCamera.ScreenPointToRay(screen);
-        if (trackSound != null && Hits(ray, trackSound, sliderSound))
+        if (NearTrack(screen, trackSound))
         {
             return 0;
         }
 
-        if (trackMusic != null && Hits(ray, trackMusic, sliderMusic))
+        if (NearTrack(screen, trackMusic))
         {
             return 1;
         }
@@ -569,21 +687,34 @@ public sealed class MainMenuBook : MonoBehaviour
         return -1;
     }
 
-    private static bool Hits(Ray ray, BoxCollider track, Transform knob)
+    // Дорожка тонкая, а точка мелкая: ловим курсор в широкой полосе вокруг
+    // спроецированной дорожки, иначе мышью в ползунок почти не попасть.
+    private bool NearTrack(Vector2 screen, BoxCollider track)
     {
-        if (track.Raycast(ray, out RaycastHit _, 100f))
-        {
-            return true;
-        }
-
-        if (knob == null)
+        if (track == null)
         {
             return false;
         }
 
-        // Точка может выезжать за полоску — ловим и её.
-        Collider knobCollider = knob.GetComponent<Collider>();
-        return knobCollider != null && knobCollider.Raycast(ray, out RaycastHit _, 100f);
+        Vector3 center = track.transform.TransformPoint(track.center);
+        Vector3 axis = track.transform.right;
+        float half = Mathf.Abs(track.size.x) * 0.5f * Mathf.Abs(track.transform.lossyScale.x);
+        Vector3 a = viewCamera.WorldToScreenPoint(center - axis * half);
+        Vector3 b = viewCamera.WorldToScreenPoint(center + axis * half);
+        if (a.z <= 0f || b.z <= 0f)
+        {
+            return false;
+        }
+
+        Vector2 from = new Vector2(a.x, a.y);
+        Vector2 to = new Vector2(b.x, b.y);
+        Vector2 along = to - from;
+        float lengthSq = along.sqrMagnitude;
+        float t = lengthSq > 0.0001f ? Mathf.Clamp01(Vector2.Dot(screen - from, along) / lengthSq) : 0f;
+        float distance = (screen - (from + along * t)).magnitude;
+
+        float band = Mathf.Max(10f, Screen.height * 0.015f);
+        return distance <= band;
     }
 
     private void DragSlider(Vector2 screen, int index)
