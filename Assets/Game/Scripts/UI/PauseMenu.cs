@@ -1,4 +1,4 @@
-﻿using StarterAssets;
+using StarterAssets;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 #if ENABLE_INPUT_SYSTEM
@@ -99,7 +99,10 @@ public sealed class PauseMenu : MonoBehaviour
             return;
         }
 
-        if (AdminPanel.BlocksPauseInput || RadioMusicUI.BlocksPauseInput || FuelingMinigame.BlocksPauseInput ||
+        // Главное меню на странице дневника само обрабатывает Esc: пауза поверх
+        // него не должна открываться.
+        if (MainMenuUI.IsOpen ||
+            AdminPanel.BlocksPauseInput || RadioMusicUI.BlocksPauseInput || FuelingMinigame.BlocksPauseInput ||
             !IsEscapePressed())
         {
             return;
@@ -218,6 +221,26 @@ public sealed class PauseMenu : MonoBehaviour
         if (audioManager != null) { audioManager.SavePreferences(); }
     }
 
+    /// <summary>Возврат из игры к дневнику на столе: текущий прогресс уже сохранён.</summary>
+    private void GoToMainMenu()
+    {
+        // Снимок делаем до смены сцены, пока игрок ещё в своей локации.
+        SaveService.Capture();
+
+        if (IsPaused)
+        {
+            RestoreTimeScale();
+        }
+
+        settingsOpen = false;
+        if (audioManager != null) { audioManager.PlayUiBack(); }
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        MenuBootstrap.ReturnToMenu();
+    }
+
     private void OnGUI()
     {
         if (!IsPaused || persistent != this || SceneLoadingScreen.IsCoveringScreen)
@@ -228,7 +251,8 @@ public sealed class PauseMenu : MonoBehaviour
         EnsureStyles();
 
         float width = Mathf.Min(panelWidth, Screen.width - 40f);
-        float height = settingsOpen ? 432f : 250f;
+        // Три кнопки: «Продолжить», «Настройки», «Главное меню».
+        float height = settingsOpen ? 432f : 304f;
         Rect panel = new Rect(
             (Screen.width - width) * 0.5f,
             (Screen.height - height) * 0.5f,
@@ -259,6 +283,13 @@ public sealed class PauseMenu : MonoBehaviour
             {
                 settingsOpen = true;
                 audioManager.PlayUiClick();
+            }
+
+            y += buttonHeight + 14f;
+
+            if (GUI.Button(new Rect(x, y, buttonWidth, buttonHeight), "Главное меню", buttonStyle))
+            {
+                GoToMainMenu();
             }
 
             return;

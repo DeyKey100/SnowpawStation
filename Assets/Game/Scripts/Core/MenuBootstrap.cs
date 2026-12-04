@@ -54,6 +54,8 @@ public sealed class MenuBootstrap : MonoBehaviour
 
     private SaveData pendingContinue;
 
+    private bool returnToMenu;
+
     private Vector3 roomPosition;
     private Quaternion roomRotation;
     private float roomFieldOfView = 60f;
@@ -92,6 +94,55 @@ public sealed class MenuBootstrap : MonoBehaviour
         if (GameBoot.SessionStarted && MainMenuUI.IsOpen)
         {
             MainMenuUI.CloseIfOpen();
+        }
+
+        // Возврат из игры в главное меню: комнату уже загрузили, садимся к дневнику.
+        if (returnToMenu && scene.name == GameBoot.MenuScene)
+        {
+            returnToMenu = false;
+            StartCoroutine(OpenMenuAfterLoad());
+        }
+    }
+
+    /// <summary>Из паузы игрок вернулся к дневнику — раскрываем страницу на новой сцене.</summary>
+    public static void ReturnToMenu()
+    {
+        if (instance == null)
+        {
+            return;
+        }
+
+        instance.ReturnToMenuInternal();
+    }
+
+    private void ReturnToMenuInternal()
+    {
+        if (returnToMenu)
+        {
+            return;
+        }
+
+        returnToMenu = true;
+
+        if (SceneManager.GetActiveScene().name == GameBoot.MenuScene)
+        {
+            returnToMenu = false;
+            StartCoroutine(OpenMenuAfterLoad());
+            return;
+        }
+
+        SceneLoadingScreen.Load(GameBoot.MenuScene);
+    }
+
+    /// <summary>Даём сцене подняться (камера, спавн, коллайдеры), потом открываем меню.</summary>
+    private IEnumerator OpenMenuAfterLoad()
+    {
+        yield return null;
+        yield return null;
+
+        if (GameBoot.SessionStarted)
+        {
+            OpenMenu();
         }
     }
 
