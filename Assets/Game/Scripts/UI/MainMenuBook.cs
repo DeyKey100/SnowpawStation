@@ -61,6 +61,7 @@ public sealed class MainMenuBook : MonoBehaviour
 
     private float sound = 0.7f;
     private float music = 0.3f;
+    private AudioManager audioManager;
 
     private struct Row
     {
@@ -80,6 +81,7 @@ public sealed class MainMenuBook : MonoBehaviour
         }
 
         CachePoses();
+        BindAudio();
 
         if (leaf == null)
         {
@@ -161,6 +163,7 @@ public sealed class MainMenuBook : MonoBehaviour
         SetMenuState();
         EnsureMenuLight(true);
         RefreshContinue();
+        SyncSliderVisuals();
         return true;
     }
 
@@ -189,6 +192,8 @@ public sealed class MainMenuBook : MonoBehaviour
 
     private void OnDestroy()
     {
+        UnbindAudio();
+
         // Ассет рендерера общий: не оставляем в нём крупный пиксель меню.
         PsxPixelSize.Apply(PsxPixelSize.Game);
     }
@@ -414,6 +419,10 @@ public sealed class MainMenuBook : MonoBehaviour
         {
             clip.SampleAnimation(gameObject, clip.length);
         }
+
+        // Клип перелистывания вписывает свои координаты точкам ползунков —
+        // после остановки возвращаем их к текущей громкости.
+        SyncSliderVisuals();
     }
 
     // Клипы перелистывания лежат в контроллере; их имена известны заранее.
@@ -520,6 +529,14 @@ public sealed class MainMenuBook : MonoBehaviour
         Ray ray = viewCamera.ScreenPointToRay(screen);
         for (int i = 0; i < rows.Length; i++)
         {
+            // На каждой странице живут только её пункты: остальные физически
+            // стоят с обратной стороны разворота и не должны ловить клики.
+            bool pageRow = onSettings ? i == 3 : i < 3;
+            if (!pageRow)
+            {
+                continue;
+            }
+
             if (rows[i].Collider != null && rows[i].Collider.Raycast(ray, out RaycastHit _, 100f))
             {
                 return i;
@@ -531,13 +548,20 @@ public sealed class MainMenuBook : MonoBehaviour
 
     private int PickSlider(Vector2 screen)
     {
+        if (!onSettings || flipPending)
+        {
+            // Дорожки на странице настроек; пока она не открыта, клики по её
+            // месту не должны цеплять ползунки.
+            return -1;
+        }
+
         Ray ray = viewCamera.ScreenPointToRay(screen);
-        if (trackSound != null && trackSound.Raycast(ray, out RaycastHit _, 100f))
+        if (trackSound != null && Hits(ray, trackSound, sliderSound))
         {
             return 0;
         }
 
-        if (trackMusic != null && trackMusic.Raycast(ray, out RaycastHit _, 100f))
+        if (trackMusic != null && Hits(ray, trackMusic, sliderMusic))
         {
             return 1;
         }
@@ -545,51 +569,132 @@ public sealed class MainMenuBook : MonoBehaviour
         return -1;
     }
 
+    private static bool Hits(Ray ray, BoxCollider track, Transform knob)
+    {
+        if (track.Raycast(ray, out RaycastHit _, 100f))
+        {
+            return true;
+        }
+
+        if (knob == null)
+        {
+            return false;
+        }
+
+        // Точка может выезжать за полоску — ловим и её.
+        Collider knobCollider = knob.GetComponent<Collider>();
+        return knobCollider != null && knobCollider.Raycast(ray, out RaycastHit _, 100f);
+    }
+
     private void DragSlider(Vector2 screen, int index)
     {
         BoxCollider track = index == 0 ? trackSound : trackMusic;
-        Transform knob = index == 0 ? sliderSound : sliderMusic;
-        if (track == null || knob == null)
+        if (track == null)
         {
             return;
         }
 
-        Transform plane = track.transform;
-        Plane pagePlane = new Plane(plane.up, plane.position);
+        Vector3 center = track.transform.TransformPoint(track.center);
+        Vector3 axis = track.transform.right;
+        float half = Mathf.Abs(track.size.x) * 0.5f * Mathf.Abs(track.transform.lossyScale.x);
+        if (half <= 0.0001f)
+        {
+            return;
+        }
+
+        Plane page = new Plane(track.transform.up, center);
         Ray ray = viewCamera.ScreenPointToRay(screen);
-        if (!pagePlane.Raycast(ray, out float distance))
+        if (!page.Raycast(ray, out float distance))
         {
             return;
         }
 
         Vector3 world = ray.GetPoint(distance);
-        Vector3 localTrack = plane.InverseTransformPoint(world);
+        float value = Mathf.Clamp01((Vector3.Dot(world - center, axis) / half + 1f) * 0.5f);
+        SetVolume(index, value);
+    }
 
-        Bounds bounds = track.bounds;
-        Vector3 min = plane.InverseTransformPoint(bounds.min);
-        Vector3 max = plane.InverseTransformPoint(bounds.max);
-
-        float from = Mathf.Min(min.x, max.x);
-        float to = Mathf.Max(min.x, max.x);
-        float value = to > from ? Mathf.Clamp01((localTrack.x - from) / (to - from)) : 0f;
-
+    // Значение ползунка идёт в AudioManager, а точка встаёт по нему.
+    private void SetVolume(int index, float value)
+    {
+        value = Mathf.Clamp01(value);
+        AudioManager audio = AudioManager.EnsureInstance();
         if (index == 0)
         {
             sound = value;
-            AudioManager.EnsureInstance().SetSfxVolume(sound);
+            audio.SetSfxVolume(value);
         }
         else
         {
             music = value;
-            AudioManager.EnsureInstance().SetMusicVolume(music);
+            audio.SetMusicVolume(value);
         }
 
-        Vector3 knobLocal = knob.localPosition;
-        float span = to - from;
-        knob.localPosition = new Vector3(from + span * value, knobLocal.y, knobLocal.z);
+        PlaceKnob(index, value);
+    }
+
+    // Подтягивает поля к реальной громкости из AudioManager.
+    private void SyncSliderVisuals()
+    {
+        AudioManager audio = AudioManager.EnsureInstance();
+        sound = audio.SfxVolume;
+        music = audio.MusicVolume;
+        PlaceKnob(0, sound);
+        PlaceKnob(1, music);
+    }
+
+    // Ставит точку на дорожку: вдоль оси — по значению, остальное не трогаем.
+    private void PlaceKnob(int index, float value)
+    {
+        Transform knob = index == 0 ? sliderSound : sliderMusic;
+        BoxCollider track = index == 0 ? trackSound : trackMusic;
+        if (knob == null || track == null)
+        {
+            return;
+        }
+
+        Vector3 center = track.transform.TransformPoint(track.center);
+        Vector3 axis = track.transform.right;
+        float half = Mathf.Abs(track.size.x) * 0.5f * Mathf.Abs(track.transform.lossyScale.x);
+
+        Vector3 offset = knob.position - center;
+        Vector3 side = offset - axis * Vector3.Dot(offset, axis);
+        knob.position = center + side + axis * ((Mathf.Clamp01(value) * 2f - 1f) * half);
     }
 
     // ================= ЗВУК =================
+
+    // Громкость могли поменять в паузе или на радио — точки должны это показать.
+    private void BindAudio()
+    {
+        audioManager = AudioManager.EnsureInstance();
+        audioManager.SfxVolumeChanged += OnSfxChanged;
+        audioManager.MusicVolumeChanged += OnMusicChanged;
+    }
+
+    private void UnbindAudio()
+    {
+        if (audioManager == null)
+        {
+            return;
+        }
+
+        audioManager.SfxVolumeChanged -= OnSfxChanged;
+        audioManager.MusicVolumeChanged -= OnMusicChanged;
+        audioManager = null;
+    }
+
+    private void OnSfxChanged(float value)
+    {
+        sound = value;
+        PlaceKnob(0, value);
+    }
+
+    private void OnMusicChanged(float value)
+    {
+        music = value;
+        PlaceKnob(1, value);
+    }
 
     private static void Sound(bool click)
     {
