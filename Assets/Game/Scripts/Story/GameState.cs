@@ -236,6 +236,85 @@ public static class GameState
         Debug.Log("[Snowpaw Station] GameState сброшен: новый прогон.");
     }
 
+    // --- СНИМОК ДЛЯ АВТОСОХРАНЕНИЯ ---
+
+    /// <summary>Кладёт флаги и записи дневника в снимок прогресса.</summary>
+    public static void CaptureInto(SaveData data)
+    {
+        if (data == null)
+        {
+            return;
+        }
+
+        data.letterClarity = (bool[])LetterClarity.Clone();
+        data.lettersReceived = (bool[])LettersReceived.Clone();
+        data.gazeHeld = (bool[])GazeHeld.Clone();
+        data.noticedBarePaw = NoticedBarePaw;
+        data.redPickupHelped = RedPickupHelped;
+        data.hasGlove = HasGlove;
+        data.hasShovel = HasShovel;
+        data.observations = new List<string>(Observations).ToArray();
+        data.notes = new List<string>(Notes).ToArray();
+        data.shiftLog = new List<string>(ShiftLog).ToArray();
+        data.doneDayEvents = new List<string>(DoneDayEvents).ToArray();
+    }
+
+    /// <summary>Возвращает флаги и записи дневника из снимка (день уже выставлен DayLoopManager).</summary>
+    public static void ApplyFrom(SaveData data)
+    {
+        if (data == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < LetterCount; i++)
+        {
+            LetterClarity[i] = ReadFlag(data.letterClarity, i);
+            LettersReceived[i] = ReadFlag(data.lettersReceived, i);
+            GazeHeld[i] = ReadFlag(data.gazeHeld, i);
+        }
+
+        NoticedBarePaw = data.noticedBarePaw;
+        RedPickupHelped = data.redPickupHelped;
+        HasGlove = data.hasGlove;
+        HasShovel = data.hasShovel;
+
+        DoneDayEvents.Clear();
+        CopyInto(DoneDayEvents, data.doneDayEvents);
+
+        Observations.Clear();
+        CopyInto(Observations, data.observations);
+
+        Notes.Clear();
+        CopyInto(Notes, data.notes);
+
+        ShiftLog.Clear();
+        CopyInto(ShiftLog, data.shiftLog);
+
+        FlagsChanged?.Invoke();
+    }
+
+    private static bool ReadFlag(bool[] source, int index)
+    {
+        return source != null && index < source.Length && source[index];
+    }
+
+    private static void CopyInto(ICollection<string> target, string[] source)
+    {
+        if (source == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < source.Length; i++)
+        {
+            if (!string.IsNullOrEmpty(source[i]))
+            {
+                target.Add(source[i]);
+            }
+        }
+    }
+
     private static bool IsValid(int letterNumber)
     {
         return letterNumber >= 1 && letterNumber <= LetterCount;

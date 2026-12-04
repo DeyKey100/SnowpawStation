@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -91,7 +91,7 @@ public sealed class NotebookUI : MonoBehaviour
 
     private void OnGUI()
     {
-        if (SceneLoadingScreen.IsCoveringScreen) return;
+        if (SceneLoadingScreen.IsCoveringScreen || MainMenuUI.IsOpen) return;
         DrawHint();
         if (!open) return;
 

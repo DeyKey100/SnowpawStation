@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 [DisallowMultipleComponent]
 public sealed class CrosshairHud : MonoBehaviour
@@ -26,7 +26,7 @@ public sealed class CrosshairHud : MonoBehaviour
 
     private void OnGUI()
     {
-        if (PauseMenu.IsPaused || SceneLoadingScreen.IsCoveringScreen || dotTexture == null)
+        if (PauseMenu.IsPaused || SceneLoadingScreen.IsCoveringScreen || MainMenuUI.IsOpen || dotTexture == null)
         {
             return;
         }

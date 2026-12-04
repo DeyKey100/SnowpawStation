@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public sealed class StationHud : MonoBehaviour
@@ -191,8 +191,9 @@ public sealed class StationHud : MonoBehaviour
             return;
         }
 
-        // HUD переживает смену сцен: пока идёт загрузка, экран загрузки должен быть пустым.
-        if (SceneLoadingScreen.IsCoveringScreen)
+        // HUD переживает смену сцен: пока идёт загрузка или открыта страница блокнота,
+        // поверх ничего не рисуем.
+        if (SceneLoadingScreen.IsCoveringScreen || MainMenuUI.IsOpen)
         {
             return;
         }

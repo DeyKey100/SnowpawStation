@@ -445,6 +445,79 @@ public class DayLoopManager : MonoBehaviour
         return null;
     }
 
+    // --- СНИМОК ДЛЯ АВТОСОХРАНЕНИЯ ---
+
+    /// <summary>Кладёт день, фазу, задачи и гостей в снимок прогресса.</summary>
+    public void CaptureInto(SaveData data)
+    {
+        if (data == null)
+        {
+            return;
+        }
+
+        data.day = currentDay;
+        data.phase = (int)CurrentState;
+        data.sliceCompleted = sliceCompleted;
+        data.carsServed = CarsServed;
+        data.stoveFueled = stoveFueledToday;
+
+        data.taskIds = new string[taskProgress.Count];
+        data.taskValues = new int[taskProgress.Count];
+        int index = 0;
+        foreach (KeyValuePair<string, int> pair in taskProgress)
+        {
+            data.taskIds[index] = pair.Key;
+            data.taskValues[index] = pair.Value;
+            index++;
+        }
+
+        data.guestIds = pendingGuests.ToArray();
+    }
+
+    /// <summary>
+    /// Восстанавливает день и фазу. Смена начинается заново: машины и гости
+    /// пересоздаются сценой, поэтому счётчик обслуженных обнуляется, а задачи
+    /// дня и гостевые визиты регистрируются заново — так мир остаётся целым.
+    /// </summary>
+    public void ApplyFrom(SaveData data)
+    {
+        if (data == null)
+        {
+            return;
+        }
+
+        currentDay = Mathf.Clamp(data.day, 1, DayPlans.DayCount);
+        sliceCompleted = data.sliceCompleted;
+        stoveFueledToday = data.stoveFueled;
+        CarsServed = 0;
+
+        taskProgress.Clear();
+        if (data.taskIds != null && data.taskValues != null)
+        {
+            int count = Mathf.Min(data.taskIds.Length, data.taskValues.Length);
+            for (int i = 0; i < count; i++)
+            {
+                if (!string.IsNullOrEmpty(data.taskIds[i]))
+                {
+                    taskProgress[data.taskIds[i]] = Mathf.Max(0, data.taskValues[i]);
+                }
+            }
+        }
+
+        pendingGuests.Clear();
+        CurrentState = (DayState)Mathf.Clamp(data.phase, 0, (int)DayState.NightTransition);
+
+        if (CurrentState == DayState.WorkShift)
+        {
+            RegisterDayGuests(DayPlans.GetGuestSchedule(currentDay));
+        }
+
+        DayChanged?.Invoke(currentDay);
+        DayStarted?.Invoke(currentDay);
+        PhaseChanged?.Invoke(currentDay, CurrentState);
+        Debug.Log($"[Snowpaw Station] Прогресс восстановлен: день {currentDay}, фаза {CurrentState}.");
+    }
+
     private string DescribeTasks()
     {
         List<DayPlan.MorningTask> tasks = DayPlans.GetMorningTasks(currentDay);
