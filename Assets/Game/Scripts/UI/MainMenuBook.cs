@@ -602,16 +602,26 @@ public sealed class MainMenuBook : MonoBehaviour
             return;
         }
 
-        Plane page = new Plane(track.transform.up, center);
-        Ray ray = viewCamera.ScreenPointToRay(screen);
-        if (!page.Raycast(ray, out float distance))
+        // Дорожка на экране почти горизонтальная, поэтому значение берём
+        // только по горизонтали: вертикальный ход мыши ползунок не двигает.
+        Vector3 zero = viewCamera.WorldToScreenPoint(center - axis * half);
+        Vector3 one = viewCamera.WorldToScreenPoint(center + axis * half);
+        float dx = one.x - zero.x;
+        float dy = one.y - zero.y;
+
+        float value;
+        if (Mathf.Abs(dx) >= Mathf.Abs(dy))
         {
-            return;
+            value = dx != 0f ? (screen.x - zero.x) / dx : 0f;
+        }
+        else
+        {
+            // Страховка, если страницу развернули так, что дорожка встала
+            // вертикально: тогда единственная ось — высота строки.
+            value = dy != 0f ? (screen.y - zero.y) / dy : 0f;
         }
 
-        Vector3 world = ray.GetPoint(distance);
-        float value = Mathf.Clamp01((Vector3.Dot(world - center, axis) / half + 1f) * 0.5f);
-        SetVolume(index, value);
+        SetVolume(index, Mathf.Clamp01(value));
     }
 
     // Значение ползунка идёт в AudioManager, а точка встаёт по нему.
