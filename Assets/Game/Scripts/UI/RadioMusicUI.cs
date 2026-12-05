@@ -1,4 +1,4 @@
-using StarterAssets;
+﻿using StarterAssets;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -9,7 +9,7 @@ using UnityEngine.InputSystem;
 [DisallowMultipleComponent]
 public sealed class RadioMusicUI : MonoBehaviour
 {
-    public const string InteractPrompt = "[E] Настроить радио";
+    public const string InteractPrompt = "настроить радио";
     private const string LockId = "radio_music_ui";
     private const float PanelWidth = 420f;
     private const float PanelHeight = 398f;
@@ -52,7 +52,7 @@ public sealed class RadioMusicUI : MonoBehaviour
     {
         if (open || IsOpen || !isActiveAndEnabled || radio == null || !radio.isActiveAndEnabled ||
             PauseMenu.IsPaused || AdminPanel.IsOpen || DialogueManager.IsActive ||
-            SceneLoadingScreen.IsLoading || InteractionLock.IsLocked || PlayerControlLock.IsLocked)
+            SceneLoadingScreen.IsCoveringScreen || InteractionLock.IsLocked || PlayerControlLock.IsLocked)
         {
             return;
         }
@@ -110,7 +110,7 @@ public sealed class RadioMusicUI : MonoBehaviour
     {
         if (!open) { return; }
         if (radio == null || !radio.isActiveAndEnabled || PauseMenu.IsPaused || AdminPanel.IsOpen ||
-            DialogueManager.IsActive || SceneLoadingScreen.IsLoading || !PlayerControlLock.IsHeldBy(LockId))
+            DialogueManager.IsActive || SceneLoadingScreen.IsCoveringScreen || !PlayerControlLock.IsHeldBy(LockId))
         {
             Close();
             return;
@@ -137,7 +137,7 @@ public sealed class RadioMusicUI : MonoBehaviour
     private void OnGUI()
     {
         if (!open || PauseMenu.IsPaused || AdminPanel.IsOpen || DialogueManager.IsActive ||
-            SceneLoadingScreen.IsLoading)
+            SceneLoadingScreen.IsCoveringScreen)
         {
             return;
         }

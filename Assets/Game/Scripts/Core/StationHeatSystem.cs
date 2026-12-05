@@ -26,6 +26,14 @@ public class StationHeatSystem : MonoBehaviour
 
     public static StationHeatSystem Active { get; private set; }
 
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Active = null;
+    }
+
+
     public float CurrentHeat => currentHeat;
     public float MaxHeat => maxHeat;
 
@@ -57,20 +65,48 @@ public class StationHeatSystem : MonoBehaviour
         Active = this;
     }
 
+    /// <summary>Менеджер дня, на который оформлена подписка; null — подписки нет.</summary>
+    private DayLoopManager dayLoop;
+
     private void OnEnable()
     {
-        if (DayLoopManager.Instance != null)
-        {
-            DayLoopManager.Instance.DayStarted += OnDayStarted;
-        }
+        BindDayLoop();
     }
 
     private void OnDisable()
     {
-        if (DayLoopManager.Instance != null)
+        UnbindDayLoop();
+    }
+
+    /// <summary>
+    /// GameSystems с DayLoopManager может появиться позже этого компонента (старт из интерьера),
+    /// поэтому подписка перепроверяется в Update: иначе сброс тепла на новый день теряется.
+    /// </summary>
+    private void BindDayLoop()
+    {
+        DayLoopManager current = DayLoopManager.Instance;
+        if (current == dayLoop)
         {
-            DayLoopManager.Instance.DayStarted -= OnDayStarted;
+            return;
         }
+
+        UnbindDayLoop();
+        dayLoop = current;
+        if (dayLoop != null)
+        {
+            dayLoop.DayStarted += OnDayStarted;
+        }
+    }
+
+    private void UnbindDayLoop()
+    {
+        if (dayLoop == null)
+        {
+            return;
+        }
+
+        dayLoop.DayStarted -= OnDayStarted;
+        dayLoop = null;
     }
 
     private void OnDestroy()
@@ -97,6 +133,11 @@ public class StationHeatSystem : MonoBehaviour
 
     private void Update()
     {
+        if (dayLoop != DayLoopManager.Instance)
+        {
+            BindDayLoop();
+        }
+
         if (currentHeat <= 0f)
         {
             SampleAverage();

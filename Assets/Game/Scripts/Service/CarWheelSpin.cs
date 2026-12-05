@@ -26,6 +26,14 @@ public sealed class CarWheelSpin : MonoBehaviour
 
     private static readonly Dictionary<string, WheelSlice[]> SplitCache = new Dictionary<string, WheelSlice[]>();
 
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        SplitCache.Clear();
+    }
+
+
     private Transform body;
     private Transform[] wheels;
     private Transform[] frontWheels;

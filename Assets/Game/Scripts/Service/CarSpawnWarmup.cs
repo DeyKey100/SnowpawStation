@@ -15,6 +15,15 @@ namespace Snowpaw.Service
     {
         static bool warmed;
 
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        warmed = false;
+        IsWarm = false;
+    }
+
+
         /// <summary>Прогрев закончен (или не требуется) — экран загрузки может гаснуть.</summary>
         public static bool IsWarm { get; private set; }
 

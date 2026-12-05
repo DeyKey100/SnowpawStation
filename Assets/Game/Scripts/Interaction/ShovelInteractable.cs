@@ -29,7 +29,7 @@ public sealed class ShovelInteractable : MonoBehaviour, IInteractable, IInteract
         GameState.FlagsChanged -= RefreshVisibility;
     }
 
-    public string GetInteractPrompt() => CanInteractNow ? "[E] Взять лопату" : string.Empty;
+    public string GetInteractPrompt() => CanInteractNow ? "взять лопату" : string.Empty;
 
     public void Interact()
     {

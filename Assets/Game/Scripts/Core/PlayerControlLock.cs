@@ -89,4 +89,12 @@ public static class PlayerControlLock
         MoveHolders.Clear();
         LockStateChanged?.Invoke(false);
     }
+
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Holders.Clear();
+        MoveHolders.Clear();
+    }
 }

@@ -26,7 +26,8 @@ public sealed class CrosshairHud : MonoBehaviour
 
     private void OnGUI()
     {
-        if (PauseMenu.IsPaused || Cursor.lockState != CursorLockMode.Locked || dotTexture == null)
+        if (PauseMenu.IsPaused || SceneLoadingScreen.IsCoveringScreen || MainMenuUI.IsOpen ||
+            Cursor.lockState != CursorLockMode.Locked || dotTexture == null)
         {
             return;
         }

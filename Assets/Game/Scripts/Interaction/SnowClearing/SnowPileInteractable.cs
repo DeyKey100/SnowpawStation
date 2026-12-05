@@ -144,11 +144,11 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
 
         if (!GameState.HasShovel)
         {
-            return "Для уборки требуется инструмент - Лопата";
+            return "для уборки требуется лопата";
         }
 
         // Записка остаётся первой задачей утра даже при наличии инструмента.
-        return IsUnlocked() ? "[E] Расчистить сугроб" : string.Empty;
+        return IsUnlocked() ? "расчистить сугроб" : string.Empty;
     }
 
     public void Interact()

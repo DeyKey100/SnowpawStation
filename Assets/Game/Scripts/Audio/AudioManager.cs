@@ -636,6 +636,7 @@ public sealed class AudioManager : MonoBehaviour
 
     private void UpdateSfxPool()
     {
+        if (voices == null) { return; }
         for (int i = 0; i < voices.Length; i++)
         {
             Voice voice = voices[i];

@@ -27,7 +27,7 @@ public sealed class KotovInteractable : MonoBehaviour, IInteractable
 
         Vector3 point = camera.WorldToViewportPoint(Model.bounds.center);
         return point.z > 0f && point.x >= 0f && point.x <= 1f && point.y >= 0f && point.y <= 1f
-            ? "[E] Котов" : string.Empty;
+            ? "Котов" : string.Empty;
     }
 
     public void Interact() => visit.StartDialogue(this);

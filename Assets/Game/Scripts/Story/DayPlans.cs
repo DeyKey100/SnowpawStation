@@ -61,24 +61,24 @@ public static class DayPlans
     {
         // Записка — первая и открывающая задача: пока её не прочли, дрова, печь и сугробы
         // остаются закрытыми, иначе утро можно закрыть, не поняв, зачем всё это.
-        new MorningTaskDef { id = "note_read", label = "Найти и прочитать записку", gate = true },
-        new MorningTaskDef { id = "chop_logs", label = "Нарубить поленья у колоды", target = 1 },
+        new MorningTaskDef { id = "note_read", label = "Прочитать записку", gate = true },
+        new MorningTaskDef { id = "chop_logs", label = "Нарубить поленья", target = 1 },
         new MorningTaskDef { id = "stove_lit", label = "Растопить печь" },
-        new MorningTaskDef { id = "snow_door", label = "Расчистить сугроб у двери" },
+        new MorningTaskDef { id = "snow_door", label = "Расчистить вход" },
     };
 
     private static readonly List<MorningTaskDef> Day2Tasks = new List<MorningTaskDef>
     {
-        new MorningTaskDef { id = "chop_logs", label = "Нарубить 3 полена", target = 3 },
-        new MorningTaskDef { id = "stove_lit", label = "Разжечь остывшую печь" },
-        new MorningTaskDef { id = "snow_pump1", label = "Расчистить 2 сугроба на подходе к колонке №1", target = 2 },
+        new MorningTaskDef { id = "chop_logs", label = "Нарубить поленья", target = 3 },
+        new MorningTaskDef { id = "stove_lit", label = "Растопить печь" },
+        new MorningTaskDef { id = "snow_pump1", label = "Расчистить колонку", target = 2 },
     };
 
     private static readonly List<MorningTaskDef> Day3Tasks = new List<MorningTaskDef>
     {
-        new MorningTaskDef { id = "snow_yard", label = "Расчистить 3 сугроба во дворе", target = 3 },
-        new MorningTaskDef { id = "woodshed_6", label = "Наполнить дровник до 6 поленьев", target = 6 },
-        new MorningTaskDef { id = "keep_warm", label = "Держать тепло в метель (необязательно)", required = false },
+        new MorningTaskDef { id = "snow_yard", label = "Расчистить двор", target = 3 },
+        new MorningTaskDef { id = "woodshed_6", label = "Наполнить дровник", target = 6 },
+        new MorningTaskDef { id = "keep_warm", label = "Держать тепло", required = false },
     };
 
     private static readonly List<NightTaskDef> Day1NightTasks = new List<NightTaskDef>

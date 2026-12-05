@@ -8,6 +8,14 @@ public class FirewoodStorage : MonoBehaviour
 
     public static FirewoodStorage Active { get; private set; }
 
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Active = null;
+    }
+
+
     public int FirewoodCount => firewoodCount;
     public int CurrentFirewood => firewoodCount;
     public int MaxFirewood => maxFirewood;

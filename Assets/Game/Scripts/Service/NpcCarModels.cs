@@ -35,6 +35,16 @@ public static class NpcCarModels
 
     private static string lastVisitorPath;
 
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        lastVisitorPath = null;
+        catalog = null;
+        catalogSearched = false;
+    }
+
+
     public static bool IsPlaceholder(string assetPath) => assetPath == PlaceholderPath;
 
     /// <summary>Доворот модели относительно направления подъезда, градусы.</summary>

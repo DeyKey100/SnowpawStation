@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -95,7 +95,7 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         // Диалог/мини-игра/заправка держат InteractionLock: мир не интерактивен.
-        if (PauseMenu.IsPaused || InteractionLock.IsLocked || SceneLoadingScreen.IsLoading)
+        if (PauseMenu.IsPaused || InteractionLock.IsLocked || SceneLoadingScreen.IsCoveringScreen)
         {
             ClearFocus();
             return;
@@ -227,7 +227,7 @@ public class PlayerInteraction : MonoBehaviour
 
     private void OnGUI()
     {
-        if (focused == null || !focused.isActiveAndEnabled || viewCamera == null || plateBackground == null || SceneLoadingScreen.IsLoading)
+        if (focused == null || !focused.isActiveAndEnabled || viewCamera == null || plateBackground == null || SceneLoadingScreen.IsCoveringScreen)
         {
             return;
         }

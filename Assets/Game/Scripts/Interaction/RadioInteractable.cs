@@ -35,13 +35,21 @@ public class RadioStoryBroadcast
 public class RadioInteractable : MonoBehaviour, IInteractable
 {
     public static RadioInteractable Instance { get; private set; }
+
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     private const float PostVoiceStaticDuration = 3f;
     private const float PostVoiceStaticVolume = 0.12f;
 
     [Header("Prompts")]
-    [SerializeField] private string turnOnPrompt = "[E] Включить радио";
-    [SerializeField] private string turnOffPrompt = "[E] Выключить радио";
-    [SerializeField] private string storyRadioPrompt = "[E] Слушать радио";
+    [SerializeField] private string turnOnPrompt = "включить радио";
+    [SerializeField] private string turnOffPrompt = "выключить радио";
+    [SerializeField] private string storyRadioPrompt = "слушать радио";
 
     [Header("General Audio & SFX")]
     [Tooltip("Статический шум (помехи) радио")]

@@ -886,6 +886,7 @@ Transform:
   - {fileID: 5561704964795416813}
   - {fileID: 8637276829438273724}
   - {fileID: 4294837700829454812}
+  - {fileID: 1171649818}
   m_Father: {fileID: 666716299}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &590205475
@@ -1216,7 +1217,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5c24a3840e2aaf4abc093a3106b952f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  promptText: "E - \u0432\u044B\u0439\u0442\u0438 \u043D\u0430 \u0443\u043B\u0438\u0446\u0443"
+  promptText: "\u0432\u044B\u0439\u0442\u0438 \u043D\u0430 \u0443\u043B\u0438\u0446\u0443"
   plateWorldOffsetY: 1.6
   targetSceneName: StationMain
   movePlayerToSpawn: 1
@@ -1241,6 +1242,80 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1171649817
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 579314055}
+    m_Modifications:
+    - target: {fileID: 210199961110649266, guid: 31379229f389e5840af096f6429a2c52, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 210199961110649266, guid: 31379229f389e5840af096f6429a2c52, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.832
+      objectReference: {fileID: 0}
+    - target: {fileID: 210199961110649266, guid: 31379229f389e5840af096f6429a2c52, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -3.78
+      objectReference: {fileID: 0}
+    - target: {fileID: 210199961110649266, guid: 31379229f389e5840af096f6429a2c52, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 210199961110649266, guid: 31379229f389e5840af096f6429a2c52, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 210199961110649266, guid: 31379229f389e5840af096f6429a2c52, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 210199961110649266, guid: 31379229f389e5840af096f6429a2c52, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 210199961110649266, guid: 31379229f389e5840af096f6429a2c52, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 210199961110649266, guid: 31379229f389e5840af096f6429a2c52, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 210199961110649266, guid: 31379229f389e5840af096f6429a2c52, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 693861573025678088, guid: 31379229f389e5840af096f6429a2c52, type: 3}
+      propertyPath: m_Name
+      value: MainMenuBook
+      objectReference: {fileID: 0}
+    - target: {fileID: 7764289230589795157, guid: 31379229f389e5840af096f6429a2c52, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 7764289230589795157, guid: 31379229f389e5840af096f6429a2c52, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.24
+      objectReference: {fileID: 0}
+    - target: {fileID: 7764289230589795157, guid: 31379229f389e5840af096f6429a2c52, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.07
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 31379229f389e5840af096f6429a2c52, type: 3}
+--- !u!4 &1171649818 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 210199961110649266, guid: 31379229f389e5840af096f6429a2c52, type: 3}
+  m_PrefabInstance: {fileID: 1171649817}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1179374225
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1628,7 +1703,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5c24a3840e2aaf4abc093a3106b952f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  promptText: "E - \u0432\u044B\u0439\u0442\u0438 \u0432 \u043C\u0430\u0433\u0430\u0437\u0438\u043D"
+  promptText: "\u0432\u044B\u0439\u0442\u0438 \u0432 \u043C\u0430\u0433\u0430\u0437\u0438\u043D"
   plateWorldOffsetY: 1.6
   targetSceneName: GasStationInterior
   movePlayerToSpawn: 1
@@ -2310,6 +2385,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3431222851239813870, guid: bd676adf376d4e14e9512b3405f63179, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7554120810209824738, guid: bd676adf376d4e14e9512b3405f63179, type: 3}
       propertyPath: m_Name
       value: OpenJournal
@@ -2365,7 +2444,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed600bc7767e1d54bae8acbd684eb4bc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  prompt: "[E] \u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0434\u043D\u0435\u0432\u043D\u0438\u043A"
+  prompt: "\u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0434\u043D\u0435\u0432\u043D\u0438\u043A"
 --- !u!1001 &4086397192869168653
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3294,7 +3373,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4cb5ce208e9744b88f8aba6cee2567aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  prompt: "[E] \u041B\u0435\u0447\u044C \u0441\u043F\u0430\u0442\u044C"
+  prompt: "\u043B\u0435\u0447\u044C \u0441\u043F\u0430\u0442\u044C"
   speakerName: "\u0420\u042B\u0416\u0418\u041A\u041E\u0412"
   earlyDialogueText: "\u0415\u0449\u0451 \u0440\u0430\u043D\u043E \u0441\u043F\u0430\u0442\u044C.
     \u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043D\u0443\u0436\u043D\u043E \u0437\u0430\u043A\u043E\u043D\u0447\u0438\u0442\u044C

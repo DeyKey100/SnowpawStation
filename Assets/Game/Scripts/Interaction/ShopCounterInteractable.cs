@@ -13,8 +13,8 @@ namespace Assets.Game.Scripts.Interaction
         {
             ServiceDirector service = ServiceDirector.Instance;
             return service != null && !string.IsNullOrEmpty(service.CarriedGood)
-                ? $"[E] Подтвердить: {Goods.DisplayName(service.CarriedGood)} (касса)"
-                : "[E] Стойка с кассой";
+                ? $"пробить товар: {Goods.DisplayName(service.CarriedGood)} (касса)"
+                : "[E] касса";
         }
 
         public void Interact()

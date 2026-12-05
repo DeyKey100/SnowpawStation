@@ -62,7 +62,7 @@ public sealed class ShopGoodItem : MonoBehaviour, IInteractable
             return "";
         }
 
-        return $"[E] Взять {Goods.PickupName(GoodId)}";
+        return $"взять {Goods.PickupName(GoodId)}";
     }
 
     public void Interact()

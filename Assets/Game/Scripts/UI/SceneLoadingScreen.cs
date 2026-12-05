@@ -11,6 +11,12 @@ public class SceneLoadingScreen : MonoBehaviour
 {
     public static bool IsLoading { get; private set; }
 
+    /// <summary>
+    /// Экран загрузки перекрывает кадр: true от начала загрузки и до конца затемнения включительно.
+    /// Интерфейс сцены пока не рисуется, иначе он проступает через затемнение.
+    /// </summary>
+    public static bool IsCoveringScreen { get; private set; }
+
     private const float FadeInDuration = 0.15f;
     private const float FadeOutDuration = 0.25f;
     private const float MinimumVisibleDuration = 0.5f;
@@ -30,6 +36,15 @@ public class SceneLoadingScreen : MonoBehaviour
     /// </summary>
     private static readonly Dictionary<string, StarterAssets.FirstPersonController.CameraFacing> SavedFacings
         = new Dictionary<string, StarterAssets.FirstPersonController.CameraFacing>();
+
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        IsLoading = false;
+        IsCoveringScreen = false;
+        SavedFacings.Clear();
+    }
 
     /// <summary>
     /// Загружает сцену под чёрным экраном. Повторные вызовы во время загрузки игнорируются.
@@ -67,6 +82,7 @@ public class SceneLoadingScreen : MonoBehaviour
         }
 
         IsLoading = true;
+        IsCoveringScreen = true;
 
         RememberCameraFacing();
 
@@ -86,6 +102,10 @@ public class SceneLoadingScreen : MonoBehaviour
 
     private void OnDestroy()
     {
+        // Страховка: если объект сняли посреди загрузки (выход из Play Mode, ошибка),
+        // интерфейс не должен остаться скрытым навсегда.
+        IsCoveringScreen = false;
+
         if (blackTexture != null) Destroy(blackTexture);
         if (barBackground != null) Destroy(barBackground);
         if (barFill != null) Destroy(barFill);
@@ -150,6 +170,7 @@ public class SceneLoadingScreen : MonoBehaviour
         IsLoading = false;
         yield return FadeTo(0f, FadeOutDuration);
 
+        IsCoveringScreen = false;
         Destroy(gameObject);
     }
 
@@ -224,6 +245,7 @@ public class SceneLoadingScreen : MonoBehaviour
         yield return new WaitForSecondsRealtime(2.5f);
         IsLoading = false;
         yield return FadeTo(0f, FadeOutDuration);
+        IsCoveringScreen = false;
         Destroy(gameObject);
     }
 

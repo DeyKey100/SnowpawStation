@@ -11,8 +11,19 @@ public sealed class NightEvents : MonoBehaviour
 {
     public static NightEvents Instance { get; private set; }
 
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
+
     private DialogueManager dialogue;
     private bool running;
+
+    /// <summary>Менеджер дня, на который оформлена подписка; null — подписки нет.</summary>
+    private DayLoopManager dayLoop;
 
     public bool IsNightRunning => running;
 
@@ -24,11 +35,50 @@ public sealed class NightEvents : MonoBehaviour
     private void Start()
     {
         dialogue = StoryDirector.Instance != null ? StoryDirector.Instance.Dialogue : null;
-        if (DayLoopManager.Instance != null)
+        BindDayLoop();
+    }
+
+    private void Update()
+    {
+        if (dayLoop != DayLoopManager.Instance)
         {
-            DayLoopManager.Instance.PhaseChanged += OnPhaseChanged;
-            DayLoopManager.Instance.DayStarted += OnDayStarted;
+            BindDayLoop();
         }
+    }
+
+    /// <summary>
+    /// GameSystems с DayLoopManager может появиться позже (старт из интерьера):
+    /// без подписки ночные события не запускаются.
+    /// </summary>
+    private void BindDayLoop()
+    {
+        DayLoopManager current = DayLoopManager.Instance;
+        if (current == dayLoop)
+        {
+            return;
+        }
+
+        UnbindDayLoop();
+        dayLoop = current;
+        if (dayLoop == null)
+        {
+            return;
+        }
+
+        dayLoop.PhaseChanged += OnPhaseChanged;
+        dayLoop.DayStarted += OnDayStarted;
+    }
+
+    private void UnbindDayLoop()
+    {
+        if (dayLoop == null)
+        {
+            return;
+        }
+
+        dayLoop.PhaseChanged -= OnPhaseChanged;
+        dayLoop.DayStarted -= OnDayStarted;
+        dayLoop = null;
     }
 
     private void OnDestroy()
@@ -38,11 +88,7 @@ public sealed class NightEvents : MonoBehaviour
             Instance = null;
         }
 
-        if (DayLoopManager.Instance != null)
-        {
-            DayLoopManager.Instance.PhaseChanged -= OnPhaseChanged;
-            DayLoopManager.Instance.DayStarted -= OnDayStarted;
-        }
+        UnbindDayLoop();
     }
 
     private void OnDayStarted(int day)

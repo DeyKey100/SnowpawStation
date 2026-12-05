@@ -8,7 +8,7 @@ public sealed class DoorstepLetterInteractable : MonoBehaviour, IInteractable
 
     public void Setup(int day) => letterDay = day;
 
-    public string GetInteractPrompt() => "[E] Взять открытку";
+    public string GetInteractPrompt() => "взять открытку";
 
     public void Interact()
     {
@@ -25,14 +25,14 @@ public sealed class KeeperNoteInteractable : MonoBehaviour, IInteractable
     public const string ReadEventId = "keeper_note_read";
 
     public string GetInteractPrompt() => GameState.IsDayEventDone(ReadEventId)
-        ? "[E] Перечитать записку" : "[E] Прочитать записку";
+        ? "перечитать записку" : "прочитать записку";
 
     public void Interact()
     {
         DialogueScript s = DialogueBuilder.Create("keeper_note", "Записка предыдущего смотрителя:");
         s.Note("«Корми печь, руби дрова во дворе, держи дорожки чистыми. Перевал не прощает холода».");
         s.Note("«Лопата висит на стене в магазине. Возьми её и расчисти сугроб у входа - за ночь снова намело».");
-        s.Note("*«Перевал не прощает холода». Ободряюще.*");
+        s.Note("«Перевал не прощает холода». Ободряюще.");
         s.Choose(DialogueBuilder.Option("Убрать записку", null, null, null));
 
         // Запоминаем объект: к концу диалога сцену могли сменить и компонент уже уничтожен.
@@ -82,7 +82,7 @@ public sealed class WoodShedInteractable : MonoBehaviour, IInteractable
     public string GetInteractPrompt()
     {
         int carried = FirewoodStorage.Active != null ? FirewoodStorage.Active.CurrentFirewood : 0;
-        return carried > 0 ? $"Сложить поленья в дровник ({StoryDirector.Instance?.WoodShedCount ?? 0}/{StoryDirector.MaxWoodShed})" : "Дровник";
+        return carried > 0 ? $"сложить поленья в дровник ({StoryDirector.Instance?.WoodShedCount ?? 0}/{StoryDirector.MaxWoodShed})" : "дровник";
     }
 
     public void Interact()

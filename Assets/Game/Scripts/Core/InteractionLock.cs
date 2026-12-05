@@ -8,6 +8,14 @@ public static class InteractionLock
 {
     private static readonly HashSet<string> Holders = new HashSet<string>();
 
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Holders.Clear();
+    }
+
+
     public static bool IsLocked => Holders.Count > 0;
 
     /// <summary>Добавить держателя замка. Повторное добавление того же id безопасно.</summary>

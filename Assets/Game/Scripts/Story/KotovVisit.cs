@@ -37,14 +37,37 @@ public sealed class KotovVisit : MonoBehaviour
     {
         dialogue = StoryDirector.Instance.Dialogue;
         dialogue.DialogueFinished += OnDialogueFinished;
-        dayLoop = DayLoopManager.Instance;
+        BindDayLoop();
+        SceneManager.activeSceneChanged += OnActiveSceneChanged;
+    }
+
+    /// <summary>
+    /// GameSystems с DayLoopManager может появиться позже (старт из интерьера):
+    /// без подписки визит Котова не назначается и ночной гость не приходит.
+    /// </summary>
+    private void BindDayLoop()
+    {
+        DayLoopManager current = DayLoopManager.Instance;
+        if (current == dayLoop)
+        {
+            return;
+        }
+
         if (dayLoop != null)
         {
-            dayLoop.PhaseChanged += OnPhaseChanged;
-            dayLoop.DayStarted += OnDayStarted;
-            OnPhaseChanged(dayLoop.CurrentDay, dayLoop.CurrentState);
+            dayLoop.PhaseChanged -= OnPhaseChanged;
+            dayLoop.DayStarted -= OnDayStarted;
         }
-        SceneManager.activeSceneChanged += OnActiveSceneChanged;
+
+        dayLoop = current;
+        if (dayLoop == null)
+        {
+            return;
+        }
+
+        dayLoop.PhaseChanged += OnPhaseChanged;
+        dayLoop.DayStarted += OnDayStarted;
+        OnPhaseChanged(dayLoop.CurrentDay, dayLoop.CurrentState);
     }
 
     private void OnDestroy()
@@ -220,6 +243,10 @@ public sealed class KotovVisit : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (dayLoop != DayLoopManager.Instance)
+        {
+            BindDayLoop();
+        }
         if (pendingDoorstepLetter && AtStation)
         {
             SpawnDoorstepLetter();

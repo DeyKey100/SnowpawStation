@@ -27,6 +27,13 @@ public sealed class DialogueManager : MonoBehaviour
     private const string DialogueLockId = "dialogue_move";
 
     public static DialogueManager Instance { get; private set; }
+
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
     public static bool IsActive => Instance != null && Instance.script != null;
 
     public event Action<DialogueScript> DialogueStarted;
@@ -362,7 +369,7 @@ public sealed class DialogueManager : MonoBehaviour
 
     private void OnGUI()
     {
-        if (script == null || AdminPanel.IsOpen)
+        if (script == null || AdminPanel.IsOpen || SceneLoadingScreen.IsCoveringScreen)
         {
             return;
         }
@@ -376,14 +383,16 @@ public sealed class DialogueManager : MonoBehaviour
         Color previousColor = GUI.color;
         GUI.color = new Color(1f, 1f, 1f, appear);
 
-        float width = Mathf.Min(Screen.width * 0.72f, 980f * s);
+        // Ширина одна на весь диалог: окно широкое и не «прыгает» от строки к строке,
+        // поэтому короткая реплика читается как часть разговора, а не как всплывашка.
+        float maxWidth = Mathf.Min(Screen.width * 0.86f, 1360f * s);
+        float width = Mathf.Clamp(Screen.width * 0.62f, 620f * s, maxWidth);
         float pad = 28f * s;
-        float x = (Screen.width - width) * 0.5f;
         float bottom = Screen.height - 44f * s + (1f - appear) * 18f * s;
 
         Rect panel = entry.IsChoice
-            ? DrawChoices(entry, x, bottom, width, pad, s)
-            : DrawLine(entry, x, bottom, width, pad, s);
+            ? DrawChoices(entry, width, bottom, pad, s)
+            : DrawLine(entry, width, bottom, pad, s);
 
         if (!string.IsNullOrEmpty(script.header))
         {
@@ -393,26 +402,39 @@ public sealed class DialogueManager : MonoBehaviour
         GUI.color = previousColor;
     }
 
-    private Rect DrawLine(DialogueEntry entry, float x, float bottom, float width, float pad, float s)
+    private Rect DrawLine(DialogueEntry entry, float width, float bottom, float pad, float s)
     {
         bool hasSpeaker = !string.IsNullOrEmpty(entry.speaker);
         string fullText = entry.text ?? "";
         bool fullyRevealed = revealed >= fullText.Length;
-        float innerW = width - pad * 2f;
 
-        // Ремарки и мысли (без говорящего) — холодным курсивом, реплики — обычным текстом.
+        // Минимализм: всё белым, без рамок и цветных плашек. Речь — прямым шрифтом,
+        // мысли и ремарки — курсивом. Контраст держит затемнение под текстом.
         GUIStyle textStyle = hasSpeaker
-            ? UiTheme.Label(23f, UiTheme.Text, wordWrap: true)
-            : UiTheme.Label(22f, UiTheme.Ice, FontStyle.Italic, wordWrap: true);
+            ? UiTheme.Label(23f, UiTheme.White, wordWrap: true)
+            : UiTheme.Label(22f, UiTheme.White, FontStyle.Italic, wordWrap: true);
         textStyle.richText = true;
+        GUIStyle nameStyle = UiTheme.Label(19f, UiTheme.White, FontStyle.Bold);
 
-        float topPad = hasSpeaker ? 36f * s : 24f * s;
-        float bottomPad = 40f * s;
+        // Ширина задаётся окном целиком: реплики и варианты стоят в одном габарите.
+        float innerW = width - pad * 2f;
+        float x = (Screen.width - width) * 0.5f;
+
+        float topPad = 22f * s;
+        float bottomPad = 36f * s;
+        float nameGap = hasSpeaker ? nameStyle.lineHeight + 8f * s : 0f;
         float textHeight = textStyle.CalcHeight(new GUIContent(fullText), innerW);
-        float height = Mathf.Max(150f * s, topPad + textHeight + bottomPad);
+        float height = Mathf.Max(96f * s, topPad + nameGap + textHeight + bottomPad);
 
         Rect panel = new Rect(x, bottom - height, width, height);
-        UiTheme.Frame(panel, UiTheme.Night, UiTheme.Cream);
+        UiTheme.Fill(panel, UiTheme.Scrim);
+
+        float textY = panel.y + topPad;
+        if (hasSpeaker)
+        {
+            GUI.Label(new Rect(panel.x + pad, textY, innerW, nameStyle.lineHeight), entry.speaker, nameStyle);
+            textY += nameGap;
+        }
 
         // Недопечатанный хвост рисуем прозрачным: переносы строк не «прыгают» по мере печати.
         string shown = fullText;
@@ -422,12 +444,7 @@ public sealed class DialogueManager : MonoBehaviour
             shown = fullText.Substring(0, count) + "<color=#00000000>" + fullText.Substring(count) + "</color>";
         }
 
-        GUI.Label(new Rect(panel.x + pad, panel.y + topPad, innerW, textHeight), shown, textStyle);
-
-        if (hasSpeaker)
-        {
-            DrawNamePlate(entry.speaker, panel, s);
-        }
+        GUI.Label(new Rect(panel.x + pad, textY, innerW, textHeight), shown, textStyle);
 
         if (fullyRevealed)
         {
@@ -437,10 +454,9 @@ public sealed class DialogueManager : MonoBehaviour
         return panel;
     }
 
-    private Rect DrawChoices(DialogueEntry entry, float x, float bottom, float width, float pad, float s)
+    private Rect DrawChoices(DialogueEntry entry, float width, float bottom, float pad, float s)
     {
         RefreshVisibleChoices(entry);
-        float innerW = width - pad * 2f;
 
         // Над вариантами оставляем реплику, на которую отвечаем, — иначе вопрос пропадает с экрана.
         DialogueEntry question = entryIndex > 0 ? script.entries[entryIndex - 1] : null;
@@ -452,17 +468,24 @@ public sealed class DialogueManager : MonoBehaviour
                 : $"{question.speaker}: {question.text}";
         }
 
-        GUIStyle questionStyle = UiTheme.Label(19f, UiTheme.Muted, wordWrap: true);
-        GUIStyle choiceStyle = UiTheme.Label(22f, UiTheme.Text, alignment: TextAnchor.MiddleLeft, wordWrap: true);
-        GUIStyle badgeStyle = UiTheme.Label(21f, UiTheme.Outline, FontStyle.Bold, TextAnchor.MiddleCenter);
-        GUIStyle hintStyle = UiTheme.Label(16f, UiTheme.Muted, alignment: TextAnchor.MiddleRight);
+        GUIStyle plateStyle = UiTheme.Label(15f, UiTheme.WhiteFaint, FontStyle.Bold);
+        GUIStyle questionStyle = UiTheme.Label(19f, UiTheme.WhiteDim, wordWrap: true);
+        GUIStyle choiceStyle = UiTheme.Label(22f, UiTheme.White, alignment: TextAnchor.MiddleLeft, wordWrap: true);
+        GUIStyle numberStyle = UiTheme.Label(19f, UiTheme.WhiteFaint, FontStyle.Bold, TextAnchor.MiddleLeft);
+        GUIStyle hintStyle = UiTheme.Label(15f, UiTheme.WhiteFaint, alignment: TextAnchor.MiddleRight);
 
-        float badge = 30f * s;
-        float rowPad = 12f * s;
-        float gap = 8f * s;
-        float labelW = innerW - badge - rowPad * 3f;
-        float topPad = 34f * s;
-        float hintH = 34f * s;
+        float numberW = 26f * s;
+        float barW = 3f * s;
+        float rowPad = 10f * s;
+        float gap = 6f * s;
+
+        // Ширина у вариантов та же, что у реплик, — диалог не меняет габарит на ответе.
+        float innerW = width - pad * 2f;
+        float x = (Screen.width - width) * 0.5f;
+        float labelW = innerW - numberW - barW - rowPad * 2f;
+        float topPad = 20f * s;
+        float plateH = plateStyle.lineHeight + 10f * s;
+        float hintH = 30f * s;
 
         float questionH = questionText != null
             ? questionStyle.CalcHeight(new GUIContent(questionText), innerW) + 12f * s
@@ -474,12 +497,13 @@ public sealed class DialogueManager : MonoBehaviour
             rowsH += RowHeight(entry.choices[visibleChoices[i]].label, choiceStyle, labelW, s) + gap;
         }
 
-        float height = topPad + questionH + rowsH + hintH;
+        float height = topPad + plateH + questionH + rowsH + hintH;
         Rect panel = new Rect(x, bottom - height, width, height);
-        UiTheme.Frame(panel, UiTheme.Night, UiTheme.Cream);
-        DrawNamePlate(AnswerPlate, panel, s);
+        UiTheme.Fill(panel, UiTheme.Scrim);
 
-        float y = panel.y + topPad;
+        GUI.Label(new Rect(panel.x + pad, panel.y + topPad, innerW, plateH), AnswerPlate, plateStyle);
+
+        float y = panel.y + topPad + plateH;
         if (questionText != null)
         {
             GUI.Label(new Rect(panel.x + pad, y, innerW, questionH), questionText, questionStyle);
@@ -502,16 +526,19 @@ public sealed class DialogueManager : MonoBehaviour
             }
 
             bool selected = i == selectedChoice;
-            UiTheme.Frame(row,
-                selected ? UiTheme.EmberDark : UiTheme.NightSoft,
-                selected ? UiTheme.Ember : UiTheme.Frost);
 
-            Rect badgeRect = new Rect(row.x + rowPad, row.y + (rowH - badge) * 0.5f, badge, badge);
-            UiTheme.Fill(badgeRect, selected ? UiTheme.Ember : UiTheme.Cream);
-            GUI.Label(badgeRect, (i + 1).ToString(), badgeStyle);
+            // Выбранная строка — единственный «активный» элемент: белая черта слева
+            // и полный белый текст. Остальные приглушены, но остаются белыми.
+            if (selected)
+            {
+                UiTheme.Fill(new Rect(row.x, row.y + 2f * s, barW, rowH - 4f * s), UiTheme.White);
+            }
 
-            choiceStyle.normal.textColor = selected ? UiTheme.Cream : UiTheme.Text;
-            GUI.Label(new Rect(badgeRect.xMax + rowPad, row.y, labelW, rowH), choice.label, choiceStyle);
+            GUI.Label(new Rect(row.x + barW + rowPad, row.y, numberW, rowH),
+                (i + 1).ToString(), numberStyle);
+
+            choiceStyle.normal.textColor = selected ? UiTheme.White : new Color(1f, 1f, 1f, 0.72f);
+            GUI.Label(new Rect(row.x + barW + rowPad + numberW, row.y, labelW, rowH), choice.label, choiceStyle);
 
             if (e.type == EventType.MouseDown && e.button == 0 && row.Contains(e.mousePosition))
             {
@@ -536,23 +563,10 @@ public sealed class DialogueManager : MonoBehaviour
         return Mathf.Max(46f * s, style.CalcHeight(new GUIContent(label), labelWidth) + 18f * s);
     }
 
-    /// <summary>Плашка с именем «сидит» на верхней кромке панели. Котов — холодный, остальные — тёплые.</summary>
-    private static void DrawNamePlate(string speaker, Rect panel, float s)
-    {
-        GUIStyle style = UiTheme.Label(21f, UiTheme.Outline, FontStyle.Bold, TextAnchor.MiddleCenter);
-        float plateW = style.CalcSize(new GUIContent(speaker)).x + 36f * s;
-        float plateH = 36f * s;
-        Rect plate = new Rect(panel.x + 22f * s, panel.y - plateH * 0.5f, plateW, plateH);
-
-        Color fill = speaker == "КОТОВ" ? UiTheme.Ice : speaker == AnswerPlate ? UiTheme.Cream : UiTheme.Ember;
-        UiTheme.Frame(plate, fill, fill);
-        GUI.Label(plate, speaker, style);
-    }
-
     /// <summary>Ремарка сцены над окном диалога — на собственной подложке, чтобы читалась на снегу.</summary>
     private static void DrawHeader(string header, Rect panel, float s)
     {
-        GUIStyle style = UiTheme.Label(18f, UiTheme.Muted, FontStyle.Italic, TextAnchor.MiddleCenter, true);
+        GUIStyle style = UiTheme.Label(18f, UiTheme.WhiteDim, FontStyle.Italic, TextAnchor.MiddleCenter, true);
         float padX = 18f * s;
         float maxTextW = panel.width - 80f * s - padX * 2f;
         float textW = Mathf.Min(style.CalcSize(new GUIContent(header)).x + 2f, maxTextW);
@@ -561,26 +575,26 @@ public sealed class DialogueManager : MonoBehaviour
         float stripH = textH + 16f * s;
 
         Rect strip = new Rect(panel.x + (panel.width - stripW) * 0.5f, panel.y - stripH - 30f * s, stripW, stripH);
-        UiTheme.Frame(strip, new Color(UiTheme.Night.r, UiTheme.Night.g, UiTheme.Night.b, 0.8f), UiTheme.Frost);
+        UiTheme.Fill(strip, UiTheme.Scrim);
         GUI.Label(new Rect(strip.x + padX, strip.y, textW, stripH), header, style);
     }
 
     /// <summary>Покачивающаяся стрелка «дальше» и подпись клавиши.</summary>
     private void DrawContinueHint(Rect panel, float pad, float s)
     {
-        GUIStyle hintStyle = UiTheme.Label(16f, UiTheme.Muted, alignment: TextAnchor.MiddleRight);
+        GUIStyle hintStyle = UiTheme.Label(15f, UiTheme.WhiteFaint, alignment: TextAnchor.MiddleRight);
         int px = UiTheme.PixelSize;
         float bob = Mathf.Round(Mathf.PingPong((Time.unscaledTime - entryShownAt) * 2.4f, 1f) * 2f) * px;
 
         float arrowW = 7 * px;
         float arrowX = panel.xMax - pad - arrowW;
-        float arrowY = panel.yMax - 28f * s + bob;
+        float arrowY = panel.yMax - 26f * s + bob;
         for (int i = 0; i < 4; i++)
         {
-            UiTheme.Fill(new Rect(arrowX + i * px, arrowY + i * px, arrowW - i * 2 * px, px), UiTheme.Ember);
+            UiTheme.Fill(new Rect(arrowX + i * px, arrowY + i * px, arrowW - i * 2 * px, px), UiTheme.WhiteFaint);
         }
 
-        GUI.Label(new Rect(panel.x + pad, panel.yMax - 38f * s, panel.width - pad * 2f - arrowW - 10f * s, 28f * s),
+        GUI.Label(new Rect(panel.x + pad, panel.yMax - 36f * s, panel.width - pad * 2f - arrowW - 10f * s, 28f * s),
             "E / Space", hintStyle);
     }
 }

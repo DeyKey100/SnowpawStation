@@ -86,8 +86,8 @@ public class StoveInteractable : MonoBehaviour, IInteractable
 
         // Подсказка должна появляться при наведении всегда, иначе печь выглядит неинтерактивной.
         return wood.HasFirewood
-            ? "[E] Подбросить полено в печь"
-            : "Нужны дрова - возьмите у поленницы";
+            ? "подбросить полено"
+            : "нужны дрова";
     }
 
     private static bool IsUnlocked()

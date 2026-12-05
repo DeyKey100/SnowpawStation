@@ -20,6 +20,13 @@ public static class UiTheme
     public static readonly Color Muted = new Color(0.63f, 0.68f, 0.76f, 1f);
     public static readonly Color Frost = new Color(0.36f, 0.43f, 0.54f, 1f);
 
+    // Минималистичная белая тема диалогов и HUD: только белый текст на затемнении,
+    // иерархия — прозрачностью, а не цветом. Затемнение держит контраст на любом фоне.
+    public static readonly Color White = new Color(1f, 1f, 1f, 1f);
+    public static readonly Color WhiteDim = new Color(1f, 1f, 1f, 0.66f);
+    public static readonly Color WhiteFaint = new Color(1f, 1f, 1f, 0.38f);
+    public static readonly Color Scrim = new Color(0f, 0f, 0f, 0.78f);
+
     private const int FrameCells = 12;
     private const int FrameBorderCells = 4;
 

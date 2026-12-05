@@ -19,6 +19,15 @@ public sealed class AdminPanel : MonoBehaviour
     internal static bool BlocksPauseInput => IsOpen || closedFrame == Time.frameCount;
     private static int closedFrame = -1;
 
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        IsOpen = false;
+        closedFrame = -1;
+    }
+
+
     private bool open;
     private float previousTimeScale;
     private CursorLockMode previousCursorLock;
@@ -132,7 +141,7 @@ public sealed class AdminPanel : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!open)
+        if (!open || SceneLoadingScreen.IsCoveringScreen)
         {
             return;
         }
