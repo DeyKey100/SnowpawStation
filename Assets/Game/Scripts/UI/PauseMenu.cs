@@ -112,7 +112,7 @@ public sealed class PauseMenu : MonoBehaviour
         // него не должна открываться.
         if (MainMenuUI.IsOpen ||
             AdminPanel.BlocksPauseInput || RadioMusicUI.BlocksPauseInput || FuelingMinigame.BlocksPauseInput ||
-            !IsEscapePressed())
+            SnowClearingMinigame.BlocksPauseInput || !IsEscapePressed())
         {
             return;
         }
@@ -126,6 +126,7 @@ public sealed class PauseMenu : MonoBehaviour
             settingsOpen = false;
             audioManager.PlayUiBack();
             audioManager.SavePreferences();
+            CameraControlSettings.Save();
         }
         else
         {
@@ -260,8 +261,9 @@ public sealed class PauseMenu : MonoBehaviour
         EnsureStyles();
 
         float width = Mathf.Min(panelWidth, Screen.width - 40f);
-        // Три кнопки: «Продолжить», «Настройки», «Главное меню».
-        float height = settingsOpen ? 432f : 304f;
+        // Три кнопки: «Продолжить», «Настройки», «Главное меню»; в настройках
+        // три ползунка, инверсия Y, метель и «Назад».
+        float height = settingsOpen ? 492f : 304f;
         Rect panel = new Rect(
             (Screen.width - width) * 0.5f,
             (Screen.height - height) * 0.5f,
@@ -333,6 +335,31 @@ public sealed class PauseMenu : MonoBehaviour
         }
         y += 44f;
 
+        float currentSensitivity = CameraControlSettings.MouseSensitivity;
+        const float sensitivityLabelHeight = 30f;
+        GUI.Label(new Rect(x, y, buttonWidth, sensitivityLabelHeight),
+            $"Чувствительность мыши: {currentSensitivity * 100f:0}%", labelStyle);
+        y += sensitivityLabelHeight + 4f;
+        float newSensitivity = GUI.HorizontalSlider(new Rect(x, y, buttonWidth, 20f), currentSensitivity,
+            CameraControlSettings.MinMouseSensitivity, CameraControlSettings.MaxMouseSensitivity);
+        if (!Mathf.Approximately(newSensitivity, currentSensitivity))
+        {
+            // Шаг 5%, чтобы значение не «дрожало» на дробных процентах.
+            CameraControlSettings.MouseSensitivity = Mathf.Round(newSensitivity * 20f) / 20f;
+            PlaySliderFeedback();
+        }
+        y += 44f;
+
+        bool invertY = CameraControlSettings.InvertY;
+        if (GUI.Button(new Rect(x, y, buttonWidth, buttonHeight),
+            $"Инвертировать Y: {(invertY ? "Вкл" : "Выкл")}", buttonStyle))
+        {
+            CameraControlSettings.InvertY = !invertY;
+            audioManager.PlayUiClick();
+        }
+
+        y += buttonHeight + 14f;
+
         RefreshBlizzardReference();
         bool snowEnabled = blizzardManager != null && blizzardManager.IsEnabled;
         string snowLabel = blizzardManager == null
@@ -348,29 +375,12 @@ public sealed class PauseMenu : MonoBehaviour
 
         y += buttonHeight + 14f;
 
-        float currentIntensity = blizzardManager != null ? blizzardManager.Intensity : 0f;
-        GUI.Label(
-            new Rect(x, y, buttonWidth, 24f),
-            blizzardManager == null
-                ? "Сила метели: недоступна"
-                : $"Сила метели: {currentIntensity * 100f:0}%",
-            labelStyle);
-
-        y += 28f;
-
-        float newIntensity = GUI.HorizontalSlider(new Rect(x, y, buttonWidth, 20f), currentIntensity, 0f, 1f);
-        if (blizzardManager != null && !Mathf.Approximately(newIntensity, currentIntensity))
-        {
-            blizzardManager.SetIntensity(newIntensity);
-        }
-
-        y += 44f;
-
         if (GUI.Button(new Rect(x, y, buttonWidth, buttonHeight), "Назад", buttonStyle))
         {
             settingsOpen = false;
             audioManager.PlayUiBack();
             audioManager.SavePreferences();
+            CameraControlSettings.Save();
         }
     }
 
