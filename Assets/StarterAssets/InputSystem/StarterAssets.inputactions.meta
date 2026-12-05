@@ -1,5 +1,12 @@
 fileFormatVersion: 2
 guid: 4419d82f33d36e848b3ed5af4c8da37e
+AssetOrigin:
+  serializedVersion: 1
+  productId: 196526
+  packageName: 'Starter Assets: Character Controllers | URP'
+  packageVersion: 2.0
+  assetPath: Assets/StarterAssets/InputSystem/StarterAssets.inputactions
+  uploadId: 988808
 ScriptedImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -12,10 +19,3 @@ ScriptedImporter:
   wrapperCodePath: 
   wrapperClassName: 
   wrapperCodeNamespace: 
-AssetOrigin:
-  serializedVersion: 1
-  productId: 196526
-  packageName: 'Starter Assets: Character Controllers | URP'
-  packageVersion: 2.0
-  assetPath: Assets/StarterAssets/InputSystem/StarterAssets.inputactions
-  uploadId: 988808
