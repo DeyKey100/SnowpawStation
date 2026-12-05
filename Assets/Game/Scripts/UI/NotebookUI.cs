@@ -4,18 +4,23 @@ using UnityEngine.InputSystem;
 #endif
 
 /// <summary>
-/// Записная книжка Рыжикова (Tab): «Смена», «Письма», «Наблюдения».
+/// Записная книжка Рыжикова: «Смена», «Письма», «Наблюдения».
 /// Самоподнимается при загрузке сцены — правок существующих сцен не требует.
 /// </summary>
 public sealed class NotebookUI : MonoBehaviour
 {
     private static NotebookUI instance;
+    private static int closedFrame = -1;
+
+    // Кадр закрытия тоже блокируем: порядок Update у дневника и паузы не гарантирован.
+    internal static bool BlocksPauseInput => (instance != null && instance.open) || closedFrame == Time.frameCount;
 
     /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
     [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
         instance = null;
+        closedFrame = -1;
     }
 
 
@@ -43,7 +48,7 @@ public sealed class NotebookUI : MonoBehaviour
         instance = this;
     }
 
-    /// <summary>Открыть дневник из мирового взаимодействия, не переключая его состояние.</summary>
+    /// <summary>Открыть дневник из мирового взаимодействия или чит-меню, не переключая его состояние.</summary>
     public static bool TryOpen()
     {
         if (instance == null || PauseMenu.IsPaused || DialogueManager.IsActive || InteractionLock.IsLocked)
@@ -72,19 +77,10 @@ public sealed class NotebookUI : MonoBehaviour
             return;
         }
 
-        bool pressed;
-#if ENABLE_INPUT_SYSTEM
-        pressed = Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame;
-#else
-        pressed = Input.GetKeyDown(KeyCode.Tab);
-#endif
-        if (pressed)
-        {
-            open = !open;
-        }
-        else if (open && IsEscapePressed())
+        if (open && IsEscapePressed())
         {
             open = false;
+            closedFrame = Time.frameCount;
         }
     }
 
@@ -100,7 +96,6 @@ public sealed class NotebookUI : MonoBehaviour
     private void OnGUI()
     {
         if (SceneLoadingScreen.IsCoveringScreen || MainMenuUI.IsOpen) return;
-        DrawHint();
         if (!open) return;
 
         float w = Mathf.Min(560f, Screen.width - 80f);
@@ -152,7 +147,7 @@ public sealed class NotebookUI : MonoBehaviour
         }
         GUI.EndScrollView();
 
-        const string footer = "Tab — закрыть · 1/2/3 — вкладки";
+        const string footer = "Esc — закрыть · 1/2/3 — вкладки";
         GUI.Label(new Rect(panel.x, panel.yMax + 6f, w, UiTheme.TextHeight(Small(), footer, w)),
             footer, Small());
 
@@ -219,16 +214,6 @@ public sealed class NotebookUI : MonoBehaviour
         float height = UiTheme.TextHeight(style, text, width);
         if (draw) GUI.Label(new Rect(8f, y, width, height), text, style);
         y += height + 4f;
-    }
-
-    private void DrawHint()
-    {
-        if (open) return;
-        const string hint = "[Tab] Записная книжка";
-        float width = Mathf.Min(Screen.width - 24f, Mathf.Max(220f, Small().CalcSize(new GUIContent(hint)).x));
-        float height = UiTheme.TextHeight(Small(), hint, width);
-        GUI.Label(new Rect(Screen.width - width - 12f, Screen.height - height - 12f, width, height),
-            hint, Small());
     }
 
     private GUIStyle titleStyle;

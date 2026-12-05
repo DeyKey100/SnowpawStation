@@ -111,7 +111,7 @@ public sealed class PauseMenu : MonoBehaviour
         // Главное меню на странице дневника само обрабатывает Esc: пауза поверх
         // него не должна открываться.
         if (MainMenuUI.IsOpen ||
-            AdminPanel.BlocksPauseInput || RadioMusicUI.BlocksPauseInput || FuelingMinigame.BlocksPauseInput ||
+            NotebookUI.BlocksPauseInput || AdminPanel.BlocksPauseInput || RadioMusicUI.BlocksPauseInput || FuelingMinigame.BlocksPauseInput ||
             SnowClearingMinigame.BlocksPauseInput || !IsEscapePressed())
         {
             return;
