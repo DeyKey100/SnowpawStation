@@ -26,7 +26,7 @@ public sealed class MainMenuBook : MonoBehaviour
     /// Пауза между кликом по пункту «Начать игру» / «Продолжить» и подменой
     /// дневника: страница не должна исчезать в тот же кадр, что и нажатие.
     /// </summary>
-    private const float ChoiceDelay = 2f;
+    private const float ChoiceDelay = 4f;
 
     [SerializeField] private Animator animator;
     [SerializeField] private Transform leaf;

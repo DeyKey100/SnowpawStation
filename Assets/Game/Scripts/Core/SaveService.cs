@@ -126,6 +126,13 @@ public static class SaveService
     /// </summary>
     private static SaveData pendingRestore;
 
+    /// <summary>
+    /// Сохранение, которое ещё некуда накатить (сейчас игрок в комнате без GameSystems).
+    /// HUD берёт из него день, фазу, задачи и тепло, чтобы не показывать пустоту до улицы.
+    /// </summary>
+    public static SaveData Pending => pendingRestore;
+
+
     /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetPending()

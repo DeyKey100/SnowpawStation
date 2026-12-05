@@ -1,6 +1,7 @@
 using UnityEngine;
 
 /// <summary>Плавная визуальная и звуковая индикация низкого тепла станции.</summary>
+[DefaultExecutionOrder(1000)]
 [DisallowMultipleComponent]
 public sealed class PlayerColdEffects : MonoBehaviour
 {
@@ -49,20 +50,26 @@ public sealed class PlayerColdEffects : MonoBehaviour
     private void OnGUI()
     {
         if (Event.current.type != EventType.Repaint || effect <= 0f ||
-            PauseMenu.IsPaused || SceneLoadingScreen.IsLoading)
+            SceneLoadingScreen.IsLoading)
         {
             return;
         }
 
+        // Заливка остаётся и в паузе: игра на паузе всё ещё холодная. Рисуем последней,
+        // чтобы скрим паузы не перекрывал её.
         Color previousColor = GUI.color;
         GUI.color = new Color(0.35f, 0.58f, 0.88f, 0.16f * effect);
         GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
 
-        GUI.color = new Color(1f, 1f, 1f, effect);
-        float scale = Mathf.Clamp(Screen.height / 720f, 0.8f, 1.5f);
-        Rect notice = new Rect(0f, Screen.height * 0.75f, Screen.width, 32f * scale);
-        GUI.Label(notice, "Мало тепла. Подбросьте полено в печь.",
-            UiTheme.Label(19f * scale, UiTheme.Ice, FontStyle.Bold, TextAnchor.MiddleCenter));
+        // Надпись под панелью паузы не нужна: там она только мешает.
+        if (!PauseMenu.IsPaused)
+        {
+            GUI.color = new Color(1f, 1f, 1f, effect);
+            float scale = Mathf.Clamp(Screen.height / 720f, 0.8f, 1.5f);
+            Rect notice = new Rect(0f, Screen.height * 0.75f, Screen.width, 32f * scale);
+            GUI.Label(notice, "Мало тепла. Подбросьте полено в печь.",
+                UiTheme.Label(19f * scale, UiTheme.Ice, FontStyle.Bold, TextAnchor.MiddleCenter));
+        }
 
         GUI.color = previousColor;
     }

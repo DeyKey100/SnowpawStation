@@ -74,6 +74,91 @@ public sealed class StationHud : MonoBehaviour
     private const int MarkTodo = 1;
     private const int MarkDone = 2;
 
+    // Пока GameSystems нет (комната с дневником), день, фаза и задачи берутся
+    // из отложенного сохранения — иначе HUD пуст до выхода на улицу.
+    private SaveData snapshot;
+
+    private bool HasSnapshot => dayLoopManager == null && snapshot != null;
+
+    private int CurrentDay => dayLoopManager != null
+        ? dayLoopManager.CurrentDay
+        : snapshot != null ? snapshot.day : displayedDay;
+
+    private DayLoopManager.DayState CurrentPhase => dayLoopManager != null
+        ? dayLoopManager.CurrentState
+        : snapshot != null ? (DayLoopManager.DayState)snapshot.phase : DayLoopManager.DayState.Morning;
+
+    private void RefreshFromSnapshot()
+    {
+        snapshot = dayLoopManager == null ? SaveService.Pending : null;
+        if (snapshot == null)
+        {
+            return;
+        }
+
+        displayedDay = snapshot.day;
+        phaseLabel = GetPhaseLabel((DayLoopManager.DayState)snapshot.phase);
+        displayedHeat = snapshot.heat;
+    }
+
+    private int TaskProgress(string taskId)
+    {
+        if (dayLoopManager != null)
+        {
+            return dayLoopManager.GetTaskProgress(taskId);
+        }
+
+        if (snapshot == null || snapshot.taskIds == null || snapshot.taskValues == null)
+        {
+            return 0;
+        }
+
+        for (int i = 0; i < snapshot.taskIds.Length && i < snapshot.taskValues.Length; i++)
+        {
+            if (snapshot.taskIds[i] == taskId)
+            {
+                return snapshot.taskValues[i];
+            }
+        }
+
+        return 0;
+    }
+
+    /// <summary>Правило гейта утренних задач, продублированное для снимка: записка открывает остальные.</summary>
+    private bool MorningTaskUnlocked(string taskId)
+    {
+        if (dayLoopManager != null)
+        {
+            return dayLoopManager.IsMorningTaskUnlocked(taskId);
+        }
+
+        if (CurrentPhase != DayLoopManager.DayState.Morning)
+        {
+            return true;
+        }
+
+        System.Collections.Generic.List<DayPlan.MorningTask> tasks = DayPlans.GetMorningTasks(CurrentDay);
+        for (int i = 0; i < tasks.Count; i++)
+        {
+            if (!tasks[i].gate)
+            {
+                continue;
+            }
+
+            if (tasks[i].id == taskId)
+            {
+                return true;
+            }
+
+            if (TaskProgress(tasks[i].id) < tasks[i].target)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private void Awake()
     {
         // Дубль из загруженной сцены не нужен: HUD уже переехал сюда.
@@ -145,6 +230,8 @@ public sealed class StationHud : MonoBehaviour
             heatSystem.HeatChanged -= HandleHeatChanged;
             heatSystem.HeatChanged += HandleHeatChanged;
         }
+
+        RefreshFromSnapshot();
     }
 
     private void UnsubscribeFromManagers()
@@ -166,6 +253,10 @@ public sealed class StationHud : MonoBehaviour
         if (dayLoopManager != null)
         {
             HandlePhaseChanged(dayLoopManager.CurrentDay, dayLoopManager.CurrentState);
+        }
+        else
+        {
+            RefreshFromSnapshot();
         }
 
         if (heatSystem != null)
@@ -384,22 +475,22 @@ public sealed class StationHud : MonoBehaviour
         storyRows.Clear();
         storyMarks.Clear();
 
-        if (dayLoopManager == null)
+        if (dayLoopManager == null && !HasSnapshot)
         {
             return;
         }
 
-        if (dayLoopManager.CurrentState == DayLoopManager.DayState.Morning)
+        if (CurrentPhase == DayLoopManager.DayState.Morning)
         {
             storyTitle = "До смены";
-            System.Collections.Generic.List<DayPlan.MorningTask> tasks = DayPlans.GetMorningTasks(dayLoopManager.CurrentDay);
+            System.Collections.Generic.List<DayPlan.MorningTask> tasks = DayPlans.GetMorningTasks(CurrentDay);
             for (int i = 0; i < tasks.Count; i++)
             {
-                int progress = dayLoopManager.GetTaskProgress(tasks[i].id);
+                int progress = TaskProgress(tasks[i].id);
                 bool done = progress >= tasks[i].target;
 
                 // Закрытые задачи в списке не показываем: игрок видит только то, что уже доступно.
-                if (!done && !dayLoopManager.IsMorningTaskUnlocked(tasks[i].id))
+                if (!done && !MorningTaskUnlocked(tasks[i].id))
                 {
                     continue;
                 }
@@ -408,11 +499,13 @@ public sealed class StationHud : MonoBehaviour
                 storyMarks.Add(done ? MarkDone : MarkTodo);
             }
         }
-        else if (dayLoopManager.CurrentState == DayLoopManager.DayState.WorkShift)
+        else if (CurrentPhase == DayLoopManager.DayState.WorkShift)
         {
             ServiceDirector service = ServiceDirector.Instance;
             string clock = service != null ? service.Clock : "09:00";
-            storyTitle = $"{clock} · посетителей: {dayLoopManager.CarsServed}/{dayLoopManager.RegularCarQuota}";
+            int served = dayLoopManager != null ? dayLoopManager.CarsServed : 0;
+            int quota = dayLoopManager != null ? dayLoopManager.RegularCarQuota : 0;
+            storyTitle = $"{clock} · посетителей: {served}/{quota}";
 
             if (service != null && service.CurrentOrder != null)
             {
@@ -423,7 +516,7 @@ public sealed class StationHud : MonoBehaviour
                 storyMarks.Add(MarkNone);
             }
         }
-        else if (dayLoopManager.CurrentState == DayLoopManager.DayState.Evening)
+        else if (CurrentPhase == DayLoopManager.DayState.Evening)
         {
             storyTitle = "18:00 · Вечер";
             KotovVisit kotov = StoryDirector.Instance != null ? StoryDirector.Instance.Kotov : null;
@@ -438,14 +531,14 @@ public sealed class StationHud : MonoBehaviour
                 storyMarks.Add(MarkTodo);
             }
         }
-        else if (dayLoopManager.CurrentState == DayLoopManager.DayState.NightTransition)
+        else if (CurrentPhase == DayLoopManager.DayState.NightTransition)
         {
             storyTitle = "Ночь";
-            var nightTasks = DayPlans.GetNightTasks(dayLoopManager.CurrentDay);
+            var nightTasks = DayPlans.GetNightTasks(CurrentDay);
             bool allDone = true;
             for (int i = 0; i < nightTasks.Count; i++)
             {
-                int nightProgress = dayLoopManager.GetTaskProgress(nightTasks[i].id);
+                int nightProgress = TaskProgress(nightTasks[i].id);
                 bool done = nightProgress >= nightTasks[i].target;
                 if (!done)
                 {
