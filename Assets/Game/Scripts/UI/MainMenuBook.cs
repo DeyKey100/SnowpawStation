@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using StarterAssets;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -70,6 +71,8 @@ public sealed class MainMenuBook : MonoBehaviour
     private Camera viewCamera;
     private CursorLockMode previousLock;
     private bool previousVisible;
+    private StarterAssetsInputs playerInputs;
+    private bool previousInputCursorLocked;
 
     // HUD на время меню гасим, иначе «День 1 · Утро» висит поверх книги.
     private readonly List<StationHud> hiddenHuds = new List<StationHud>();
@@ -215,6 +218,13 @@ public sealed class MainMenuBook : MonoBehaviour
 
         previousLock = Cursor.lockState;
         previousVisible = Cursor.visible;
+        playerInputs = FindFirstObjectByType<StarterAssetsInputs>();
+        if (playerInputs != null)
+        {
+            previousInputCursorLocked = playerInputs.cursorLocked;
+            playerInputs.cursorLocked = false;
+        }
+
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
@@ -256,6 +266,11 @@ public sealed class MainMenuBook : MonoBehaviour
         SetNotebookVisible(true);
         ShowHud();
         PsxPixelSize.Apply(PsxPixelSize.Game);
+
+        if (playerInputs != null)
+        {
+            playerInputs.cursorLocked = previousInputCursorLocked;
+        }
 
         Cursor.lockState = previousLock;
         Cursor.visible = previousVisible;
