@@ -491,6 +491,13 @@ public sealed class AdminPanel : MonoBehaviour
                 message = "Дневник недоступен: завершите диалог или другое взаимодействие.";
             }
         }
+
+        if (Button(412f, "Удалить сохранения"))
+        {
+            Close();
+            SaveService.DeleteProgress();
+            MenuBootstrap.ReturnToMenu();
+        }
     }
 
     private bool Button(float y, string text, bool enabled = true) =>

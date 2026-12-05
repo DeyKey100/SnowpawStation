@@ -91,6 +91,7 @@ public static class SaveService
     /// <summary>Чистый прогон: день 1, утро, пустой дневник.</summary>
     public static void NewGame()
     {
+        pendingRestore = null;
         GameState.ResetRun();
         SaveStore.Delete();
 
@@ -103,6 +104,13 @@ public static class SaveService
         {
             DayLoopManager.Instance.StartDay(1);
         }
+    }
+
+    /// <summary>Удаляет прогресс и останавливает автосохранение до следующего выбора в главном меню.</summary>
+    public static void DeleteProgress()
+    {
+        NewGame();
+        SaveRunner.Stop();
     }
 
     /// <summary>
@@ -199,6 +207,17 @@ public class SaveRunner : MonoBehaviour
         GameObject host = new GameObject("SaveRunner");
         Object.DontDestroyOnLoad(host);
         host.AddComponent<SaveRunner>();
+    }
+
+    public static void Stop()
+    {
+        if (Instance == null)
+        {
+            return;
+        }
+
+        Object.Destroy(Instance.gameObject);
+        Instance = null;
     }
 
     public void Begin()

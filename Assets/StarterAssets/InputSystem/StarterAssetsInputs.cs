@@ -68,7 +68,7 @@ namespace StarterAssets
 		
 		private void OnApplicationFocus(bool hasFocus)
 		{
-			SetCursorState(cursorLocked);
+			SetCursorState(hasFocus && cursorLocked);
 		}
 
 		private void SetCursorState(bool newState)
