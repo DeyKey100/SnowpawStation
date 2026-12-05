@@ -84,6 +84,12 @@ public sealed class TruckArrivalController : MonoBehaviour
     private float parkProgress;
     private const float ParkingBlendSeconds = 0.35f;
 
+    // Выравнивание перед остановкой: последние метры подъезда корпус доворачивается
+    // по оси островка, иначе машина замирала под углом, в который её завёл кривой
+    // участок сплайна, и на парковке это выглядело как «поворот перед остановкой».
+    private const float StraightenDistance = 2.2f;
+    private const float StraightenRate = 140f;
+
     // Руль: машина поворачивает не «поворотом ломаной», а поворотом передних
     // колёс — курс интегрируется велосипедной моделью (Ackermann).
     private const float MaxSteerAngle = 0.60f;
@@ -220,6 +226,7 @@ public sealed class TruckArrivalController : MonoBehaviour
         travelForward = pump.forward;
         travelForward.y = 0f;
         travelForward = travelForward.sqrMagnitude > 0.01f ? travelForward.normalized : Vector3.forward;
+        parkYawTo = Mathf.Atan2(travelForward.x, travelForward.z) * Mathf.Rad2Deg;
 
         // Новый посетитель — новая сторона: половина машин встаёт снаружи островка.
         parkOnOuterSide = RollOuterSide();
@@ -316,6 +323,7 @@ public sealed class TruckArrivalController : MonoBehaviour
         travelForward = pump.forward;
         travelForward.y = 0f;
         travelForward = travelForward.sqrMagnitude > 0.01f ? travelForward.normalized : Vector3.forward;
+        parkYawTo = Mathf.Atan2(travelForward.x, travelForward.z) * Mathf.Rad2Deg;
         // После магазина машина стоит там же, где стояла: сторона не перебрасывается.
         if (!parkedSideKnown)
         {
@@ -819,9 +827,10 @@ public sealed class TruckArrivalController : MonoBehaviour
         parkFrom = truck.position;
         parkTo = target;
         parkYawFrom = truck.eulerAngles.y;
-        Vector3 facing = truck.forward;
-        facing.y = 0f;
-        parkYawTo = facing.sqrMagnitude > 0.01f ? Mathf.Atan2(facing.x, facing.z) * Mathf.Rad2Deg : parkYawFrom;
+        // Курс доводки — ось островка (колонки стоят вдоль неё), а не тот угол,
+        // с которым машина доехала по кривой: иначе она замирала наискосок.
+        float aligned = parkYawTo;
+        parkYawTo = Mathf.Abs(Mathf.DeltaAngle(parkYawFrom, aligned)) <= 90f ? aligned : aligned + 180f;
         parkProgress = 0f;
         speed = 0f;
         lastSpeed = 0f;
@@ -963,6 +972,19 @@ public sealed class TruckArrivalController : MonoBehaviour
             // Высота берётся с полотна маршрута: дорога, ветка, двор.
             Vector3 onRoute = route.Sample(routeDistance, out _);
             truck.position = new Vector3(truck.position.x, onRoute.y, truck.position.z);
+
+            // Перед самой остановкой выравниваем корпус по оси островка. Делаем это
+            // заранее и плавно, поэтому на парковочной доводке машина уже стоит прямо.
+            if (motion == Motion.Arriving)
+            {
+                float toStop = travelTarget - routeDistance;
+                if (toStop < StraightenDistance)
+                {
+                    float straightenT = 1f - Mathf.Clamp01(toStop / StraightenDistance);
+                    float yaw = Mathf.MoveTowardsAngle(truck.eulerAngles.y, parkYawTo, StraightenRate * straightenT * dt);
+                    truck.rotation = Quaternion.Euler(0f, yaw, 0f);
+                }
+            }
 
             lastPosition = truck.position;
 
