@@ -14,9 +14,10 @@ public class VisitorCarGreeting : MonoBehaviour
 
     /// <summary>
     /// Насколько близко нужно подойти к борту машины. Меряется от габаритов корпуса,
-    /// а не от пивота, поэтому 1.55 м — это уже «стою у машины», а не «прохожу мимо».
+    /// а не от пивота. 3.2 м — игрок ещё идёт к машине, но диалог уже не всплывает
+    /// через весь двор, как при срабатывании по одной парковке.
     /// </summary>
-    private const float DefaultDistance = 1.55f;
+    private const float DefaultDistance = 3.2f;
 
     private const float VerticalLimit = 3f;
 

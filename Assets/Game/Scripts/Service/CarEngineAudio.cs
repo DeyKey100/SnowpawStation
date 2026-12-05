@@ -26,18 +26,22 @@ namespace Snowpaw.Service
         private const float DrivePitchLow = 0.86f;
         private const float DrivePitchHigh = 1.34f;
 
-        /// <summary>Ближе этого игрок считается «подходящим» — не сигналим.</summary>
-        private const float NearPlayerDistance = 6.5f;
+        /// <summary>Сигналим, только если машина уже стоит в очереди дольше этого времени.</summary>
+        private const float WaitBeforeHonk = 5f;
 
-        private const float FirstHonkDelay = 6f;
-        private const float HonkMinDelay = 7f;
-        private const float HonkMaxDelay = 12f;
+        /// <summary>Пауза между сигналами после первого — не частим.</summary>
+        private const float HonkMinDelay = 4f;
+        private const float HonkMaxDelay = 8f;
+
+        /// <summary>Ближе этого игрок уже подошёл — молчим, чтобы не орать в лицо.</summary>
+        private const float NearPlayerDistance = 6.5f;
 
         private TruckArrivalController driver;
         private AudioSource idle;
         private AudioSource drive;
         private AudioSource horn;
 
+        private float waitTimer;
         private float honkTimer;
         private bool honkTicking;
 
@@ -114,7 +118,8 @@ namespace Snowpaw.Service
             horn.pitch = hornVariant == 0 ? 0.94f : 1.06f;
             Configure3D(horn, 4f, 60f);
 
-            honkTimer = FirstHonkDelay;
+            honkTimer = 0f;
+            waitTimer = 0f;
             honkTicking = false;
         }
 
@@ -180,26 +185,37 @@ namespace Snowpaw.Service
                 drive.pitch = Mathf.Lerp(DrivePitchLow, DrivePitchHigh, driveAmount);
             }
 
-            // Сигналим только стоящей машине и только если игрок далеко.
+            // Сигналим стоящей машине по времени ожидания: через пять секунд после
+            // остановки, потом с паузами. Раньше сигнал зависел от расстояния до игрока,
+            // и машина либо молчала, пока игрок рядом, либо начинала сразу, стоило отойти.
             if (!driver.IsParked)
+            {
+                honkTicking = false;
+                waitTimer = 0f;
+                return;
+            }
+
+            waitTimer += Time.deltaTime;
+            if (waitTimer < WaitBeforeHonk)
             {
                 honkTicking = false;
                 return;
             }
 
+            // Игрок уже у машины — не сигналим, иначе гудок гремит прямо в ухо.
             Transform player = PlayerTransform();
             bool playerNear = player != null && Vector3.Distance(player.position, transform.position) < NearPlayerDistance;
             if (playerNear)
             {
                 honkTicking = false;
-                honkTimer = FirstHonkDelay;
+                honkTimer = 0f;
                 return;
             }
 
             if (!honkTicking)
             {
                 honkTicking = true;
-                honkTimer = FirstHonkDelay;
+                honkTimer = 0f;
             }
 
             honkTimer -= Time.deltaTime;

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 /// <summary>Утренняя задача дня нулевой версии.</summary>
@@ -35,9 +35,9 @@ public class GuestDef
     public string displayName;
     public float liters;
     public string item;          // id товара или null
-    /// <summary>after_quota — после квоты обычных машин; after_first_car — после первой машины дня.</summary>
+    /// <summary>after_quota — после квоты обычных машин; after_first_car / after_car_N — после N-й машины дня.</summary>
     public string schedule = "after_quota";
-    public int pumpIndex = 0;    // 0/1 — к какой колонке встаёт
+    public int pumpIndex = -1;   // -1 — следующая по очереди колонка, иначе номер колонки
 }
 
 /// <summary>Обычная машина дня (квота нулевой версии: 2 в день).</summary>
@@ -99,17 +99,20 @@ public static class DayPlans
             1, new DayPlanDef
             {
                 day = 1,
-                quota = 2,
+                quota = 4,
                 morningTasks = Day1Tasks,
                 nightTasks = Day1NightTasks,
                 regularCars = new List<RegularCarDef>
                 {
                     new RegularCarDef { displayName = "Легковушка", liters = 35f },
                     new RegularCarDef { displayName = "Микроавтобус", liters = 50f },
+                    // Две машины приезжают уже после визита Дяди Котлеты — смена стала вдвое длиннее.
+                    new RegularCarDef { displayName = "Пикап", liters = 30f },
+                    new RegularCarDef { displayName = "Универсал", liters = 45f },
                 },
                 guests = new List<GuestDef>
                 {
-                    new GuestDef { id = "kotleta", displayName = "Дядя Котлета", liters = 80f, item = "coffee", schedule = "after_quota", pumpIndex = 1 },
+                    new GuestDef { id = "kotleta", displayName = "Дядя Котлета", liters = 80f, item = "coffee", schedule = "after_car_2", pumpIndex = -1 },
                 },
             }
         },
@@ -127,7 +130,7 @@ public static class DayPlans
                 },
                 guests = new List<GuestDef>
                 {
-                    new GuestDef { id = "courier", displayName = "Курьер ВБ", liters = 30f, item = "cookies", schedule = "after_quota", pumpIndex = 0 },
+                    new GuestDef { id = "courier", displayName = "Курьер ВБ", liters = 30f, item = "cookies", schedule = "after_quota", pumpIndex = -1 },
                 },
             }
         },
@@ -146,8 +149,8 @@ public static class DayPlans
                 guests = new List<GuestDef>
                 {
                     // Данила — после первой машины дня; красный пикап — после квоты, в сумерках.
-                    new GuestDef { id = "danila", displayName = "Данила", liters = 20f, item = "cigarettes", schedule = "after_first_car", pumpIndex = 0 },
-                    new GuestDef { id = "red_pickup", displayName = "Красный пикап", liters = 10f, item = "heater", schedule = "after_quota", pumpIndex = 1 },
+                    new GuestDef { id = "danila", displayName = "Данила", liters = 20f, item = "cigarettes", schedule = "after_first_car", pumpIndex = -1 },
+                    new GuestDef { id = "red_pickup", displayName = "Красный пикап", liters = 10f, item = "heater", schedule = "after_quota", pumpIndex = -1 },
                 },
             }
         },

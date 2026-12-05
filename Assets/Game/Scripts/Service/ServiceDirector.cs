@@ -62,6 +62,7 @@ public sealed class ServiceDirector : MonoBehaviour
     private readonly List<Order> queue = new List<Order>();
     private string clockText = "09:00";
     private int servedCount;
+    private int plannedOrders = 1;
     private DialogueManager dialogue;
     private Coroutine arrivalRoutine;
     private TruckArrivalController truckArrival;
@@ -69,24 +70,9 @@ public sealed class ServiceDirector : MonoBehaviour
     private const float MinArrivalDelay = 2.5f;
     private const float MaxArrivalDelay = 5.5f;
 
-    /// <summary>
-    /// Шесть реальных мест под навесом. Четыре колонки стоят двумя островками, у каждого
-    /// две рабочие стороны: внутренняя (к центру двора) и внешняя (к краю площадки).
-    /// Со стороны магазина места нет — там проход к двери, поэтому пар 1 и 2 задействованы
-    /// только внутренней стороной.
-    /// </summary>
-    private static readonly (int pump, TruckArrivalController.PumpSide side)[] StationSlots =
-    {
-        (0, TruckArrivalController.PumpSide.Inner), // FuelPump_1
-        (1, TruckArrivalController.PumpSide.Inner), // FuelPump_2
-        (2, TruckArrivalController.PumpSide.Inner), // FuelPump_3
-        (2, TruckArrivalController.PumpSide.Outer), // FuelPump_3, внешняя сторона
-        (3, TruckArrivalController.PumpSide.Inner), // FuelPump_4
-        (3, TruckArrivalController.PumpSide.Outer), // FuelPump_4, внешняя сторона
-    };
-
-    /// <summary>Курсор по местам: каждый следующий заказ встаёт на следующее место.</summary>
-    private int nextSlot;
+    /// <summary>Курсор по колонкам: каждый следующий заказ встаёт к следующей колонке,
+    /// поэтому подряд идущие машины не толпятся у одного и того же островка.</summary>
+    private int nextPump;
 
     /// <summary>Товар, взятый с полки (в «лапах» до подтверждения на стойке).</summary>
     public string CarriedGood { get; private set; }
@@ -287,23 +273,19 @@ public sealed class ServiceDirector : MonoBehaviour
         List<RegularCarDef> cars = DayPlans.GetRegularCars(day);
         List<GuestDef> guests = DayPlans.GetGuests(day);
 
-        int carIndex = 0;
-        // Данила (день 3, после первой машины) — вставляется после первой обычной машины.
-        GuestDef afterFirst = guests.Find(g => g.schedule == "after_first_car");
-        if (cars.Count > 0)
+        // Обычные машины идут по порядку; гость с расписанием after_car_N встаёт сразу после N-й.
+        for (int i = 0; i < cars.Count; i++)
         {
-            queue.Add(CarOrder(cars[carIndex++], 0));
-        }
+            queue.Add(CarOrder(cars[i], i));
 
-        if (afterFirst != null)
-        {
-            queue.Add(GuestOrder(afterFirst));
-        }
-
-        while (carIndex < cars.Count)
-        {
-            queue.Add(CarOrder(cars[carIndex], carIndex));
-            carIndex++;
+            int servedCars = i + 1;
+            for (int g = 0; g < guests.Count; g++)
+            {
+                if (GuestAfterCar(guests[g].schedule) == servedCars)
+                {
+                    queue.Add(GuestOrder(guests[g]));
+                }
+            }
         }
 
         for (int i = 0; i < guests.Count; i++)
@@ -313,14 +295,37 @@ public sealed class ServiceDirector : MonoBehaviour
                 queue.Add(GuestOrder(guests[i]));
             }
         }
+
+        plannedOrders = Mathf.Max(1, queue.Count);
+    }
+
+    /// <summary>Номер машины, после которой встаёт гость: 0 — гость ждёт конца квоты.</summary>
+    private static int GuestAfterCar(string schedule)
+    {
+        if (string.IsNullOrEmpty(schedule))
+        {
+            return 0;
+        }
+
+        if (schedule == "after_first_car")
+        {
+            return 1;
+        }
+
+        const string prefix = "after_car_";
+        if (schedule.StartsWith(prefix) && int.TryParse(schedule.Substring(prefix.Length), out int number))
+        {
+            return number;
+        }
+
+        return 0;
     }
 
     private Order CarOrder(RegularCarDef car, int index)
     {
-        // Места идут по кругу по всем шести точкам: колонка + сторона. Иначе машины
-        // вставали в одни и те же две точки, и двор выглядел мёртвым.
-        (int pump, TruckArrivalController.PumpSide side) slot = StationSlots[nextSlot % StationSlots.Length];
-        nextSlot++;
+        // Колонки идут по кругу: четыре колонки — четыре разные машины подряд.
+        // Сторону парковки (внутреннюю или внешнюю) выбирает сам подъезд.
+        int pump = TakeNextPump();
 
         return new Order
         {
@@ -328,14 +333,31 @@ public sealed class ServiceDirector : MonoBehaviour
             displayName = car.displayName,
             liters = car.liters,
             isGuest = false,
-            pumpIndex = slot.pump,
-            side = slot.side,
+            pumpIndex = pump,
+            side = TruckArrivalController.PumpSide.Auto,
         };
+    }
+
+    private int TakeNextPump()
+    {
+        int count = Mathf.Max(1, ScenePumpCount());
+        int pump = nextPump % count;
+        nextPump++;
+        return pump;
+    }
+
+    private static int ScenePumpCount()
+    {
+        int count = FindScenePumps().Count;
+        return count > 0 ? count : FallbackPumpPositions.Length;
     }
 
     private Order GuestOrder(GuestDef guest)
     {
-        return new Order { id = guest.id, displayName = guest.displayName, liters = guest.liters, item = guest.item, isGuest = true, pumpIndex = guest.pumpIndex, side = TruckArrivalController.PumpSide.Auto };
+        // У гостя по сценарию колонка не закреплена: встаёт к следующей по очереди,
+        // чтобы не совпадать с машиной, которая только что уехала.
+        int pump = guest.pumpIndex >= 0 ? guest.pumpIndex : TakeNextPump();
+        return new Order { id = guest.id, displayName = guest.displayName, liters = guest.liters, item = guest.item, isGuest = true, pumpIndex = pump, side = TruckArrivalController.PumpSide.Auto };
     }
 
     private void NextOrder()
@@ -551,7 +573,11 @@ public sealed class ServiceDirector : MonoBehaviour
     private void AdvanceClock()
     {
         servedCount++;
-        clockText = (9 + servedCount * 2) + ":00";
+        // Часы идут от 09:00 к 18:00 ровно за всю запланированную очередь,
+        // иначе длинная смена упиралась бы в 19:00 и позже.
+        int total = Mathf.Max(1, plannedOrders);
+        int hours = Mathf.Clamp(Mathf.RoundToInt(9f * servedCount / total), 0, 9);
+        clockText = (9 + hours) + ":00";
     }
 
     // ================= МАГАЗИН =================
