@@ -322,6 +322,13 @@ public sealed class MenuBootstrap : MonoBehaviour
         SaveService.NewGame();
         SaveService.BeginAutoSave();
 
+        InteractionTutorialHint hint = GetComponent<InteractionTutorialHint>();
+        if (hint == null)
+        {
+            hint = gameObject.AddComponent<InteractionTutorialHint>();
+        }
+        hint.BeginNewGame();
+
         SceneManager.sceneLoaded += CaptureAfterLoad;
         SceneLoadingScreen.Load(GameBoot.FirstScene);
         Debug.Log("[Snowpaw Station] Новая игра: день 1, станция.");

@@ -480,6 +480,17 @@ public sealed class AdminPanel : MonoBehaviour
                 message = "Формат кадра изменён.";
             }
         }
+
+        if (Button(372f, "Открыть Дневник"))
+        {
+            // Сначала снимаем блокировку чит-меню, иначе TryOpen отклонит открытие.
+            Close();
+            if (!NotebookUI.TryOpen())
+            {
+                Open();
+                message = "Дневник недоступен: завершите диалог или другое взаимодействие.";
+            }
+        }
     }
 
     private bool Button(float y, string text, bool enabled = true) =>
