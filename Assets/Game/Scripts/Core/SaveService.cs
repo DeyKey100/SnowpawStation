@@ -1,4 +1,5 @@
 using System.Collections;
+using StarterAssets;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -21,6 +22,13 @@ public static class SaveService
         // Пока идёт переход между сценами, сцена и игрок ещё «чужие»: снимок
         // записал бы точку из старой сцены. Пишем только на готовом кадре.
         if (SceneLoadingScreen.IsCoveringScreen)
+        {
+            return;
+        }
+
+        // Пока снимок из меню не накатан (в комнате с дневником ещё нет GameSystems),
+        // писать нечего: текущее состояние — не игра, и снимок затёр бы прогресс.
+        if (pendingRestore != null)
         {
             return;
         }
@@ -63,6 +71,14 @@ public static class SaveService
         data.playerY = position.y;
         data.playerZ = position.z;
         data.playerYaw = player.transform.eulerAngles.y;
+        FirstPersonController controller = player.GetComponent<FirstPersonController>();
+        if (controller != null)
+        {
+            FirstPersonController.CameraFacing facing = controller.CaptureFacing();
+            data.playerYaw = facing.BaseYaw + facing.YawOffset;
+            data.playerPitch = facing.Pitch;
+        }
+
         data.hasPlayerPose = true;
     }
 
@@ -100,17 +116,42 @@ public static class SaveService
             return;
         }
 
+        pendingRestore = data;
+        TryCompleteRestore();
+    }
+
+    /// <summary>
+    /// Снимок, который ещё некуда накатить: день и тепло живут на GameSystems,
+    /// а в комнате с дневником его нет. Донакатываем, как только менеджер дня появился.
+    /// </summary>
+    private static SaveData pendingRestore;
+
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetPending()
+    {
+        pendingRestore = null;
+    }
+
+    public static void TryCompleteRestore()
+    {
+        if (pendingRestore == null || DayLoopManager.Instance == null)
+        {
+            return;
+        }
+
+        SaveData data = pendingRestore;
+        pendingRestore = null;
+
+        DayLoopManager.Instance.ApplyFrom(data);
+        GameState.ApplyFrom(data);
+
+        // Тепло ставим последним: ApplyFrom поднимает DayStarted, а тот сбрасывает
+        // печь на «стартовое» значение дня и затёр бы сохранённое.
         if (StationHeatSystem.Active != null)
         {
             StationHeatSystem.Active.ResetHeat(data.heat);
         }
-
-        if (DayLoopManager.Instance != null)
-        {
-            DayLoopManager.Instance.ApplyFrom(data);
-        }
-
-        GameState.ApplyFrom(data);
     }
 
     /// <summary>Включает автосохранение после выбора в меню (повторные вызовы безопасны).</summary>
@@ -128,6 +169,14 @@ public static class SaveService
 public class SaveRunner : MonoBehaviour
 {
     public static SaveRunner Instance { get; private set; }
+
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
 
     private bool dirty;
     private float nextWriteTime;
@@ -169,26 +218,66 @@ public class SaveRunner : MonoBehaviour
         Instance = this;
     }
 
+    /// <summary>Менеджер дня, на который оформлена подписка; null — подписки нет.</summary>
+    private DayLoopManager dayLoop;
+
     private void OnEnable()
     {
         GameState.FlagsChanged += MarkDirty;
-
-        if (DayLoopManager.Instance != null)
-        {
-            DayLoopManager.Instance.DayChanged += OnDayChanged;
-            DayLoopManager.Instance.PhaseChanged += OnPhaseChanged;
-        }
+        BindDayLoop();
     }
 
     private void OnDisable()
     {
         GameState.FlagsChanged -= MarkDirty;
+        UnbindDayLoop();
+    }
 
-        if (DayLoopManager.Instance != null)
+    private void Update()
+    {
+        if (dayLoop != DayLoopManager.Instance)
         {
-            DayLoopManager.Instance.DayChanged -= OnDayChanged;
-            DayLoopManager.Instance.PhaseChanged -= OnPhaseChanged;
+            BindDayLoop();
         }
+
+        // Продолжение началось в комнате без GameSystems — докатываем снимок,
+        // когда менеджер дня наконец появился (игрок вышел на улицу).
+        SaveService.TryCompleteRestore();
+    }
+
+    /// <summary>
+    /// Подписка на день для автосейва. GameSystems может появиться позже
+    /// (старт из интерьера), поэтому подписка перепроверяется каждый кадр.
+    /// </summary>
+    private void BindDayLoop()
+    {
+        DayLoopManager current = DayLoopManager.Instance;
+        if (current == dayLoop)
+        {
+            return;
+        }
+
+        UnbindDayLoop();
+        dayLoop = current;
+        if (dayLoop == null)
+        {
+            return;
+        }
+
+        dayLoop.DayChanged += OnDayChanged;
+        dayLoop.PhaseChanged += OnPhaseChanged;
+    }
+
+    private void UnbindDayLoop()
+    {
+        if (dayLoop == null)
+        {
+            return;
+        }
+
+        dayLoop.DayChanged -= OnDayChanged;
+        dayLoop.PhaseChanged -= OnPhaseChanged;
+        dayLoop = null;
     }
 
     private void OnApplicationQuit()

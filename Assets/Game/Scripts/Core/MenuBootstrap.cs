@@ -365,9 +365,22 @@ public sealed class MenuBootstrap : MonoBehaviour
         PlayerControlLock.Add(ReturnLock);
         SceneManager.sceneLoaded += OnContinueSceneLoaded;
 
-        // Продолжение всегда начинается в комнате: игрок у себя, камера поднимается от блокнота.
-        SceneLoadingScreen.Load(GameBoot.MenuScene);
-        Debug.Log($"[Snowpaw Station] Продолжение: день {data.day}, комната.");
+        // Возвращаемся туда, где игрок остановился: сцена из снимка, а не всегда комната.
+        string target = ResolveContinueScene(data);
+        SceneLoadingScreen.Load(target);
+        Debug.Log($"[Snowpaw Station] Продолжение: день {data.day}, фаза {data.phase}, сцена {target}.");
+    }
+
+    /// <summary>Сцена из снимка, если она есть в сборке; иначе — комната с дневником.</summary>
+    private static string ResolveContinueScene(SaveData data)
+    {
+        string sceneName = data.sceneName;
+        if (!string.IsNullOrEmpty(sceneName) && Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            return sceneName;
+        }
+
+        return GameBoot.MenuScene;
     }
 
     private void OnContinueSceneLoaded(Scene scene, LoadSceneMode mode)

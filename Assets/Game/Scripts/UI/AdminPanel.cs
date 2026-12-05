@@ -1,4 +1,4 @@
-﻿using StarterAssets;
+using StarterAssets;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -18,6 +18,15 @@ public sealed class AdminPanel : MonoBehaviour
     public static bool IsOpen { get; private set; }
     internal static bool BlocksPauseInput => IsOpen || closedFrame == Time.frameCount;
     private static int closedFrame = -1;
+
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        IsOpen = false;
+        closedFrame = -1;
+    }
+
 
     private bool open;
     private float previousTimeScale;

@@ -14,6 +14,14 @@ public sealed class StoryDirector : MonoBehaviour
 
     public static StoryDirector Instance { get; private set; }
 
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
+
     public DialogueManager Dialogue { get; private set; }
     public KotovVisit Kotov { get; private set; }
     public NightEvents Night { get; private set; }

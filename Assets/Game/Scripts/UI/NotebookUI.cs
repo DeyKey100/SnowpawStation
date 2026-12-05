@@ -11,6 +11,14 @@ public sealed class NotebookUI : MonoBehaviour
 {
     private static NotebookUI instance;
 
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        instance = null;
+    }
+
+
     private bool open;
     private int tab;
     private Vector2 scroll;

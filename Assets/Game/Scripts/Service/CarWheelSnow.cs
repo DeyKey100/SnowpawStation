@@ -19,6 +19,14 @@ public sealed class CarWheelSnow : MonoBehaviour
 
     private static Material sharedMaterial;
 
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        sharedMaterial = null;
+    }
+
+
     private ParticleSystem system;
     private Transform[] wheels;
     private float[] wheelRadii;

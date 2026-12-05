@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace Snowpaw.Service
 {
@@ -42,6 +42,14 @@ namespace Snowpaw.Service
         private bool honkTicking;
 
         private static Transform cachedPlayer;
+
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        cachedPlayer = null;
+    }
+
 
         /// <summary>Вешает звук на корень машины. Безопасен при повторном вызове.</summary>
         public static CarEngineAudio Attach(Transform carRoot, string assetPath, TruckArrivalController owner)

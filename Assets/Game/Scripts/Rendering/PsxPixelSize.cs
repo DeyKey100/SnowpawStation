@@ -20,6 +20,14 @@ public static class PsxPixelSize
 
     private static BayerDitherFeature[] features;
 
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        features = null;
+    }
+
+
     /// <summary>Ставит новый размер пикселя во все найденные фичи.</summary>
     public static void Apply(int pixelSize, bool verbose = false)
     {

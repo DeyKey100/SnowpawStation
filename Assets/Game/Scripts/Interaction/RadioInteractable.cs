@@ -35,6 +35,14 @@ public class RadioStoryBroadcast
 public class RadioInteractable : MonoBehaviour, IInteractable
 {
     public static RadioInteractable Instance { get; private set; }
+
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     private const float PostVoiceStaticDuration = 3f;
     private const float PostVoiceStaticVolume = 0.12f;
 

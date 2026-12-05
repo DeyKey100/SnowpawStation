@@ -118,32 +118,77 @@ public sealed class ServiceDirector : MonoBehaviour
 
     public event System.Action<Order> OrderChanged;
 
+    /// <summary>День, на который оформлена подписка; null — подписки нет.</summary>
+    private DayLoopManager dayManager;
+
     private void Start()
     {
         Instance = this;
         dialogue = StoryDirector.Instance != null ? StoryDirector.Instance.Dialogue : null;
-        if (DayLoopManager.Instance != null)
-        {
-            DayLoopManager.Instance.PhaseChanged += OnPhaseChanged;
-            DayLoopManager.Instance.DayStarted += OnDayStarted;
-        }
 
         SceneManager.sceneLoaded += OnSceneLoaded;
         truckArrival = gameObject.AddComponent<TruckArrivalController>();
+        BindDayManager();
         EnsurePumps(SceneManager.GetActiveScene());
         EnsureShop(SceneManager.GetActiveScene());
+    }
+
+    private void Update()
+    {
+        // GameSystems с DayLoopManager живёт в сцене станции и появляется позже,
+        // если сессия началась в интерьере: подписка из Start тогда ни к чему не приводит,
+        // и машины молча перестают приезжать. Поэтому следим за появлением менеджера.
+        if (dayManager != DayLoopManager.Instance)
+        {
+            BindDayManager();
+        }
     }
 
     private void OnDestroy()
     {
         Instance = null;
-        if (DayLoopManager.Instance != null)
+        UnbindDayManager();
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    /// <summary>
+    /// Подпить на текущий DayLoopManager (идемпотентно). Если смена уже идёт —
+    /// догоняем её состояние: подписка могла случиться после PhaseChanged.
+    /// </summary>
+    private void BindDayManager()
+    {
+        DayLoopManager current = DayLoopManager.Instance;
+        if (current == dayManager)
         {
-            DayLoopManager.Instance.PhaseChanged -= OnPhaseChanged;
-            DayLoopManager.Instance.DayStarted -= OnDayStarted;
+            return;
         }
 
-        SceneManager.sceneLoaded -= OnSceneLoaded;
+        UnbindDayManager();
+        dayManager = current;
+        if (dayManager == null)
+        {
+            return;
+        }
+
+        dayManager.PhaseChanged += OnPhaseChanged;
+        dayManager.DayStarted += OnDayStarted;
+
+        if (dayManager.CurrentState == DayLoopManager.DayState.WorkShift && CurrentState != "shift")
+        {
+            OnPhaseChanged(dayManager.CurrentDay, DayLoopManager.DayState.WorkShift);
+        }
+    }
+
+    private void UnbindDayManager()
+    {
+        if (dayManager == null)
+        {
+            return;
+        }
+
+        dayManager.PhaseChanged -= OnPhaseChanged;
+        dayManager.DayStarted -= OnDayStarted;
+        dayManager = null;
     }
 
     private void OnDayStarted(int day)
@@ -155,6 +200,7 @@ public sealed class ServiceDirector : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        BindDayManager();
         EnsurePumps(scene);
         EnsureShop(scene);
 

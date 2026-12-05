@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
@@ -21,11 +22,20 @@ public sealed class MainMenuBook : MonoBehaviour
     /// <summary>Длина клипов перелистывания (TurnMenuToSettings / TurnSettingsToMenu).</summary>
     private const float FlipDuration = 2f;
 
+    /// <summary>
+    /// Пауза между кликом по пункту «Начать игру» / «Продолжить» и подменой
+    /// дневника: страница не должна исчезать в тот же кадр, что и нажатие.
+    /// </summary>
+    private const float ChoiceDelay = 2f;
+
     [SerializeField] private Animator animator;
     [SerializeField] private Transform leaf;
 
     private Action onNewGame;
     private Action onContinue;
+
+    /// <summary>Пункт уже выбран: ждём подмены дневника и больше не ловим мышь.</summary>
+    private bool choosing;
 
     private AnimationClip menuPose;
     private AnimationClip settingsPose;
@@ -234,6 +244,7 @@ public sealed class MainMenuBook : MonoBehaviour
         }
 
         opened = false;
+        choosing = false;
         hover = -1;
         dragging = -1;
         EnsureMenuLight(false);
@@ -364,7 +375,7 @@ public sealed class MainMenuBook : MonoBehaviour
 
     private void Update()
     {
-        if (!opened || viewCamera == null)
+        if (!opened || viewCamera == null || choosing)
         {
             return;
         }
@@ -423,22 +434,44 @@ public sealed class MainMenuBook : MonoBehaviour
 
     private void StartGame()
     {
+        if (choosing)
+        {
+            return;
+        }
+
+        choosing = true;
+        hover = -1;
+        ApplyHover();
         Sound(false);
-        Close();
-        onNewGame?.Invoke();
+        StartCoroutine(FinishChoice(onNewGame));
     }
 
     private void ContinueGame()
     {
-        if (!hasProgress)
+        if (!hasProgress || choosing)
         {
             Sound(false);
             return;
         }
 
+        choosing = true;
+        hover = -1;
+        ApplyHover();
         Sound(false);
+        StartCoroutine(FinishChoice(onContinue));
+    }
+
+    /// <summary>
+    /// Дневник подменяется не в момент клика: страница ещё пару секунд остаётся
+    /// открытой, и только потом модель меню уступает место обычному дневнику.
+    /// </summary>
+    private IEnumerator FinishChoice(Action next)
+    {
+        yield return new WaitForSecondsRealtime(ChoiceDelay);
+
+        choosing = false;
         Close();
-        onContinue?.Invoke();
+        next?.Invoke();
     }
 
     private void OpenSettings()

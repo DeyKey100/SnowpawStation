@@ -19,6 +19,13 @@ public class SceneDoorTrigger : MonoBehaviour
     /// <summary>Все двери в сцене: PlayerInteraction уступает им [E], если дверь ближе.</summary>
     private static readonly System.Collections.Generic.List<SceneDoorTrigger> doors =
         new System.Collections.Generic.List<SceneDoorTrigger>();
+
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        doors.Clear();
+    }
     [Header("Text")]
     [SerializeField] private string promptText = "войти";
     [SerializeField] private float plateWorldOffsetY = 0.35f;

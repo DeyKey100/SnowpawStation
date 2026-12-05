@@ -248,6 +248,16 @@ public static class NpcCarRouteBuilder
     private const float JunctionLead = 6f;
 
     private static List<Vector3> roadPoints;
+
+    /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
+    [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        roadPoints = null;
+        roadLengths = null;
+        roadLength = 0f;
+    }
+
     private static float[] roadLengths;
     private static float roadLength;
 
