@@ -3,7 +3,23 @@ guid: cffabd360b32d204399c473449a5c575
 ModelImporter:
   serializedVersion: 24000
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material
+    second: {fileID: 2100000, guid: db0747f29d1290e498d5e1a46e9f22ec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "\u0410\u0417\u0421 \u2022 Snowpaw Station"
+    second: {fileID: 2100000, guid: db0747f29d1290e498d5e1a46e9f22ec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "\u0411\u0435\u043D\u0437\u043E\u043A\u043E\u043B\u043E\u043D\u043A\u0438
+        \u2022 Snowpaw"
+    second: {fileID: 2100000, guid: 9c8e11fe210c8e746901117cb18cbf5c, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

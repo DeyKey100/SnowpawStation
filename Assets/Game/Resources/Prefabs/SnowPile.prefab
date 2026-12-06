@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 6592030710206514753}
   - component: {fileID: 2156894403006064396}
   - component: {fileID: 2486058713925118565}
-  m_Layer: 3
+  m_Layer: 9
   m_Name: SnowPile
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -122,12 +122,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c45f26a158240b34e8e535765bb94c16, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  dayLoopManager: {fileID: 0}
   snowRenderer: {fileID: 3585511303255755499}
   snowCollider: {fileID: 6592030710206514753}
   snowMeshFilter: {fileID: 6747171764473968934}
-  taskId: snow_door
-  clearingDuration: 1.25
   sinkDistance: 0.08
   clearingEase:
     serializedVersion: 2
@@ -155,6 +152,25 @@ MonoBehaviour:
     m_RotationOrder: 4
   moundSegments: 12
   moundRings: 4
+  clearingSettings:
+    fullThrowsToClear: 5
+    fillDuration: 1.5
+    drainDuration: 0.5
+    minChargeToThrow: 0.08
+    postThrowCooldown: 0.12
+    circleRadiusFraction: 0.11
+    swipeSpeedFraction: 0.7
+    swipeMinDistanceFraction: 0.025
+    swipeSampleWindow: 0.12
+    pileShrinkDuration: 0.22
+  cameraSettings:
+    playerClearRadius: 0.75
+    sidePadding: 0.35
+    maxSideOffset: 3.5
+    lookAtYOffset: 0.05
+    fieldOfView: 40
+    priority: 30
+    obstacleRadius: 0.22
 --- !u!114 &2486058713925118565
 MonoBehaviour:
   m_ObjectHideFlags: 0
