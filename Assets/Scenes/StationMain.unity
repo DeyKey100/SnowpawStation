@@ -35803,9 +35803,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   player: {fileID: 328487458}
   cameraTarget: {fileID: 674207752}
-  mouseDegreesPerUnit: 0.5
-  gamepadScale: 0.5
+  mouseDegreesPerUnit: 0.25
+  gamepadScale: 0.25
+  smoothing: 12
   defaultPreset: {fileID: 11400000, guid: 58d281addcfd49d48a440ec39436ca0d, type: 2}
+  horizontalYawLimit: 22.5
+  verticalPitchLimit: 5
   recenterMinSpeed: 0.5
   dialogueSensitivity: 0.35
   dialogueYawLimit: 15
@@ -76162,6 +76165,7 @@ MonoBehaviour:
   movePlayerToSpawn: 1
   spawnPosition: {x: -1.35, y: 0.02, z: -1}
   spawnYaw: 270
+  cameraPreset: {fileID: 0}
   playerTag: Player
   activateDistance: 1.5
   maxVerticalDifference: 3
@@ -87716,6 +87720,7 @@ MonoBehaviour:
   movePlayerToSpawn: 1
   spawnPosition: {x: 2.15, y: 0.2, z: -7}
   spawnYaw: 180
+  cameraPreset: {fileID: 0}
   playerTag: Player
   activateDistance: 1.5
   maxVerticalDifference: 3

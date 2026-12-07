@@ -147,5 +147,76 @@ public sealed class ThirdPersonCameraPresetTests
         Assert.That(backyardPreset.Pitch, Is.EqualTo(85f));
         Assert.That(backyardPreset.OrbitRadius, Is.EqualTo(0.5f));
     }
+
+    [Test]
+    public void ApplyLookInput_WithSmoothing_InterpolatesGraduallyAndClampsToCorridor()
+    {
+        SetField("smoothing", 12f);
+
+        cameraInput.ApplyLookInput(new Vector2(20f, 10f));
+        Assert.That(cameraInput.HasPendingLook, Is.True);
+
+        cameraInput.StepLookSmoothing(0.016f);
+        Assert.That(cameraInput.Yaw, Is.GreaterThan(45f).And.LessThan(55f));
+        Assert.That(cameraInput.Pitch, Is.GreaterThan(34f).And.LessThan(39f));
+        Assert.That(cameraInput.HasPendingLook, Is.True);
+
+        for (int i = 0; i < 60; i++)
+        {
+            cameraInput.StepLookSmoothing(0.05f);
+        }
+
+        Assert.That(cameraInput.Yaw, Is.EqualTo(55f).Within(0.001f));
+        Assert.That(cameraInput.Pitch, Is.EqualTo(39f).Within(0.001f));
+        Assert.That(cameraInput.HasPendingLook, Is.False);
+    }
+
+    [Test]
+    public void StepLookSmoothing_IsFrameRateIndependent()
+    {
+        SetField("smoothing", 12f);
+
+        cameraInput.ApplyLookInput(new Vector2(8f, -4f));
+        cameraInput.StepLookSmoothing(0.08f);
+        float yawSingleStep = cameraInput.Yaw;
+        float pitchSingleStep = cameraInput.Pitch;
+
+        cameraInput.ResetToDefault(true);
+        cameraInput.ApplyLookInput(new Vector2(8f, -4f));
+        cameraInput.StepLookSmoothing(0.04f);
+        cameraInput.StepLookSmoothing(0.04f);
+
+        Assert.That(cameraInput.Yaw, Is.EqualTo(yawSingleStep).Within(0.0001f));
+        Assert.That(cameraInput.Pitch, Is.EqualTo(pitchSingleStep).Within(0.0001f));
+    }
+
+    [Test]
+    public void ApplyLookInput_WithZeroSmoothing_SnapsImmediately()
+    {
+        SetField("smoothing", 0f);
+
+        cameraInput.ApplyLookInput(new Vector2(6f, -3f));
+        cameraInput.StepLookSmoothing(0.016f);
+
+        Assert.That(cameraInput.Yaw, Is.EqualTo(51f).Within(0.001f));
+        Assert.That(cameraInput.Pitch, Is.EqualTo(31f).Within(0.001f));
+        Assert.That(cameraInput.HasPendingLook, Is.False);
+    }
+
+    [Test]
+    public void SetView_CancelsPendingLookSmoothing()
+    {
+        SetField("smoothing", 12f);
+
+        cameraInput.ApplyLookInput(new Vector2(10f, 5f));
+        Assert.That(cameraInput.HasPendingLook, Is.True);
+
+        cameraInput.SetView(40f, 32f, false);
+        Assert.That(cameraInput.HasPendingLook, Is.False);
+
+        cameraInput.StepLookSmoothing(0.1f);
+        Assert.That(cameraInput.Yaw, Is.EqualTo(40f).Within(0.001f));
+        Assert.That(cameraInput.Pitch, Is.EqualTo(32f).Within(0.001f));
+    }
 }
 #endif

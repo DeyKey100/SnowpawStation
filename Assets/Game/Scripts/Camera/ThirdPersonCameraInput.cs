@@ -21,6 +21,7 @@ using UnityEngine.InputSystem;
 public sealed class ThirdPersonCameraInput : MonoBehaviour, FirstPersonController.IExternalCamera
 {
     private const string KeyboardMouseScheme = "KeyboardMouse";
+    private const float LookSnapThreshold = 0.005f;
 
     [Header("Ссылки (пусто — найдутся по тегу Player)")]
     [SerializeField] private FirstPersonController player;
@@ -31,6 +32,8 @@ public sealed class ThirdPersonCameraInput : MonoBehaviour, FirstPersonControlle
     private float mouseDegreesPerUnit = 0.5f;
     [SerializeField, Tooltip("Множитель стика: Look стика ×300, умножается на deltaTime.")]
     private float gamepadScale = 0.5f;
+    [SerializeField, Min(0f), Tooltip("Плавность доводки орбиты за мышью/стиком (0 — без сглаживания).")]
+    private float smoothing = 12f;
 
     [Header("Пресеты")]
     [SerializeField, Tooltip("Обязательный базовый пресет сцены (угол, наклон и зум).")]
@@ -58,6 +61,11 @@ public sealed class ThirdPersonCameraInput : MonoBehaviour, FirstPersonControlle
     private CharacterController controller;
     private float corridorYawCenter;
     private float pitchCenter;
+    private float targetYaw;
+    private float targetPitch;
+    private bool hasLookTarget;
+    private bool hasFocus = true;
+    private bool skipNextInput;
     private bool initialized;
     private CameraZonePreset activePreset;
     private float syncedYaw;
@@ -71,6 +79,7 @@ public sealed class ThirdPersonCameraInput : MonoBehaviour, FirstPersonControlle
     public float Yaw => orbit != null ? orbit.HorizontalAxis.Value : 0f;
     public float Pitch => orbit != null ? orbit.VerticalAxis.Value : 0f;
     public float OrbitRadius => orbit != null ? orbit.Radius : 0f;
+    public bool HasPendingLook => hasLookTarget;
     public CameraZonePreset DefaultPreset => defaultPreset;
     public CameraZonePreset ActivePreset => activePreset;
 
@@ -160,11 +169,15 @@ public sealed class ThirdPersonCameraInput : MonoBehaviour, FirstPersonControlle
 
     private void OnEnable()
     {
+        hasFocus = Application.isFocused;
+        skipNextInput = true;
+        CancelLookSmoothing();
         ResolvePlayer();
     }
 
     private void OnDisable()
     {
+        CancelLookSmoothing();
         if (player != null && ReferenceEquals(player.ExternalCamera, this))
         {
             player.ExternalCamera = null;
@@ -172,6 +185,13 @@ public sealed class ThirdPersonCameraInput : MonoBehaviour, FirstPersonControlle
 
         dialogueOffset = Vector2.zero;
         ApplyDialogueOffset();
+    }
+
+    private void OnApplicationFocus(bool focused)
+    {
+        hasFocus = focused;
+        skipNextInput = true;
+        CancelLookSmoothing();
     }
 
     private void Update()
@@ -183,20 +203,29 @@ public sealed class ThirdPersonCameraInput : MonoBehaviour, FirstPersonControlle
             return;
         }
 
-        bool moving = IsMoving();
-        orbit.HorizontalAxis.Recentering.Enabled = moving;
-        orbit.VerticalAxis.Recentering.Enabled = moving;
-
-        Vector2 delta = ReadLookDelta();
-
         if (DialogueManager.IsActive && !PlayerControlLock.IsLocked)
         {
+            CancelLookSmoothing();
+            orbit.HorizontalAxis.Recentering.Enabled = false;
+            orbit.VerticalAxis.Recentering.Enabled = false;
+
             if (CanReadLook())
             {
-                dialogueOffset += delta * dialogueSensitivity;
+                if (skipNextInput)
+                {
+                    skipNextInput = false;
+                    return;
+                }
+
+                Vector2 dialogueDelta = ReadLookDelta();
+                dialogueOffset += dialogueDelta * dialogueSensitivity;
                 dialogueOffset.x = Mathf.Clamp(dialogueOffset.x, -dialogueYawLimit, dialogueYawLimit);
                 dialogueOffset.y = Mathf.Clamp(dialogueOffset.y, -dialoguePitchLimit, dialoguePitchLimit);
                 ApplyDialogueOffset();
+            }
+            else
+            {
+                skipNextInput = true;
             }
 
             return;
@@ -204,13 +233,95 @@ public sealed class ThirdPersonCameraInput : MonoBehaviour, FirstPersonControlle
 
         ReturnDialogueOffset();
 
-        if (PlayerControlLock.IsLocked || !CanReadLook() || delta.sqrMagnitude < 1e-6f)
+        if (PlayerControlLock.IsLocked || !CanReadLook())
+        {
+            CancelLookSmoothing();
+            bool recenterAllowed = IsMoving() && !PlayerControlLock.IsLocked;
+            orbit.HorizontalAxis.Recentering.Enabled = recenterAllowed;
+            orbit.VerticalAxis.Recentering.Enabled = recenterAllowed;
+            skipNextInput = true;
+            return;
+        }
+
+        if (skipNextInput)
+        {
+            skipNextInput = false;
+        }
+        else
+        {
+            Vector2 delta = ReadLookDelta();
+            if (delta.sqrMagnitude >= 1e-6f)
+            {
+                ApplyLookInput(delta);
+            }
+        }
+
+        StepLookSmoothing(Time.deltaTime);
+
+        bool allowRecenter = IsMoving() && !hasLookTarget;
+        orbit.HorizontalAxis.Recentering.Enabled = allowRecenter;
+        orbit.VerticalAxis.Recentering.Enabled = allowRecenter;
+    }
+
+    /// <summary>Смещает целевой угол обзора внутри коридора камеры.</summary>
+    public void ApplyLookInput(Vector2 delta)
+    {
+        if (orbit == null)
         {
             return;
         }
 
-        orbit.HorizontalAxis.Value = orbit.HorizontalAxis.ClampValue(orbit.HorizontalAxis.Value + delta.x);
-        orbit.VerticalAxis.Value = orbit.VerticalAxis.ClampValue(orbit.VerticalAxis.Value + delta.y);
+        if (!hasLookTarget)
+        {
+            targetYaw = orbit.HorizontalAxis.Value;
+            targetPitch = orbit.VerticalAxis.Value;
+        }
+
+        targetYaw = orbit.HorizontalAxis.ClampValue(targetYaw + delta.x);
+        targetPitch = orbit.VerticalAxis.ClampValue(targetPitch + delta.y);
+        hasLookTarget = true;
+        orbit.HorizontalAxis.CancelRecentering();
+        orbit.VerticalAxis.CancelRecentering();
+    }
+
+    /// <summary>Плавно подтягивает оси орбиты к целевому углу (FPS-независимо).</summary>
+    public void StepLookSmoothing(float deltaTime)
+    {
+        if (orbit == null || !hasLookTarget)
+        {
+            return;
+        }
+
+        float blend;
+        if (smoothing <= 0f)
+        {
+            blend = 1f;
+        }
+        else if (deltaTime <= 0f)
+        {
+            return;
+        }
+        else
+        {
+            blend = 1f - Mathf.Exp(-smoothing * deltaTime);
+        }
+
+        float nextYaw = orbit.HorizontalAxis.ClampValue(
+            Mathf.Lerp(orbit.HorizontalAxis.Value, targetYaw, blend));
+        float nextPitch = orbit.VerticalAxis.ClampValue(
+            Mathf.Lerp(orbit.VerticalAxis.Value, targetPitch, blend));
+
+        if (blend >= 1f ||
+            (Mathf.Abs(targetYaw - nextYaw) <= LookSnapThreshold &&
+             Mathf.Abs(targetPitch - nextPitch) <= LookSnapThreshold))
+        {
+            nextYaw = targetYaw;
+            nextPitch = targetPitch;
+            hasLookTarget = false;
+        }
+
+        orbit.HorizontalAxis.Value = nextYaw;
+        orbit.VerticalAxis.Value = nextPitch;
     }
 
     public void SetDefaultPreset(CameraZonePreset preset, bool applyNow = true)
@@ -377,8 +488,19 @@ public sealed class ThirdPersonCameraInput : MonoBehaviour, FirstPersonControlle
         ApplyPreset(activePreset, false);
     }
 
+    private void CancelLookSmoothing()
+    {
+        hasLookTarget = false;
+        if (orbit != null)
+        {
+            targetYaw = orbit.HorizontalAxis.Value;
+            targetPitch = orbit.VerticalAxis.Value;
+        }
+    }
+
     private void FinishExternalSet(bool snap)
     {
+        CancelLookSmoothing();
         orbit.HorizontalAxis.CancelRecentering();
         orbit.VerticalAxis.CancelRecentering();
         if (snap && vcam != null)
@@ -389,7 +511,7 @@ public sealed class ThirdPersonCameraInput : MonoBehaviour, FirstPersonControlle
 
     private bool CanReadLook()
     {
-        return !PauseMenu.IsPaused && !SceneLoadingScreen.IsLoading && !AdminPanel.IsOpen &&
+        return hasFocus && !PauseMenu.IsPaused && !SceneLoadingScreen.IsLoading && !AdminPanel.IsOpen &&
                Cursor.lockState == CursorLockMode.Locked;
     }
 
