@@ -45,6 +45,9 @@ namespace Snowpaw.Service
         private float honkTimer;
         private bool honkTicking;
 
+        /// <summary>Разговор с гостем уже состоялся — больше не сигналим этому водителю.</summary>
+        private bool silenced;
+
         private static Transform cachedPlayer;
 
     /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
@@ -121,6 +124,26 @@ namespace Snowpaw.Service
             honkTimer = 0f;
             waitTimer = 0f;
             honkTicking = false;
+
+            // Новая машина — сигнал снова разрешён: флаг принадлежит конкретному водителю.
+            silenced = false;
+        }
+
+        /// <summary>
+        /// Гость уже поздоровался (или с ним поговорили) — сигналить больше незачем,
+        /// иначе машина продолжает гудеть после диалога, пока игрок стоит рядом.
+        /// </summary>
+        public void SilenceHonk()
+        {
+            silenced = true;
+            honkTicking = false;
+            honkTimer = 0f;
+            CancelInvoke(nameof(HonkSecond));
+
+            if (horn != null && horn.isPlaying)
+            {
+                horn.Stop();
+            }
         }
 
         private static void Configure3D(AudioSource source, float minDistance, float maxDistance)
@@ -183,6 +206,13 @@ namespace Snowpaw.Service
             {
                 drive.volume = DriveVolumeMax * driveAmount;
                 drive.pitch = Mathf.Lerp(DrivePitchLow, DrivePitchHigh, driveAmount);
+            }
+
+            // С этим водителем уже говорили — гудок больше не нужен.
+            if (silenced)
+            {
+                honkTicking = false;
+                return;
             }
 
             // Сигналим стоящей машине по времени ожидания: через пять секунд после

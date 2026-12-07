@@ -13,21 +13,27 @@ public class VisitorCarGreeting : MonoBehaviour
     private const string PlayerTag = "Player";
 
     /// <summary>
-    /// Насколько близко нужно подойти к борту машины. Меряется от габаритов корпуса,
-    /// а не от пивота. 3.2 м — игрок ещё идёт к машине, но диалог уже не всплывает
-    /// через весь двор, как при срабатывании по одной парковке.
+    /// Насколько близко нужно подойти к месту, где стоит машина. Меряется от колонки,
+    /// к которой она подъехала, а не от габаритов борта: колонка — это точка, куда
+    /// игрок и так идёт заправлять, и радиус от неё не раздувается от длины кузова.
+    /// 2.7 м — чуть ближе, чем прежние 3.2 м от борта.
     /// </summary>
-    private const float DefaultDistance = 3.2f;
+    private const float DefaultDistance = 2.7f;
 
     private const float VerticalLimit = 3f;
 
     private Action onApproach;
     private float activateDistance = DefaultDistance;
     private Transform player;
+    private Transform anchor;
     private Collider body;
 
-    /// <summary>Ждёт, пока игрок подойдёт к машине, и один раз вызывает onApproach.</summary>
-    public static VisitorCarGreeting Attach(Transform carRoot, Action onApproach, float distance = DefaultDistance)
+    /// <summary>
+    /// Ждёт, пока игрок подойдёт к машине, и один раз вызывает onApproach.
+    /// anchor — колонка заказа: от неё и меряется расстояние (если не задана,
+    /// остаётся расчёт от габаритов корпуса машины).
+    /// </summary>
+    public static VisitorCarGreeting Attach(Transform carRoot, Action onApproach, Transform anchor = null, float distance = DefaultDistance)
     {
         if (carRoot == null || onApproach == null)
         {
@@ -42,6 +48,7 @@ public class VisitorCarGreeting : MonoBehaviour
 
         greeting.onApproach = onApproach;
         greeting.activateDistance = distance;
+        greeting.anchor = anchor;
         greeting.body = carRoot.GetComponent<Collider>();
         greeting.player = null;
         greeting.enabled = true;
@@ -77,9 +84,20 @@ public class VisitorCarGreeting : MonoBehaviour
         callback();
     }
 
-    /// <summary>Игрок подошёл: считаем по габаритам корпуса, а не по пивоту.</summary>
+    /// <summary>
+    /// Игрок подошёл: если задана колонка — считаем от неё, иначе по габаритам
+    /// корпуса, а не по пивоту.
+    /// </summary>
     private bool Reached(Vector3 playerPosition)
     {
+        if (anchor != null)
+        {
+            Vector3 point = anchor.position;
+            float anchorFlat = new Vector2(playerPosition.x - point.x, playerPosition.z - point.z).magnitude;
+            float anchorDy = Mathf.Abs(playerPosition.y - point.y);
+            return anchorFlat <= activateDistance && anchorDy <= VerticalLimit;
+        }
+
         if (body == null)
         {
             body = GetComponent<Collider>();
