@@ -319,6 +319,13 @@ public sealed class MenuBootstrap : MonoBehaviour
         ReturnCursor();
         PlayerControlLock.Remove(MenuLock);
 
+        // Самый первый запуск (сохранений ещё нет): станцию показываем пролётом камеры.
+        // Проверяем до NewGame — он удаляет файл прогресса.
+        if (!SaveService.HasProgress)
+        {
+            IntroCutscene.RequestOnNextLoad();
+        }
+
         SaveService.NewGame();
         SaveService.BeginAutoSave();
 

@@ -313,7 +313,7 @@ public sealed class StationHud : MonoBehaviour
 
         // HUD переживает смену сцен: пока идёт загрузка или открыта страница блокнота,
         // поверх ничего не рисуем.
-        if (SceneLoadingScreen.IsCoveringScreen || MainMenuUI.IsOpen)
+        if (SceneLoadingScreen.IsCoveringScreen || MainMenuUI.IsOpen || IntroCutscene.IsPlaying)
         {
             return;
         }

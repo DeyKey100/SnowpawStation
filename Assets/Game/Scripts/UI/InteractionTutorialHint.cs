@@ -33,7 +33,7 @@ public sealed class InteractionTutorialHint : MonoBehaviour
     private bool CanShow => Application.isFocused && Time.timeScale > 0f &&
         SceneManager.GetActiveScene().name == GameBoot.FirstScene &&
         !SceneLoadingScreen.IsCoveringScreen && !MainMenuUI.IsOpen &&
-        !PlayerControlLock.IsMoveLocked;
+        !PlayerControlLock.IsMoveLocked && !IntroCutscene.IsPlaying;
 
     private void OnEnable()
     {
