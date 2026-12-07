@@ -22,6 +22,9 @@ public class SceneLoadingScreen : MonoBehaviour
     private const float MinimumVisibleDuration = 0.5f;
     private const float ProgressCap = 0.9f;
 
+    /// <summary>Живой экран (он же будущий экран загрузки), чтобы затемнение и загрузка шли одним объектом.</summary>
+    private static SceneLoadingScreen active;
+
     private float screenAlpha;
     private float progress;
     private bool failed;
@@ -43,7 +46,35 @@ public class SceneLoadingScreen : MonoBehaviour
     {
         IsLoading = false;
         IsCoveringScreen = false;
+        active = null;
         SavedFacings.Clear();
+    }
+
+    /// <summary>
+    /// Мягко уводит кадр в чёрное, ничего не загружая. Меню пользуется этим, чтобы
+    /// страница дневника оставалась видимой до конца затемнения, а подмена модели
+    /// и смена сцены прошли уже под занавесом.
+    /// </summary>
+    public static IEnumerator Cover(float duration)
+    {
+        SceneLoadingScreen screen = EnsureScreen();
+        IsCoveringScreen = true;
+        screen.progress = 0f;
+        yield return screen.FadeTo(1f, duration);
+    }
+
+    /// <summary>Единственный экран на всю сессию: затемнение меню и загрузка не дублируются.</summary>
+    private static SceneLoadingScreen EnsureScreen()
+    {
+        if (active != null)
+        {
+            return active;
+        }
+
+        GameObject host = new GameObject("SceneLoadingScreen");
+        DontDestroyOnLoad(host);
+        active = host.AddComponent<SceneLoadingScreen>();
+        return active;
     }
 
     /// <summary>
@@ -86,15 +117,13 @@ public class SceneLoadingScreen : MonoBehaviour
 
         RememberCameraFacing();
 
-        GameObject host = new GameObject("SceneLoadingScreen");
-        DontDestroyOnLoad(host);
-
-        SceneLoadingScreen screen = host.AddComponent<SceneLoadingScreen>();
+        SceneLoadingScreen screen = EnsureScreen();
         screen.StartCoroutine(screen.LoadRoutine(sceneName, movePlayer, spawnPosition, spawnYaw));
     }
 
     private void Awake()
     {
+        active = this;
         blackTexture = MakeSolidTexture(Color.black);
         barBackground = MakeSolidTexture(new Color(1f, 1f, 1f, 0.18f));
         barFill = MakeSolidTexture(Color.white);
@@ -102,6 +131,11 @@ public class SceneLoadingScreen : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (active == this)
+        {
+            active = null;
+        }
+
         // Страховка: если объект сняли посреди загрузки (выход из Play Mode, ошибка),
         // интерфейс не должен остаться скрытым навсегда.
         IsCoveringScreen = false;
@@ -254,10 +288,20 @@ public class SceneLoadingScreen : MonoBehaviour
         float startAlpha = screenAlpha;
         float elapsed = 0f;
 
+        if (duration <= 0f)
+        {
+            screenAlpha = targetAlpha;
+            yield break;
+        }
+
         while (elapsed < duration)
         {
             elapsed += Time.unscaledDeltaTime;
-            screenAlpha = Mathf.Lerp(startAlpha, targetAlpha, Mathf.Clamp01(elapsed / duration));
+            float t = Mathf.Clamp01(elapsed / duration);
+            // Плавное начало и конец: резкая вспышка чёрного на старте читается
+            // как рывок, а ровный линейный ход — как «залипание».
+            t = t * t * (3f - 2f * t);
+            screenAlpha = Mathf.Lerp(startAlpha, targetAlpha, t);
             yield return null;
         }
 

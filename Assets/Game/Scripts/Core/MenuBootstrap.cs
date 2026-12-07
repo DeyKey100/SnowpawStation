@@ -365,22 +365,11 @@ public sealed class MenuBootstrap : MonoBehaviour
         PlayerControlLock.Add(ReturnLock);
         SceneManager.sceneLoaded += OnContinueSceneLoaded;
 
-        // Возвращаемся туда, где игрок остановился: сцена из снимка, а не всегда комната.
-        string target = ResolveContinueScene(data);
-        SceneLoadingScreen.Load(target);
-        Debug.Log($"[Snowpaw Station] Продолжение: день {data.day}, фаза {data.phase}, сцена {target}.");
-    }
-
-    /// <summary>Сцена из снимка, если она есть в сборке; иначе — комната с дневником.</summary>
-    private static string ResolveContinueScene(SaveData data)
-    {
-        string sceneName = data.sceneName;
-        if (!string.IsNullOrEmpty(sceneName) && Application.CanStreamedLevelBeLoaded(sceneName))
-        {
-            return sceneName;
-        }
-
-        return GameBoot.MenuScene;
+        // Продолжение всегда начинается в комнате: прогресс накатывается на живые
+        // системы, а пока менеджера дня нет, он ждёт в SaveService.Pending и
+        // применяется, как только игрок выйдет на улицу.
+        SceneLoadingScreen.Load(GameBoot.MenuScene);
+        Debug.Log($"[Snowpaw Station] Продолжение: день {data.day}, фаза {data.phase}, комната.");
     }
 
     private void OnContinueSceneLoaded(Scene scene, LoadSceneMode mode)
