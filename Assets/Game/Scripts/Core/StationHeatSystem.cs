@@ -56,9 +56,12 @@ public class StationHeatSystem : MonoBehaviour
 
     private void Awake()
     {
+        // Дубль встречается при старте из комнаты и возврате в неё: тепло живёт на
+        // персистентной копии, а свежая сцена принесла свою. Гасим только компонент —
+        // на этом же объекте висят свет и другие системы сцены.
         if (Active != null && Active != this)
         {
-            Destroy(gameObject);
+            Destroy(this);
             return;
         }
 
@@ -146,6 +149,7 @@ public class StationHeatSystem : MonoBehaviour
 
         float lossPerMinute = BlizzardActive ? LossPerMinuteBlizzard : LossPerMinuteNormal;
         SetHeat(currentHeat - lossPerMinute / 60f * Time.deltaTime);
+        SaveService.SyncPendingHeat(currentHeat);
         SampleAverage();
     }
 
