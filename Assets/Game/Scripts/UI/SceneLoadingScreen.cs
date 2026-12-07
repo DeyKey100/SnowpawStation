@@ -32,13 +32,42 @@ public class SceneLoadingScreen : MonoBehaviour
     private Texture2D barBackground;
     private Texture2D barFill;
 
+    private readonly struct SceneFacingKey : System.IEquatable<SceneFacingKey>
+    {
+        public readonly string SceneName;
+        public readonly string ZoneKey;
+
+        public SceneFacingKey(string sceneName, string zoneKey)
+        {
+            SceneName = sceneName ?? string.Empty;
+            ZoneKey = zoneKey ?? string.Empty;
+        }
+
+        public bool Equals(SceneFacingKey other) =>
+            string.Equals(SceneName, other.SceneName, System.StringComparison.Ordinal) &&
+            string.Equals(ZoneKey, other.ZoneKey, System.StringComparison.Ordinal);
+
+        public override bool Equals(object obj) => obj is SceneFacingKey other && Equals(other);
+
+        public override int GetHashCode()
+        {
+            unchecked
+            {
+                int hash = System.StringComparer.Ordinal.GetHashCode(SceneName);
+                return (hash * 397) ^ System.StringComparer.Ordinal.GetHashCode(ZoneKey);
+            }
+        }
+    }
+
     /// <summary>
-    /// Куда смотрела камера в каждой сцене на момент ухода из неё.
+    /// Куда смотрела камера в каждой зоне каждой сцены на момент ухода из неё.
     /// Нужно, чтобы после возврата камера стояла так же, как до входа,
-    /// а не разворачивалась по направлению точки спавна.
+    /// не смешивая ракурсы разных изолированных зон одной сцены.
     /// </summary>
-    private static readonly Dictionary<string, StarterAssets.FirstPersonController.CameraFacing> SavedFacings
-        = new Dictionary<string, StarterAssets.FirstPersonController.CameraFacing>();
+    private static readonly Dictionary<SceneFacingKey, StarterAssets.FirstPersonController.CameraFacing> SavedFacings
+        = new Dictionary<SceneFacingKey, StarterAssets.FirstPersonController.CameraFacing>();
+
+    private static string activeZoneKey = string.Empty;
 
     /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -47,6 +76,7 @@ public class SceneLoadingScreen : MonoBehaviour
         IsLoading = false;
         IsCoveringScreen = false;
         active = null;
+        activeZoneKey = string.Empty;
         SavedFacings.Clear();
     }
 
@@ -82,7 +112,15 @@ public class SceneLoadingScreen : MonoBehaviour
     /// </summary>
     public static void Load(string sceneName)
     {
-        Load(sceneName, false, Vector3.zero, 0f);
+        Load(sceneName, false, Vector3.zero, 0f, null);
+    }
+
+    /// <summary>
+    /// Загружает сцену под чёрным экраном с применением заданного пресета камеры.
+    /// </summary>
+    public static void Load(string sceneName, CameraZonePreset cameraPreset)
+    {
+        Load(sceneName, false, Vector3.zero, 0f, cameraPreset);
     }
 
     /// <summary>
@@ -90,10 +128,23 @@ public class SceneLoadingScreen : MonoBehaviour
     /// </summary>
     public static void Load(string sceneName, Vector3 spawnPosition, float spawnYaw)
     {
-        Load(sceneName, true, spawnPosition, spawnYaw);
+        Load(sceneName, true, spawnPosition, spawnYaw, null);
     }
 
-    private static void Load(string sceneName, bool movePlayer, Vector3 spawnPosition, float spawnYaw)
+    /// <summary>
+    /// Загружает сцену под чёрным экраном, переносит игрока в точку и применяет пресет камеры.
+    /// </summary>
+    public static void Load(string sceneName, Vector3 spawnPosition, float spawnYaw, CameraZonePreset cameraPreset)
+    {
+        Load(sceneName, true, spawnPosition, spawnYaw, cameraPreset);
+    }
+
+    private static void Load(
+        string sceneName,
+        bool movePlayer,
+        Vector3 spawnPosition,
+        float spawnYaw,
+        CameraZonePreset cameraPreset)
     {
         if (IsLoading)
         {
@@ -118,7 +169,7 @@ public class SceneLoadingScreen : MonoBehaviour
         RememberCameraFacing();
 
         SceneLoadingScreen screen = EnsureScreen();
-        screen.StartCoroutine(screen.LoadRoutine(sceneName, movePlayer, spawnPosition, spawnYaw));
+        screen.StartCoroutine(screen.LoadRoutine(sceneName, movePlayer, spawnPosition, spawnYaw, cameraPreset));
     }
 
     private void Awake()
@@ -145,7 +196,12 @@ public class SceneLoadingScreen : MonoBehaviour
         if (barFill != null) Destroy(barFill);
     }
 
-    private IEnumerator LoadRoutine(string sceneName, bool movePlayer, Vector3 spawnPosition, float spawnYaw)
+    private IEnumerator LoadRoutine(
+        string sceneName,
+        bool movePlayer,
+        Vector3 spawnPosition,
+        float spawnYaw,
+        CameraZonePreset cameraPreset)
     {
         yield return FadeTo(1f, FadeInDuration);
 
@@ -192,7 +248,11 @@ public class SceneLoadingScreen : MonoBehaviour
 
         if (movePlayer)
         {
-            MovePlayer(sceneName, spawnPosition, spawnYaw);
+            MovePlayer(sceneName, spawnPosition, spawnYaw, cameraPreset);
+        }
+        else
+        {
+            ApplySceneCameraPreset(ResolveThirdPersonCamera(null), cameraPreset);
         }
 
         // Дать новой сцене отрисовать первый кадр под чёрным экраном.
@@ -208,11 +268,16 @@ public class SceneLoadingScreen : MonoBehaviour
         Destroy(gameObject);
     }
 
-    private static void MovePlayer(string sceneName, Vector3 spawnPosition, float spawnYaw)
+    private static void MovePlayer(
+        string sceneName,
+        Vector3 spawnPosition,
+        float spawnYaw,
+        CameraZonePreset cameraPreset)
     {
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player == null)
         {
+            activeZoneKey = ResolveZoneKey(null, cameraPreset);
             Debug.LogWarning("SceneLoadingScreen: игрок не найден, точка появления не применена.");
             return;
         }
@@ -228,14 +293,19 @@ public class SceneLoadingScreen : MonoBehaviour
         player.transform.SetPositionAndRotation(spawnPosition, Quaternion.Euler(0f, spawnYaw, 0f));
 
         StarterAssets.FirstPersonController controller3d = player.GetComponent<StarterAssets.FirstPersonController>();
+        ThirdPersonCameraInput externalCamera = ResolveThirdPersonCamera(controller3d);
+        ApplySceneCameraPreset(externalCamera, cameraPreset);
+
         if (controller3d != null)
         {
-            // Если игрок уже был в этой сцене, камера должна встать ровно так,
+            // Если игрок уже был в этой зоне сцены, камера должна встать ровно так,
             // как он её оставил: сохраняем и восстанавливаем диагональ, смещение
             // внутри коридора и наклон. Иначе — разворот по точке спавна.
-            if (SavedFacings.TryGetValue(sceneName, out StarterAssets.FirstPersonController.CameraFacing facing))
+            SceneFacingKey key = new SceneFacingKey(sceneName, activeZoneKey);
+            if (SavedFacings.TryGetValue(key, out StarterAssets.FirstPersonController.CameraFacing facing))
             {
                 controller3d.ApplyFacing(facing);
+                externalCamera?.Snap();
             }
             else
             {
@@ -247,6 +317,49 @@ public class SceneLoadingScreen : MonoBehaviour
         {
             controller.enabled = true;
         }
+    }
+
+    private static ThirdPersonCameraInput ResolveThirdPersonCamera(StarterAssets.FirstPersonController controller3d)
+    {
+        if (controller3d != null && controller3d.ExternalCamera is ThirdPersonCameraInput external)
+        {
+            return external;
+        }
+
+        return FindAnyObjectByType<ThirdPersonCameraInput>(FindObjectsInactive.Exclude);
+    }
+
+    private static void ApplySceneCameraPreset(ThirdPersonCameraInput externalCamera, CameraZonePreset cameraPreset)
+    {
+        activeZoneKey = ResolveZoneKey(externalCamera, cameraPreset);
+        if (externalCamera == null)
+        {
+            return;
+        }
+
+        if (cameraPreset != null)
+        {
+            externalCamera.ApplyPreset(cameraPreset, true);
+        }
+        else
+        {
+            externalCamera.ResetToDefault(true);
+        }
+    }
+
+    private static string ResolveZoneKey(ThirdPersonCameraInput externalCamera, CameraZonePreset cameraPreset)
+    {
+        if (cameraPreset == null)
+        {
+            return string.Empty;
+        }
+
+        if (externalCamera != null && externalCamera.IsDefaultPreset(cameraPreset))
+        {
+            return string.Empty;
+        }
+
+        return cameraPreset.ZoneKey;
     }
 
     /// <summary>Запоминает текущее положение камеры для сцены, из которой уходим.</summary>
@@ -270,7 +383,7 @@ public class SceneLoadingScreen : MonoBehaviour
             return;
         }
 
-        SavedFacings[sceneName] = controller3d.CaptureFacing();
+        SavedFacings[new SceneFacingKey(sceneName, activeZoneKey)] = controller3d.CaptureFacing();
     }
 
     private IEnumerator ShowFailure()

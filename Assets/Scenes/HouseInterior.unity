@@ -1238,6 +1238,7 @@ MonoBehaviour:
   movePlayerToSpawn: 1
   spawnPosition: {x: -3.63, y: 0.52, z: -4}
   spawnYaw: 180
+  cameraPreset: {fileID: 11400000, guid: 7a7dd58869404093b2f7c2963ab3db8a, type: 2}
   playerTag: Player
   activateDistance: 1
   maxVerticalDifference: 3

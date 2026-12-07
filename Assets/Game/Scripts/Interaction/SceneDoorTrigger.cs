@@ -36,6 +36,10 @@ public class SceneDoorTrigger : MonoBehaviour
     [SerializeField] private Vector3 spawnPosition = Vector3.zero;
     [SerializeField] private float spawnYaw = 0f;
 
+    [Header("Camera")]
+    [SerializeField, Tooltip("Необязательный пресет ракурса камеры для целевой сцены. Пусто — стандартная камера сцены.")]
+    private CameraZonePreset cameraPreset = null;
+
     [Header("Proximity")]
     [SerializeField] private string playerTag = "Player";
     [SerializeField] private float activateDistance = 2.2f;
@@ -194,11 +198,11 @@ public class SceneDoorTrigger : MonoBehaviour
 
         if (movePlayerToSpawn)
         {
-            SceneLoadingScreen.Load(targetSceneName, spawnPosition, spawnYaw);
+            SceneLoadingScreen.Load(targetSceneName, spawnPosition, spawnYaw, cameraPreset);
         }
         else
         {
-            SceneLoadingScreen.Load(targetSceneName);
+            SceneLoadingScreen.Load(targetSceneName, cameraPreset);
         }
     }
 
