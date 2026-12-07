@@ -454,9 +454,9 @@ public sealed class MainMenuBook : MonoBehaviour
 
     // ================= ДЕЙСТВИЯ =================
 
-    private void StartGame()
+    public void StartGame()
     {
-        if (choosing)
+        if (!IsOpen || choosing)
         {
             return;
         }

@@ -508,3 +508,4 @@ FodyWeavers.xsd
 *.zip
 *.7z
 /Assets/RawAssets/Models/gas-station/source/
+/.agent
