@@ -157,6 +157,24 @@ public sealed class TruckArrivalController : MonoBehaviour
     public Transform ParkedCar => IsParked ? truck : null;
 
     /// <summary>
+    /// Гость этого заказа уже поздоровался: выключаем сигнал у стоящей машины,
+    /// чтобы она не продолжала гудеть после разговора.
+    /// </summary>
+    public void SilenceHonk()
+    {
+        if (truck == null)
+        {
+            return;
+        }
+
+        CarEngineAudio audio = truck.GetComponent<CarEngineAudio>();
+        if (audio != null)
+        {
+            audio.SilenceHonk();
+        }
+    }
+
+    /// <summary>
     /// Точка на борту стоящей машины, обращённая к колонке pump: туда вставляется пистолет.
     /// false — машина не на месте или стоит у другой колонки (шланг тянуть некуда).
     /// </summary>

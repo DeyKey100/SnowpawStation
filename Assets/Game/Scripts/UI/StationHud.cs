@@ -78,6 +78,9 @@ public sealed class StationHud : MonoBehaviour
     // из отложенного сохранения — иначе HUD пуст до выхода на улицу.
     private SaveData snapshot;
 
+    /// <summary>Снимок, который уже показан: новый подхватываем без перезагрузки сцены.</summary>
+    private SaveData shownSnapshot;
+
     private bool HasSnapshot => dayLoopManager == null && snapshot != null;
 
     private int CurrentDay => dayLoopManager != null
@@ -91,6 +94,7 @@ public sealed class StationHud : MonoBehaviour
     private void RefreshFromSnapshot()
     {
         snapshot = dayLoopManager == null ? SaveService.Pending : null;
+        shownSnapshot = snapshot;
         if (snapshot == null)
         {
             return;
@@ -245,6 +249,24 @@ public sealed class StationHud : MonoBehaviour
         if (heatSystem != null)
         {
             heatSystem.HeatChanged -= HandleHeatChanged;
+        }
+    }
+
+    /// <summary>
+    /// В комнате менеджера дня нет: снимок из меню накатывается на кадр позже, чем HUD
+    /// успевает прочитать его на загрузке сцены. Подхватываем прогресс, как только он появился,
+    /// чтобы задачи и тепло были видны сразу после «Продолжить», а не на улице.
+    /// </summary>
+    private void Update()
+    {
+        if (dayLoopManager != null)
+        {
+            return;
+        }
+
+        if (SaveService.Pending != null && SaveService.Pending != shownSnapshot)
+        {
+            RefreshValues();
         }
     }
 

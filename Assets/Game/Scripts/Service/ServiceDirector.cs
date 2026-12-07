@@ -473,6 +473,10 @@ public sealed class ServiceDirector : MonoBehaviour
             return;
         }
 
+        // Дистанцию подхода считаем от колонки заказа, а не от борта машины:
+        // колонка — та точка, куда игрок идёт, и радиус от неё не зависит от длины кузова.
+        Transform pump = FindPump(order.pumpIndex);
+
         VisitorCarGreeting.Attach(car, delegate
         {
             // Пока игрок шёл, заказ мог закончиться (смена, сброс) — тогда молчим.
@@ -485,7 +489,7 @@ public sealed class ServiceDirector : MonoBehaviour
             // в магазин посреди того же заказа уже не здоровался заново.
             greetingShownFor = order.id;
             ShowGreeting(order);
-        });
+        }, pump);
     }
 
     private void ShowGreeting(Order order)
@@ -493,6 +497,13 @@ public sealed class ServiceDirector : MonoBehaviour
         if (dialogue == null || order == null)
         {
             return;
+        }
+
+        // С гостем поговорили — машина больше не сигналит. Раньше она продолжала
+        // гудеть после диалога (особенно у сюжетных гостей, которые стоят долго).
+        if (truckArrival != null)
+        {
+            truckArrival.SilenceHonk();
         }
 
         switch (order.id)

@@ -24,10 +24,17 @@ public sealed class MainMenuBook : MonoBehaviour
     private const float FlipDuration = 2f;
 
     /// <summary>
-    /// Пауза между кликом по пункту «Начать игру» / «Продолжить» и подменой
-    /// дневника: страница не должна исчезать в тот же кадр, что и нажатие.
+    /// Пауза между кликом по пункту «Начать игру» / «Продолжить» и началом затемнения:
+    /// страница не должна исчезать в тот же кадр, что и нажатие, но и держать игрока
+    /// перед пустым экраном нельзя.
     /// </summary>
-    private const float ChoiceDelay = 4f;
+    private const float ChoiceDelay = 1.2f;
+
+    /// <summary>
+    /// Затемнение после выбора: страница остаётся на экране, пока кадр уходит в чёрное,
+    /// и только потом дневник меняется на обычный, а сцена — под занавесом.
+    /// </summary>
+    private const float ChoiceFadeDuration = 0.9f;
 
     [SerializeField] private Animator animator;
     [SerializeField] private Transform leaf;
@@ -483,6 +490,10 @@ public sealed class MainMenuBook : MonoBehaviour
     private IEnumerator FinishChoice(Action next)
     {
         yield return new WaitForSecondsRealtime(ChoiceDelay);
+
+        // Кадр уходит в чёрное ещё на открытой странице: подмена модели меню,
+        // возврат HUD и смена сцены проходят уже под занавесом.
+        yield return SceneLoadingScreen.Cover(ChoiceFadeDuration);
 
         choosing = false;
         Close();

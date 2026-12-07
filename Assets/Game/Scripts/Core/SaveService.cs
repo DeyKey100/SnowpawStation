@@ -134,11 +134,27 @@ public static class SaveService
     /// </summary>
     private static SaveData pendingRestore;
 
+    /// <summary>Тепло уже перенесено на живую систему (в комнате оно есть, а менеджера дня — нет).</summary>
+    private static bool heatRestored;
+
     /// <summary>
     /// Сохранение, которое ещё некуда накатить (сейчас игрок в комнате без GameSystems).
     /// HUD берёт из него день, фазу, задачи и тепло, чтобы не показывать пустоту до улицы.
     /// </summary>
     public static SaveData Pending => pendingRestore;
+
+    /// <summary>
+    /// В комнате тепло уже живёт (печь в комнате не нужна, но таймер потерь идёт),
+    /// поэтому его текущее значение подкладываем в отложенный снимок — иначе на улице
+    /// прогресс откатился бы к значению на момент выбора «Продолжить».
+    /// </summary>
+    public static void SyncPendingHeat(float heat)
+    {
+        if (pendingRestore != null)
+        {
+            pendingRestore.heat = heat;
+        }
+    }
 
 
     /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
@@ -146,17 +162,33 @@ public static class SaveService
     private static void ResetPending()
     {
         pendingRestore = null;
+        heatRestored = false;
     }
 
     public static void TryCompleteRestore()
     {
-        if (pendingRestore == null || DayLoopManager.Instance == null)
+        if (pendingRestore == null)
+        {
+            return;
+        }
+
+        // Тепло накатываем сразу, как только появилась живая система: в комнате менеджера
+        // дня нет, но тепло там своё (комната тёплая) — иначе HUD и печь разъезжаются.
+        if (!heatRestored && StationHeatSystem.Active != null)
+        {
+            heatRestored = true;
+            StationHeatSystem.Active.ResetHeat(pendingRestore.heat);
+        }
+
+        if (DayLoopManager.Instance == null)
         {
             return;
         }
 
         SaveData data = pendingRestore;
         pendingRestore = null;
+        heatRestored = false;
+
 
         DayLoopManager.Instance.ApplyFrom(data);
         GameState.ApplyFrom(data);
