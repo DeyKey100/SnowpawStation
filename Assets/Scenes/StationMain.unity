@@ -52998,8 +52998,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 3.3266606, y: 2.320844, z: 4.13937}
-  m_Center: {x: -0.34700337, y: 0.20837688, z: -1.7362103}
+  m_Size: {x: 2.00847, y: 1.9535499, z: 3.7749434}
+  m_Center: {x: -0.6494566, y: 0.024726821, z: -1.9184237}
 --- !u!64 &882455354
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -110154,7 +110154,7 @@ Transform:
   m_GameObject: {fileID: 1785965519}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -10, y: 0.75, z: 0}
+  m_LocalPosition: {x: -9.793, y: 0.75, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -130350,7 +130350,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stepDistance: 0.48
   lifetime: 3
-  footOffset: 0.11
+  footOffset: 0.145
   tint: {r: 0.32, g: 0.4, b: 0.48, a: 0.6}
 --- !u!4 &2487761743079760343 stripped
 Transform:

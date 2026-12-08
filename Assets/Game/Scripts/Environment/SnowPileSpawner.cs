@@ -8,10 +8,11 @@ using UnityEngine.SceneManagement;
 /// очищенные слоты при посещении магазина. Сугробы создаёт из префаба
 /// Resources/Prefabs/SnowPile, точки берёт из расставленных в сцене SnowSpawnPoint.
 /// Сугробов ровно столько, сколько требуют
-/// утренние задачи дня; точки каждый день выбираются случайно и к конкретным местам
+/// утренние задачи дня; со второго дня точки выбираются случайно и к конкретным местам
 /// (дверь, колонка) не привязаны; в пределах дня выбранные места не меняются, в том числе
-/// после возврата из магазина. Спавнер создаётся на StoryDirector через Day1WorldBootstrap
-/// и не размещается в сцене.
+/// после возврата из магазина. В первый день первый сугроб всегда появляется на
+/// SnowPoint_00 (с координатами этой точки), чтобы вход был завален предсказуемо.
+/// Спавнер создаётся на StoryDirector через Day1WorldBootstrap и не размещается в сцене.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class SnowPileSpawner : MonoBehaviour
@@ -22,6 +23,10 @@ public sealed class SnowPileSpawner : MonoBehaviour
     private const string StationSceneName = "StationMain";
     private const string PilePrefabPath = "Prefabs/SnowPile"; // Assets/Game/Resources/Prefabs/SnowPile.prefab
     private const int MaxPileCount = 6;
+
+    // В первый день первый сугроб ставим на заранее выбранную точку, а не случайную.
+    private const int FirstDay = 1;
+    private const string FirstDayPointName = "SnowPoint_00";
 
     private readonly List<GameObject> sceneRoots = new List<GameObject>();
     private readonly List<SnowPileInteractable> pool = new List<SnowPileInteractable>(MaxPileCount);
@@ -300,6 +305,11 @@ public sealed class SnowPileSpawner : MonoBehaviour
         // слоты возвращаются на уже выбранные точки.
         dayOrder = BuildDayOrder(daySeed);
 
+        // В первый день первый сугроб должен стоять строго на SnowPoint_00.
+        int firstDayPointIndex = manager.CurrentDay == FirstDay
+            ? FindPointIndex(FirstDayPointName)
+            : -1;
+
         for (int slot = 0; slot < pileCount; slot++)
         {
             if (clearedSlots[slot] || skippedTasks.Contains(requiredTasks[slot]))
@@ -316,6 +326,13 @@ public sealed class SnowPileSpawner : MonoBehaviour
                 {
                     continue;
                 }
+            }
+            else if (slot == 0 && firstDayPointIndex >= 0 &&
+                     !IsPointOccupied(firstDayPointIndex) &&
+                     TryPlaceAt(firstDayPointIndex, out position))
+            {
+                // Первый день: вход всегда заваливает SnowPoint_00.
+                pointIndex = firstDayPointIndex;
             }
             else
             {
@@ -355,6 +372,20 @@ public sealed class SnowPileSpawner : MonoBehaviour
             order[j] = swap;
         }
         return order;
+    }
+
+    /// <summary>Индекс точки по имени объекта (например, SnowPoint_00); -1, если её нет.</summary>
+    private int FindPointIndex(string pointName)
+    {
+        for (int i = 0; i < spawnPoints.Count; i++)
+        {
+            SnowSpawnPoint point = spawnPoints[i];
+            if (point != null && point.name == pointName)
+            {
+                return i;
+            }
+        }
+        return -1;
     }
 
     /// <summary>Первая незанятая точка в случайном порядке дня.</summary>
