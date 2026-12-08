@@ -321,9 +321,10 @@ public sealed class StationHud : MonoBehaviour
             return;
         }
 
-        // HUD переживает смену сцен: пока идёт загрузка или открыта страница блокнота,
-        // поверх ничего не рисуем.
-        if (SceneLoadingScreen.IsCoveringScreen || MainMenuUI.IsOpen || IntroCutscene.IsPlaying)
+        // HUD переживает смену сцен: пока идёт загрузка, открыта страница блокнота
+        // или идёт заставка сна, поверх ничего не рисуем.
+        if (SceneLoadingScreen.IsCoveringScreen || MainMenuUI.IsOpen || IntroCutscene.IsPlaying
+            || BedInteractable.IsSleeping)
         {
             return;
         }
