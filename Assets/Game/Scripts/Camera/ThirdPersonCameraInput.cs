@@ -233,10 +233,11 @@ public sealed class ThirdPersonCameraInput : MonoBehaviour, FirstPersonControlle
 
         ReturnDialogueOffset();
 
-        if (PlayerControlLock.IsLocked || !CanReadLook())
+        bool cameraLocked = PlayerControlLock.IsLocked || IsOverriddenByAnotherCamera();
+        if (cameraLocked || !CanReadLook())
         {
             CancelLookSmoothing();
-            bool recenterAllowed = IsMoving() && !PlayerControlLock.IsLocked;
+            bool recenterAllowed = IsMoving() && !cameraLocked;
             orbit.HorizontalAxis.Recentering.Enabled = recenterAllowed;
             orbit.VerticalAxis.Recentering.Enabled = recenterAllowed;
             skipNextInput = true;
@@ -513,6 +514,18 @@ public sealed class ThirdPersonCameraInput : MonoBehaviour, FirstPersonControlle
     {
         return hasFocus && !PauseMenu.IsPaused && !SceneLoadingScreen.IsLoading && !AdminPanel.IsOpen &&
                Cursor.lockState == CursorLockMode.Locked;
+    }
+
+    private bool IsOverriddenByAnotherCamera()
+    {
+        if (vcam == null)
+        {
+            return false;
+        }
+
+        CinemachineBrain brain = CinemachineCore.FindPotentialTargetBrain(vcam);
+        return brain != null && brain.ActiveVirtualCamera != null &&
+               !ReferenceEquals(brain.ActiveVirtualCamera, vcam);
     }
 
     private Vector2 ReadLookDelta()

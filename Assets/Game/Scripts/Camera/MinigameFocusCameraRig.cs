@@ -2,25 +2,34 @@ using Unity.Cinemachine;
 using UnityEngine;
 
 /// <summary>
-/// Управляет виртуальной камерой мини-игры уборки снега:
-/// берёт текущую позицию камеры и нацеливает её на сугроб с минимумом лишних движений.
-/// Если на линии «камера — сугроб» стоит игрок, сдвигает камеру в ближайшую свободную сторону
+/// Управляет временной виртуальной камерой мини-игры:
+/// берёт текущую позицию камеры и нацеливает её на объект с минимумом лишних движений.
+/// Если на линии «камера — цель» стоит игрок, сдвигает камеру в ближайшую свободную сторону
 /// (влево или вправо) с проверкой стен/моделей по пути камеры и на линии обзора.
 /// </summary>
-public sealed class SnowClearingCameraRig
+public sealed class MinigameFocusCameraRig
 {
     private const int InactivePriority = -10;
+    private const string DefaultCameraName = "MinigameFocusCamera (runtime)";
 
+    private readonly string cameraObjectName;
     private readonly RaycastHit[] obstacleHits = new RaycastHit[8];
     private GameObject cameraObject;
     private CinemachineCamera virtualCamera;
     private bool active;
 
+    public MinigameFocusCameraRig(string cameraObjectName = DefaultCameraName)
+    {
+        this.cameraObjectName = string.IsNullOrWhiteSpace(cameraObjectName)
+            ? DefaultCameraName
+            : cameraObjectName;
+    }
+
     public void BeginFocus(
         Bounds targetBounds,
-        Transform viewerTransform,
-        Transform pileTransform,
-        SnowClearingCameraSettings settings)
+        Transform targetTransform,
+        MinigameFocusCameraSettings settings,
+        Transform viewerTransform = null)
     {
         if (settings == null)
         {
@@ -28,8 +37,9 @@ public sealed class SnowClearingCameraRig
         }
 
         EnsureCamera();
+        Transform resolvedViewer = ResolveViewerTransform(viewerTransform);
         Vector3 lookTarget = targetBounds.center + Vector3.up * settings.lookAtYOffset;
-        Vector3 cameraPosition = ComputeCameraPosition(lookTarget, viewerTransform, pileTransform, settings);
+        Vector3 cameraPosition = ComputeCameraPosition(lookTarget, resolvedViewer, targetTransform, settings);
         Vector3 viewDirection = lookTarget - cameraPosition;
         Quaternion rotation = viewDirection.sqrMagnitude > 0.0001f
             ? Quaternion.LookRotation(viewDirection.normalized, Vector3.up)
@@ -62,10 +72,102 @@ public sealed class SnowClearingCameraRig
         active = false;
         if (cameraObject != null)
         {
-            Object.Destroy(cameraObject);
+            if (Application.isPlaying)
+            {
+                Object.Destroy(cameraObject);
+            }
+            else
+            {
+                Object.DestroyImmediate(cameraObject);
+            }
+
             cameraObject = null;
             virtualCamera = null;
         }
+    }
+
+    /// <summary>
+    /// Вычисляет мировые габариты объекта для наведения камеры: явный якорь → основной рендерер →
+    /// объединённые рендереры детей → коллайдеры → позиция корня.
+    /// </summary>
+    public static Bounds ResolveTargetBounds(
+        Transform root,
+        Renderer primaryRenderer = null,
+        Transform focusAnchor = null)
+    {
+        if (focusAnchor != null)
+        {
+            return new Bounds(focusAnchor.position, Vector3.zero);
+        }
+
+        if (primaryRenderer != null)
+        {
+            return primaryRenderer.bounds;
+        }
+
+        if (root == null)
+        {
+            return default;
+        }
+
+        Bounds bounds = default;
+        bool hasBounds = false;
+
+        Renderer[] renderers = root.GetComponentsInChildren<Renderer>(false);
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            Renderer renderer = renderers[i];
+            if (renderer != null && renderer.enabled)
+            {
+                EncapsulateValidBounds(ref bounds, ref hasBounds, renderer.bounds);
+            }
+        }
+
+        if (hasBounds)
+        {
+            return bounds;
+        }
+
+        Collider[] colliders = root.GetComponentsInChildren<Collider>(false);
+        for (int i = 0; i < colliders.Length; i++)
+        {
+            Collider collider = colliders[i];
+            if (collider != null && collider.enabled && !collider.isTrigger)
+            {
+                EncapsulateValidBounds(ref bounds, ref hasBounds, collider.bounds);
+            }
+        }
+
+        return hasBounds ? bounds : new Bounds(root.position, Vector3.one * 0.5f);
+    }
+
+    private static void EncapsulateValidBounds(ref Bounds combined, ref bool hasBounds, Bounds next)
+    {
+        if (next.size.sqrMagnitude <= 1e-6f)
+        {
+            return;
+        }
+
+        if (hasBounds)
+        {
+            combined.Encapsulate(next);
+        }
+        else
+        {
+            combined = next;
+            hasBounds = true;
+        }
+    }
+
+    private static Transform ResolveViewerTransform(Transform viewerTransform)
+    {
+        if (viewerTransform != null)
+        {
+            return viewerTransform;
+        }
+
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        return player != null ? player.transform : null;
     }
 
     private void EnsureCamera()
@@ -75,11 +177,14 @@ public sealed class SnowClearingCameraRig
             return;
         }
 
-        cameraObject = new GameObject("SnowClearingCamera (runtime)")
+        cameraObject = new GameObject(cameraObjectName)
         {
             hideFlags = HideFlags.DontSave
         };
-        Object.DontDestroyOnLoad(cameraObject);
+        if (Application.isPlaying)
+        {
+            Object.DontDestroyOnLoad(cameraObject);
+        }
         virtualCamera = cameraObject.AddComponent<CinemachineCamera>();
         virtualCamera.Priority = InactivePriority;
     }
@@ -101,8 +206,8 @@ public sealed class SnowClearingCameraRig
     private Vector3 ComputeCameraPosition(
         Vector3 lookTarget,
         Transform viewerTransform,
-        Transform pileTransform,
-        SnowClearingCameraSettings settings)
+        Transform targetTransform,
+        MinigameFocusCameraSettings settings)
     {
         Camera main = Camera.main;
         Vector3 currentPos = main != null
@@ -162,7 +267,7 @@ public sealed class SnowClearingCameraRig
             preferredCandidate,
             settings.obstacleRadius,
             viewerTransform,
-            pileTransform,
+            targetTransform,
             out Vector3 preferredSafePos);
 
         if (preferredScore >= 0.999f)
@@ -177,7 +282,7 @@ public sealed class SnowClearingCameraRig
             alternateCandidate,
             settings.obstacleRadius,
             viewerTransform,
-            pileTransform,
+            targetTransform,
             out Vector3 alternateSafePos);
 
         if (alternateScore >= 0.999f)
@@ -194,11 +299,11 @@ public sealed class SnowClearingCameraRig
         Vector3 candidate,
         float radius,
         Transform viewerTransform,
-        Transform pileTransform,
+        Transform targetTransform,
         out Vector3 safePosition)
     {
-        float pathClearance = MeasureClearance(camStart, candidate, radius, viewerTransform, pileTransform, out Vector3 clampedPath);
-        float sightClearance = MeasureClearance(sightOrigin, candidate, radius, viewerTransform, pileTransform, out Vector3 clampedSight);
+        float pathClearance = MeasureClearance(camStart, candidate, radius, viewerTransform, targetTransform, out Vector3 clampedPath);
+        float sightClearance = MeasureClearance(sightOrigin, candidate, radius, viewerTransform, targetTransform, out Vector3 clampedSight);
 
         if (pathClearance >= 0.999f && sightClearance >= 0.999f)
         {
@@ -221,7 +326,7 @@ public sealed class SnowClearingCameraRig
         Vector3 destination,
         float radius,
         Transform viewerTransform,
-        Transform pileTransform,
+        Transform targetTransform,
         out Vector3 clampedPosition)
     {
         Vector3 delta = destination - origin;
@@ -246,7 +351,7 @@ public sealed class SnowClearingCameraRig
         for (int i = 0; i < hitCount; i++)
         {
             Collider col = obstacleHits[i].collider;
-            if (col == null || IsIgnoredCollider(col, viewerTransform, pileTransform))
+            if (col == null || IsIgnoredCollider(col, viewerTransform, targetTransform))
             {
                 continue;
             }
@@ -268,10 +373,10 @@ public sealed class SnowClearingCameraRig
         return safeDistance / distance;
     }
 
-    private static bool IsIgnoredCollider(Collider collider, Transform viewerTransform, Transform pileTransform)
+    private static bool IsIgnoredCollider(Collider collider, Transform viewerTransform, Transform targetTransform)
     {
         Transform t = collider.transform;
-        if (pileTransform != null && (t == pileTransform || t.IsChildOf(pileTransform)))
+        if (targetTransform != null && (t == targetTransform || t.IsChildOf(targetTransform)))
         {
             return true;
         }
