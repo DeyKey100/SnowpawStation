@@ -9,14 +9,18 @@ public sealed class WoodPileInteractable : MonoBehaviour, IInteractable, IIntera
 {
     [Header("References")]
     [SerializeField] private FirewoodStorage storage;
+    [SerializeField, Tooltip("Необязательная точка фокуса камеры (например, на колоду). Если пусто — центр вычисляется по модели.")]
+    private Transform focusPoint = null;
 
     [Header("Minigame")]
     [SerializeField] private WoodChoppingGameplaySettings choppingSettings = new WoodChoppingGameplaySettings();
+    [SerializeField] private MinigameFocusCameraSettings cameraSettings = new MinigameFocusCameraSettings();
 
     private WoodPileChoppingEffects choppingEffects;
     private bool minigameActive;
 
     private WoodChoppingGameplaySettings Settings => choppingSettings ??= new WoodChoppingGameplaySettings();
+    private MinigameFocusCameraSettings CameraSettings => cameraSettings ??= new MinigameFocusCameraSettings();
 
     private FirewoodStorage Storage
     {
@@ -97,10 +101,15 @@ public sealed class WoodPileInteractable : MonoBehaviour, IInteractable, IIntera
             return;
         }
 
-        if (WoodChoppingMinigame.Begin(this, Settings))
+        if (WoodChoppingMinigame.Begin(this, Settings, CameraSettings))
         {
             minigameActive = true;
         }
+    }
+
+    public Bounds GetFocusBounds()
+    {
+        return MinigameFocusCameraRig.ResolveTargetBounds(transform, focusAnchor: focusPoint);
     }
 
     public void NotifyChopMiss()

@@ -5,8 +5,8 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Координатор мини-игры колки дров: управляет жизненным циклом сессии,
-/// блокировками (InteractionLock / PlayerControlLock), вводом и связывает
-/// WoodChoppingMinigameLogic, WoodChoppingOverlayView и WoodPileInteractable.
+/// блокировками (InteractionLock / PlayerControlLock), камерой (MinigameFocusCameraRig),
+/// вводом и связывает WoodChoppingMinigameLogic, WoodChoppingOverlayView и WoodPileInteractable.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class WoodChoppingMinigame : MonoBehaviour
@@ -18,6 +18,7 @@ public sealed class WoodChoppingMinigame : MonoBehaviour
     private WoodChoppingGameplaySettings settings;
     private WoodChoppingMinigameLogic logic;
     private WoodChoppingOverlayView overlayView;
+    private MinigameFocusCameraRig cameraRig;
 
     private WoodPileInteractable activePile;
     private DayLoopManager boundDayManager;
@@ -34,14 +35,17 @@ public sealed class WoodChoppingMinigame : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => instance = null;
 
-    public static bool Begin(WoodPileInteractable pile, WoodChoppingGameplaySettings settings)
+    public static bool Begin(
+        WoodPileInteractable pile,
+        WoodChoppingGameplaySettings settings,
+        MinigameFocusCameraSettings cameraSettings = null)
     {
         if (pile == null || !pile.isActiveAndEnabled)
         {
             return false;
         }
 
-        return EnsureInstance().StartSession(pile, settings);
+        return EnsureInstance().StartSession(pile, settings, cameraSettings);
     }
 
     public static void CancelActive(WoodPileInteractable owner = null)
@@ -94,6 +98,7 @@ public sealed class WoodChoppingMinigame : MonoBehaviour
         }
 
         overlayView = new WoodChoppingOverlayView();
+        cameraRig = new MinigameFocusCameraRig("WoodChoppingCamera (runtime)");
     }
 
     private void OnDisable()
@@ -112,13 +117,19 @@ public sealed class WoodChoppingMinigame : MonoBehaviour
         }
 
         overlayView = null;
+        cameraRig?.Dispose();
+        cameraRig = null;
+
         if (instance == this)
         {
             instance = null;
         }
     }
 
-    private bool StartSession(WoodPileInteractable pile, WoodChoppingGameplaySettings sessionSettings)
+    private bool StartSession(
+        WoodPileInteractable pile,
+        WoodChoppingGameplaySettings sessionSettings,
+        MinigameFocusCameraSettings cameraSettings)
     {
         if (active || pile == null || !pile.CanInteractNow ||
             PauseMenu.IsPaused || AdminPanel.IsOpen || SceneLoadingScreen.IsLoading ||
@@ -130,14 +141,20 @@ public sealed class WoodChoppingMinigame : MonoBehaviour
         settings = sessionSettings ?? new WoodChoppingGameplaySettings();
         logic = new WoodChoppingMinigameLogic(settings);
         overlayView ??= new WoodChoppingOverlayView();
+        cameraRig ??= new MinigameFocusCameraRig("WoodChoppingCamera (runtime)");
 
         activePile = pile;
         active = true;
         rewardGranted = false;
 
         InteractionLock.Add(LockId);
-        PlayerControlLock.Add(LockId);
+        PlayerControlLock.AddMoveOnly(LockId);
         SubscribeDayManager();
+
+        cameraRig.BeginFocus(
+            pile.GetFocusBounds(),
+            pile.transform,
+            cameraSettings ?? new MinigameFocusCameraSettings());
         return true;
     }
 
@@ -152,8 +169,9 @@ public sealed class WoodChoppingMinigame : MonoBehaviour
         closedFrame = Time.frameCount;
 
         UnsubscribeDayManager();
+        cameraRig?.EndFocus();
         InteractionLock.Remove(LockId);
-        PlayerControlLock.Remove(LockId);
+        PlayerControlLock.RemoveMoveOnly(LockId);
 
         WoodPileInteractable pile = activePile;
         activePile = null;
