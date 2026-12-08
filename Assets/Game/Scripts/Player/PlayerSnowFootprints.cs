@@ -2,14 +2,14 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
-/// <summary>Pairs of small sole marks spaced by distance on StationMain snow.</summary>
+/// <summary>Pairs of cat paw marks spaced by distance on StationMain snow.</summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(CharacterController))]
 public sealed class PlayerSnowFootprints : MonoBehaviour
 {
     [SerializeField, Min(0.1f)] private float stepDistance = 0.48f;
     [SerializeField, Min(0.1f)] private float lifetime = 3f;
-    [SerializeField, Min(0f)] private float footOffset = 0.11f;
+    [SerializeField, Min(0f)] private float footOffset = 0.145f;
     [SerializeField] private Color tint = new Color(0.32f, 0.40f, 0.48f, 0.6f);
     private const int PairCapacity = 32;
     private static readonly int ColorId = Shader.PropertyToID("_Color");
@@ -36,17 +36,17 @@ public sealed class PlayerSnowFootprints : MonoBehaviour
             enabled = false;
             return;
         }
-        material = new Material(shader) { name = "Snow Sole Marks" };
+        material = new Material(shader) { name = "Snow Cat Paw Marks" };
         material.SetColor(ColorId, tint);
         mesh = SnowFootprintMesh.Create();
-        markVertices = mesh.vertices;
+        markVertices = SnowFootprintMesh.CreateBoundaryPoints();
         properties = new MaterialPropertyBlock();
         root = new GameObject("Player Snow Footprints");
         SceneManager.MoveGameObjectToScene(root, gameObject.scene);
         // Fixed pool: no Instantiate/Destroy or new materials on each step.
         for (int i = 0; i < marks.Length; i++)
         {
-            var mark = new GameObject("Sole Mark");
+            var mark = new GameObject("Cat Paw Mark");
             mark.transform.SetParent(root.transform, false);
             mark.AddComponent<MeshFilter>().sharedMesh = mesh;
             MeshRenderer renderer = mark.AddComponent<MeshRenderer>();
@@ -116,8 +116,8 @@ public sealed class PlayerSnowFootprints : MonoBehaviour
     {
         center.y += controller.bounds.min.y - transform.position.y;
         Vector3 offset = Vector3.Cross(Vector3.up, direction) * footOffset;
-        if (!TryGetMarkPose(center - offset, direction, -5f, out Pose leftPose) ||
-            !TryGetMarkPose(center + offset, direction, 5f, out Pose rightPose)) return;
+        if (!TryGetMarkPose(center - offset, direction, -6f, out Pose leftPose) ||
+            !TryGetMarkPose(center + offset, direction, 6f, out Pose rightPose)) return;
 
         // Both feet share a slot so they appear and expire together.
         for (int i = 0; i < PairCapacity; i++)
