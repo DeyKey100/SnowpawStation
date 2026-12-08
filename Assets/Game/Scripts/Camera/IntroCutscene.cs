@@ -80,6 +80,15 @@ public sealed class IntroCutscene : MonoBehaviour
     [SerializeField, Min(0.01f)] private float letterboxFade = 0.8f;
     [SerializeField] private bool allowSkip = true;
 
+    [Header("Название игры")]
+    [SerializeField] private bool showTitle = true;
+    [SerializeField] private string titleText = "Snowpaw Station";
+    [SerializeField, Min(0f)] private float titleDelay = 1.7f;
+    [SerializeField, Min(0.1f)] private float titleFadeIn = 2.5f;
+    [SerializeField, Min(0f)] private float titleHold = 3.0f;
+    [SerializeField, Min(0.1f)] private float titleFadeOut = 2.5f;
+    [SerializeField, Range(0.16f, 0.72f)] private float titleVerticalPosition = 0.28f;
+
     [Header("Отладка")]
     [Tooltip("Только в редакторе: играть катсцену, если Play Mode запущен прямо в этой сцене (без меню).")]
     [SerializeField] private bool previewWhenStartedHere;
@@ -102,6 +111,10 @@ public sealed class IntroCutscene : MonoBehaviour
     private bool skipRequested;
     private float barsTarget;
     private float bars;
+    private readonly IntroTitleOverlay titleOverlay = new IntroTitleOverlay();
+    private float titleElapsed;
+    private float titleEnvelope;
+    private bool titleActive;
 
     private void Start()
     {
@@ -121,6 +134,10 @@ public sealed class IntroCutscene : MonoBehaviour
         if (IsPlaying)
         {
             Cleanup();
+        }
+        else
+        {
+            titleOverlay.Dispose();
         }
     }
 
@@ -154,6 +171,10 @@ public sealed class IntroCutscene : MonoBehaviour
             InteractionLock.Add(LockId);
             yield return null;
         }
+
+        titleElapsed = 0f;
+        titleEnvelope = 1f;
+        titleActive = showTitle && !string.IsNullOrEmpty(titleText);
 
         // Вход в пролёт — «Cut» (выставлен в SetupCamera); плавное смешивание
         // включается только на выходе, в HandOff.
@@ -330,6 +351,9 @@ public sealed class IntroCutscene : MonoBehaviour
         directCamera = null;
         directUnityCamera = null;
         barsTarget = 0f;
+        titleActive = false;
+        titleEnvelope = 0f;
+        titleOverlay.Dispose();
         IsPlaying = false;
     }
 
@@ -359,17 +383,41 @@ public sealed class IntroCutscene : MonoBehaviour
     private void Update()
     {
         bars = Mathf.MoveTowards(bars, barsTarget, Time.unscaledDeltaTime / letterboxFade);
+
+        if (IsPlaying && titleActive)
+        {
+            titleElapsed += Time.deltaTime;
+            if (handedOff || skipRequested)
+            {
+                titleEnvelope = Mathf.MoveTowards(titleEnvelope, 0f, Time.deltaTime / 0.65f);
+            }
+        }
     }
 
     private void OnGUI()
     {
-        if (!letterbox || bars <= 0.001f)
+        bool drawBars = letterbox && bars > 0.001f;
+        bool drawTitle = titleActive && titleEnvelope > 0.001f && !SceneLoadingScreen.IsCoveringScreen && !PauseMenu.IsPaused;
+        if (!drawBars && !drawTitle)
         {
             return;
         }
 
-        // Глубже остальных IMGUI-слоёв: загрузочный экран и пауза ложатся поверх полос.
+        // Глубже остальных IMGUI-слоёв: загрузочный экран и пауза ложатся поверх полос и титров.
         GUI.depth = 10;
+
+        if (drawTitle)
+        {
+            IntroTitleOverlay.Sample sample = IntroTitleOverlay.Evaluate(
+                titleElapsed, titleDelay, titleFadeIn, titleHold, titleFadeOut);
+            float smoothedEnvelope = titleEnvelope * titleEnvelope * (3f - 2f * titleEnvelope);
+            titleOverlay.Draw(titleText, sample, smoothedEnvelope, titleVerticalPosition);
+        }
+
+        if (!drawBars)
+        {
+            return;
+        }
 
         float eased = bars * bars * (3f - 2f * bars);
         float height = Mathf.Round(Screen.height * letterboxHeight * eased);
