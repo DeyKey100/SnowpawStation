@@ -112,7 +112,7 @@ public sealed class PauseMenu : MonoBehaviour
         // него не должна открываться.
         if (MainMenuUI.IsOpen ||
             NotebookUI.BlocksPauseInput || AdminPanel.BlocksPauseInput || RadioMusicUI.BlocksPauseInput || FuelingMinigame.BlocksPauseInput ||
-            SnowClearingMinigame.BlocksPauseInput || !IsEscapePressed())
+            SnowClearingMinigame.BlocksPauseInput || WoodChoppingMinigame.BlocksPauseInput || !IsEscapePressed())
         {
             return;
         }

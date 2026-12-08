@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Координатор мини-игры уборки сугроба: управляет курсором, блокировками игрока,
-/// камерой (SnowClearingCameraRig), логикой (SnowClearingMinigameLogic) и UI (SnowClearingOverlayView).
+/// камерой (MinigameFocusCameraRig), логикой (SnowClearingMinigameLogic) и UI (SnowClearingOverlayView).
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class SnowClearingMinigame : MonoBehaviour
@@ -18,7 +18,7 @@ public sealed class SnowClearingMinigame : MonoBehaviour
     private SnowClearingGameplaySettings settings;
     private SnowClearingMinigameLogic logic;
     private SnowClearingOverlayView overlayView;
-    private SnowClearingCameraRig cameraRig;
+    private MinigameFocusCameraRig cameraRig;
 
     private SnowPileInteractable activePile;
     private DayLoopManager boundDayManager;
@@ -46,7 +46,7 @@ public sealed class SnowClearingMinigame : MonoBehaviour
     public static bool Begin(
         SnowPileInteractable pile,
         SnowClearingGameplaySettings settings,
-        SnowClearingCameraSettings cameraSettings)
+        MinigameFocusCameraSettings cameraSettings)
     {
         if (pile == null || !pile.isActiveAndEnabled)
         {
@@ -100,7 +100,7 @@ public sealed class SnowClearingMinigame : MonoBehaviour
         }
 
         overlayView = new SnowClearingOverlayView();
-        cameraRig = new SnowClearingCameraRig();
+        cameraRig = new MinigameFocusCameraRig("SnowClearingCamera (runtime)");
     }
 
     private void OnDisable()
@@ -132,7 +132,7 @@ public sealed class SnowClearingMinigame : MonoBehaviour
     private bool StartSession(
         SnowPileInteractable pile,
         SnowClearingGameplaySettings sessionSettings,
-        SnowClearingCameraSettings cameraSettings)
+        MinigameFocusCameraSettings cameraSettings)
     {
         if (active || PauseMenu.IsPaused || AdminPanel.IsOpen || SceneLoadingScreen.IsLoading ||
             DialogueManager.IsActive || InteractionLock.IsLocked || PlayerControlLock.IsLocked)
@@ -143,7 +143,7 @@ public sealed class SnowClearingMinigame : MonoBehaviour
         settings = sessionSettings ?? new SnowClearingGameplaySettings();
         logic = new SnowClearingMinigameLogic(settings);
         overlayView ??= new SnowClearingOverlayView();
-        cameraRig ??= new SnowClearingCameraRig();
+        cameraRig ??= new MinigameFocusCameraRig("SnowClearingCamera (runtime)");
 
         activePile = pile;
         active = true;
@@ -155,12 +155,10 @@ public sealed class SnowClearingMinigame : MonoBehaviour
         LockAndCenterCursor();
         SubscribeDayManager();
 
-        Transform viewerTransform = playerInputs != null ? playerInputs.transform : null;
         cameraRig.BeginFocus(
             pile.GetVisualBounds(),
-            viewerTransform,
             pile.transform,
-            cameraSettings ?? new SnowClearingCameraSettings());
+            cameraSettings ?? new MinigameFocusCameraSettings());
         return true;
     }
 

@@ -18,7 +18,7 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
 
     [Header("Minigame")]
     [SerializeField] private SnowClearingGameplaySettings clearingSettings = new SnowClearingGameplaySettings();
-    [SerializeField] private SnowClearingCameraSettings cameraSettings = new SnowClearingCameraSettings();
+    [SerializeField] private MinigameFocusCameraSettings cameraSettings = new MinigameFocusCameraSettings();
 
     private Transform visualTransform;
     private Vector3 initialLocalPosition;
@@ -43,7 +43,7 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
     private SnowPileClearingEffects clearingEffects;
 
     private SnowClearingGameplaySettings Settings => clearingSettings ??= new SnowClearingGameplaySettings();
-    private SnowClearingCameraSettings CameraSettings => cameraSettings ??= new SnowClearingCameraSettings();
+    private MinigameFocusCameraSettings CameraSettings => cameraSettings ??= new MinigameFocusCameraSettings();
 
     public bool IsClearedOrFinishing => cleared || finishingAfterShrink;
     public float RemainingFraction => Mathf.Clamp01(1f - clearedFraction);
@@ -170,12 +170,9 @@ public sealed class SnowPileInteractable : MonoBehaviour, IInteractable, IIntera
     public Bounds GetVisualBounds()
     {
         EnsureInitialized();
-        if (snowRenderer != null)
-        {
-            return snowRenderer.bounds;
-        }
-
-        return new Bounds(visualTransform != null ? visualTransform.position : transform.position, Vector3.one * 0.5f);
+        return MinigameFocusCameraRig.ResolveTargetBounds(
+            visualTransform != null ? visualTransform : transform,
+            snowRenderer);
     }
 
     public void ApplyThrow(float throwCharge, float throwPileProgress, Vector2 throwDirectionGui)
