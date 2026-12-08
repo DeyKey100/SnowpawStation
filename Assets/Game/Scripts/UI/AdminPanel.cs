@@ -62,7 +62,7 @@ public sealed class AdminPanel : MonoBehaviour
             Close();
         }
         else if (!PauseMenu.IsPaused && !SceneLoadingScreen.IsLoading &&
-                 !PlayerControlLock.IsHeldBy("chopping") && !FuelingMinigame.IsActive &&
+                 !WoodChoppingMinigame.IsActive && !FuelingMinigame.IsActive &&
                  !SnowClearingMinigame.IsActive)
         {
             // DayLoopManager живёт в уличной сцене и в интерьере, запущенном

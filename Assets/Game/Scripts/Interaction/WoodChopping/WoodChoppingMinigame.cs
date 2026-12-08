@@ -4,155 +4,161 @@ using UnityEngine.InputSystem;
 #endif
 
 /// <summary>
-/// Мини-игра колки: бегунок бегает, зелёная зона в центре. ЛКМ/Пробел в зоне = полено.
-/// Промах мягко возвращает бегунок в начало и подсказывает направление. На время игры вешается InteractionLock "chopping".
+/// Координатор мини-игры колки дров: управляет жизненным циклом сессии,
+/// блокировками (InteractionLock / PlayerControlLock), вводом и связывает
+/// WoodChoppingMinigameLogic, WoodChoppingOverlayView и WoodPileInteractable.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class WoodChoppingMinigame : MonoBehaviour
 {
-    /// <summary>Скорость бегунка на первом круге (доля полоски в секунду).</summary>
-    private const float BaseSpeed = 1.4f;
+    private const string LockId = "chopping";
 
-    /// <summary>Скорость растёт за промах, но не бесконечно: иначе шаг за кадр
-    /// становится больше полоски и она визуально «замирает» между крайними точками.</summary>
-    private const float SpeedPerMiss = 0.05f;
-    private const float MaxSpeed = 1.9f;
+    private static WoodChoppingMinigame instance;
 
-    /// <summary>Предел шага за кадр: при просадке fps бегунок не должен перескакивать полосу.</summary>
-    private const float MaxStepPerFrame = 0.12f;
+    private WoodChoppingGameplaySettings settings;
+    private WoodChoppingMinigameLogic logic;
+    private WoodChoppingOverlayView overlayView;
 
-    private const float SweetSpotMin = 0.4f;
-    private const float SweetSpotMax = 0.6f;
+    private WoodPileInteractable activePile;
+    private DayLoopManager boundDayManager;
 
-    private float marker;       // 0..1
-    private float direction = 1f;
-    private float speed = BaseSpeed;
-    private int misses;
-    private float feedbackTimer;
-    private float graceTimer;
-    private float resultTimer;
-    private string feedbackText = "";
     private bool active;
-    private bool success;
-    private Transform cachedTransform;
-    private AudioManager audioManager;
+    private bool rewardGranted;
+    private int closedFrame = -1;
 
-    private static AudioClip chopClip;
-    private static AudioClip missClip;
+    public static bool IsActive => instance != null && instance.active;
+
+    /// <summary>Пока идёт мини-игра (или в кадр её закрытия по Esc), меню паузы не открывается.</summary>
+    public static bool BlocksPauseInput => IsActive || (instance != null && instance.closedFrame == Time.frameCount);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetAudio()
+    private static void ResetStatics() => instance = null;
+
+    public static bool Begin(WoodPileInteractable pile, WoodChoppingGameplaySettings settings)
     {
-        if (chopClip != null) { Object.Destroy(chopClip); }
-        if (missClip != null) { Object.Destroy(missClip); }
-        chopClip = null;
-        missClip = null;
+        if (pile == null || !pile.isActiveAndEnabled)
+        {
+            return false;
+        }
+
+        return EnsureInstance().StartSession(pile, settings);
     }
 
-    public bool IsActive => active;
-
-    private void Awake()
+    public static void CancelActive(WoodPileInteractable owner = null)
     {
-        cachedTransform = transform;
-        audioManager = AudioManager.EnsureInstance();
-    }
-
-    /// <summary>Запуск. onSuccess — полено добыто.</summary>
-    public void Begin(System.Action onSuccess)
-    {
-        if (active)
+        if (instance == null || !instance.active)
         {
             return;
         }
 
-        active = true;
-        success = false;
-        marker = 0f;
-        direction = 1f;
-        speed = BaseSpeed;
-        misses = 0;
-        graceTimer = 0f;
-        resultTimer = 0f;
-        feedbackTimer = 0f;
-        feedbackText = "";
-        InteractionLock.Add("chopping");
+        if (owner != null && instance.activePile != owner)
+        {
+            return;
+        }
 
-        // Пока идёт колка — персонаж и камера стоят: игрок рубит, а не ходит вокруг колоды.
-        PlayerControlLock.Add("chopping");
-        StartCoroutine(Run(onSuccess));
+        instance.CloseSession();
     }
 
-    private System.Collections.IEnumerator Run(System.Action onSuccess)
+    private static WoodChoppingMinigame EnsureInstance()
     {
-        while (active)
+        if (instance != null)
         {
-            yield return null;
+            return instance;
         }
 
-        InteractionLock.Remove("chopping");
-        PlayerControlLock.Remove("chopping");
-        if (success)
+        WoodChoppingMinigame found = FindFirstObjectByType<WoodChoppingMinigame>(FindObjectsInactive.Include);
+        if (found != null)
         {
-            onSuccess?.Invoke();
+            instance = found;
+            return found;
         }
 
-        while (resultTimer > 0f)
-        {
-            resultTimer = Mathf.Max(0f, resultTimer - Time.deltaTime);
-            yield return null;
-        }
+        GameObject go = new GameObject("WoodChoppingMinigame");
+        DontDestroyOnLoad(go);
+        instance = go.AddComponent<WoodChoppingMinigame>();
+        return instance;
     }
 
-    /// <summary>Колоду выгрузили/выключили посреди колки — иначе игрок остался бы замороженным.</summary>
+    private void Awake()
+    {
+        if (instance != null && instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        instance = this;
+        if (transform.parent == null)
+        {
+            DontDestroyOnLoad(gameObject);
+        }
+
+        overlayView = new WoodChoppingOverlayView();
+    }
+
     private void OnDisable()
     {
-        active = false;
-        InteractionLock.Remove("chopping");
-        PlayerControlLock.Remove("chopping");
-    }
-
-    private void PlayCue(bool hit)
-    {
-        if (audioManager == null) { audioManager = AudioManager.EnsureInstance(); }
-        if (audioManager == null) { return; }
-        AudioClip clip = hit ? GetChopClip() : GetMissClip();
-        if (clip == null) { return; }
-        float pitch = hit ? UnityEngine.Random.Range(0.96f, 1.04f) : UnityEngine.Random.Range(0.92f, 1.02f);
-        audioManager.PlaySfx(clip, cachedTransform != null ? cachedTransform.position : transform.position,
-            hit ? 0.72f : 0.38f, 1f, pitch, false, 1.2f, 10f);
-    }
-
-    private static AudioClip GetChopClip()
-    {
-        if (chopClip == null) { chopClip = CreateCue("WoodChop_Cozy", 0.24f, true); }
-        return chopClip;
-    }
-
-    private static AudioClip GetMissClip()
-    {
-        if (missClip == null) { missClip = CreateCue("WoodChop_Swish", 0.18f, false); }
-        return missClip;
-    }
-
-    private static AudioClip CreateCue(string name, float seconds, bool impact)
-    {
-        const int sampleRate = 22050;
-        int sampleCount = Mathf.CeilToInt(sampleRate * seconds);
-        float[] samples = new float[sampleCount];
-        System.Random random = new System.Random(name.GetHashCode());
-        for (int i = 0; i < sampleCount; i++)
+        if (active)
         {
-            float t = i / (float)sampleRate;
-            float envelope = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / seconds));
-            float noise = (float)(random.NextDouble() * 2.0 - 1.0);
-            float tone = Mathf.Sin(2f * Mathf.PI * (impact ? 155f : 500f) * t);
-            float body = impact ? tone * Mathf.Exp(-12f * t) : 0f;
-            samples[i] = Mathf.Clamp((noise * (impact ? 0.16f : 0.07f) + body * (impact ? 0.30f : 0.04f)) * envelope, -0.8f, 0.8f);
+            CloseSession();
         }
-        AudioClip clip = AudioClip.Create(name, sampleCount, 1, sampleRate, false);
-        clip.SetData(samples, 0);
-        clip.hideFlags = HideFlags.HideAndDontSave;
-        return clip;
+    }
+
+    private void OnDestroy()
+    {
+        if (active)
+        {
+            CloseSession();
+        }
+
+        overlayView = null;
+        if (instance == this)
+        {
+            instance = null;
+        }
+    }
+
+    private bool StartSession(WoodPileInteractable pile, WoodChoppingGameplaySettings sessionSettings)
+    {
+        if (active || pile == null || !pile.CanInteractNow ||
+            PauseMenu.IsPaused || AdminPanel.IsOpen || SceneLoadingScreen.IsLoading ||
+            DialogueManager.IsActive || InteractionLock.IsLocked || PlayerControlLock.IsLocked)
+        {
+            return false;
+        }
+
+        settings = sessionSettings ?? new WoodChoppingGameplaySettings();
+        logic = new WoodChoppingMinigameLogic(settings);
+        overlayView ??= new WoodChoppingOverlayView();
+
+        activePile = pile;
+        active = true;
+        rewardGranted = false;
+
+        InteractionLock.Add(LockId);
+        PlayerControlLock.Add(LockId);
+        SubscribeDayManager();
+        return true;
+    }
+
+    private void CloseSession()
+    {
+        if (!active)
+        {
+            return;
+        }
+
+        active = false;
+        closedFrame = Time.frameCount;
+
+        UnsubscribeDayManager();
+        InteractionLock.Remove(LockId);
+        PlayerControlLock.Remove(LockId);
+
+        WoodPileInteractable pile = activePile;
+        activePile = null;
+        logic = null;
+        pile?.NotifyMinigameClosed();
     }
 
     private void Update()
@@ -162,106 +168,82 @@ public sealed class WoodChoppingMinigame : MonoBehaviour
             return;
         }
 
-        feedbackTimer = Mathf.Max(0f, feedbackTimer - Time.deltaTime);
-        graceTimer = Mathf.Max(0f, graceTimer - Time.deltaTime);
-
-        // Скорость держится постоянной, пока игрок не промахнётся: иначе полоска
-        // разгоняется сама по себе и через полминуты перестаёт читаться.
-        float step = Mathf.Clamp(speed * Time.deltaTime, 0f, MaxStepPerFrame);
-        marker += direction * step;
-
-        if (marker >= 1f)
+        if (activePile == null || !activePile.isActiveAndEnabled ||
+            PauseMenu.IsPaused || AdminPanel.IsOpen || SceneLoadingScreen.IsLoading ||
+            DialogueManager.IsActive || !PlayerControlLock.IsHeldBy(LockId))
         {
-            marker = 1f;
-            direction = -1f;
-        }
-        else if (marker <= 0f)
-        {
-            marker = 0f;
-            direction = 1f;
+            CloseSession();
+            return;
         }
 
-        bool pressed;
-#if ENABLE_INPUT_SYSTEM
-        Mouse mouse = Mouse.current;
-        Keyboard keyboard = Keyboard.current;
-        pressed = (mouse != null && mouse.leftButton.wasPressedThisFrame) ||
-            (keyboard != null && keyboard.spaceKey.wasPressedThisFrame);
-#else
-        pressed = Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space);
-#endif
+        ReadInput(out bool strikePressed, out bool cancelPressed);
+        var input = new WoodChoppingMinigameLogic.InputFrame(Time.deltaTime, strikePressed, cancelPressed);
+        WoodChoppingMinigameLogic.StepResult result = logic.Step(in input);
 
-        if (pressed)
+        if (result.HitTriggered && !rewardGranted)
         {
-            // Чуть более широкая «уютная» зона после промаха не наказывает за один неловкий кадр.
-            float forgiveness = graceTimer > 0f ? 0.035f : 0f;
-            bool hit = marker >= SweetSpotMin - forgiveness && marker <= SweetSpotMax + forgiveness;
-            if (hit)
-            {
-                success = true;
-                feedbackText = marker >= 0.45f && marker <= 0.55f ? "Точно в сучок!" : "Хороший замах!";
-                feedbackTimer = 0.8f;
-                resultTimer = 0.35f;
-                PlayCue(true);
-                active = false;
-            }
-            else
-            {
-                bool wasLeft = marker < SweetSpotMin;
-                misses++;
-                speed = Mathf.Min(BaseSpeed + SpeedPerMiss * misses, MaxSpeed);
-                marker = 0f;
-                direction = 1f;
-                graceTimer = 0.18f;
-                feedbackText = wasLeft ? "Чуть правее…" : "Чуть левее…";
-                feedbackTimer = 0.7f;
-                PlayCue(false);
-            }
+            rewardGranted = true;
+            activePile.CompleteChop(result.ExactHit);
+        }
+        else if (result.MissTriggered)
+        {
+            activePile.NotifyChopMiss();
         }
 
-        // Выход из мини-игры — Q (Tab занят записной книжкой, Space теперь просто ничего не делает).
-        bool quit;
-#if ENABLE_INPUT_SYSTEM
-        Keyboard kb = Keyboard.current;
-        quit = kb != null && kb.qKey.wasPressedThisFrame;
-#else
-        quit = Input.GetKeyDown(KeyCode.Q);
-#endif
-        if (quit)
+        if (result.SessionFinished)
         {
-            active = false;
+            CloseSession();
         }
     }
 
     private void OnGUI()
     {
-        if (!active && resultTimer <= 0f)
+        if (!active || activePile == null || logic == null ||
+            PauseMenu.IsPaused || AdminPanel.IsOpen ||
+            SceneLoadingScreen.IsLoading || DialogueManager.IsActive)
         {
             return;
         }
 
-        float scale = UiTheme.Scale;
-        float w = Mathf.Min(Screen.width - 32f, 460f * scale);
-        float h = 30f * scale;
-        Rect panel = new Rect((Screen.width - w - 28f) * 0.5f, Screen.height * 0.5f - 56f * scale, w + 28f, 128f * scale);
-        UiTheme.Frame(panel, UiTheme.Night, UiTheme.Frost);
-        GUI.Label(new Rect(panel.x + 14f, panel.y + 10f, panel.width - 28f, 24f * scale),
-            "КОЛКА ДРОВ", UiTheme.Label(18f, UiTheme.Cream, FontStyle.Bold, TextAnchor.MiddleCenter));
+        overlayView?.Draw(logic, settings);
+    }
 
-        Rect bar = new Rect(panel.x + 14f, panel.y + 42f * scale, w, h);
-        UiTheme.Bar(bar, marker, UiTheme.Ember);
-        Rect sweet = new Rect(bar.x + bar.width * SweetSpotMin, bar.y, bar.width * (SweetSpotMax - SweetSpotMin), h);
-        UiTheme.Fill(sweet, new Color(0.32f, 0.75f, 0.42f, 0.55f));
-        Rect knob = new Rect(bar.x + bar.width * marker - 4f * scale, bar.y - 5f * scale, 8f * scale, h + 10f * scale);
-        UiTheme.Fill(knob, UiTheme.Cream);
+    private static void ReadInput(out bool strikePressed, out bool cancelPressed)
+    {
+#if ENABLE_INPUT_SYSTEM
+        Mouse mouse = Mouse.current;
+        Keyboard keyboard = Keyboard.current;
+        strikePressed = (mouse != null && mouse.leftButton.wasPressedThisFrame) ||
+            (keyboard != null && keyboard.spaceKey.wasPressedThisFrame);
+        cancelPressed = keyboard != null &&
+            (keyboard.qKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame);
+#else
+        strikePressed = Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space);
+        cancelPressed = Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.Escape);
+#endif
+    }
 
-        string hint = "ЛКМ или ПРОБЕЛ — замах   Q — выйти";
-        GUI.Label(new Rect(panel.x + 14f, panel.y + 78f * scale, w, 24f * scale), hint,
-            UiTheme.Label(15f, UiTheme.Muted, alignment: TextAnchor.MiddleCenter));
-        if (feedbackTimer > 0f && !string.IsNullOrEmpty(feedbackText))
+    private void SubscribeDayManager()
+    {
+        UnsubscribeDayManager();
+        boundDayManager = DayLoopManager.Instance;
+        if (boundDayManager != null)
         {
-            GUI.Label(new Rect(panel.x + 14f, panel.y + 101f * scale, w, 22f * scale), feedbackText,
-                UiTheme.Label(16f, success ? UiTheme.Ember : UiTheme.Ice, FontStyle.Bold, TextAnchor.MiddleCenter));
+            boundDayManager.DayStarted += HandleDayStarted;
         }
+    }
+
+    private void UnsubscribeDayManager()
+    {
+        if (boundDayManager != null)
+        {
+            boundDayManager.DayStarted -= HandleDayStarted;
+            boundDayManager = null;
+        }
+    }
+
+    private void HandleDayStarted(int day)
+    {
+        CloseSession();
     }
 }
