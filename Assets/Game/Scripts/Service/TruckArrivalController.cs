@@ -284,7 +284,9 @@ public sealed class TruckArrivalController : MonoBehaviour
         truck.position = startPosition;
         lastPosition = startPosition;
 
-        InteractionLock.Add("truck_arrival");
+        // Global-замок здесь не нужен: пока машина едет, колонка сама молчит
+        // (ServiceDirector.CanRefuel требует IsParked). А InteractionLock на время
+        // подъезда глушил весь мир — двери, магазин, блокнот — на десяток секунд.
         motion = Motion.Arriving;
         Debug.Log($"[Snowpaw Station] Посетитель подъезжает к колонке. Модель: {System.IO.Path.GetFileNameWithoutExtension(path)}.");
         return true;
@@ -307,7 +309,6 @@ public sealed class TruckArrivalController : MonoBehaviour
         bodyPivot = null;
         route = null;
         routeDistance = 0f;
-        InteractionLock.Remove("truck_arrival");
         motion = Motion.None;
     }
 
@@ -766,7 +767,6 @@ public sealed class TruckArrivalController : MonoBehaviour
             else if (motion == Motion.Arriving)
             {
                 motion = Motion.None;
-                InteractionLock.Remove("truck_arrival");
                 arrived = null;
             }
 
@@ -880,7 +880,6 @@ public sealed class TruckArrivalController : MonoBehaviour
             wheelSpin.SetSteer(0f);
         }
         settleTimer = SettleDuration;
-        InteractionLock.Remove("truck_arrival");
         Action arrivalCallback = arrived;
         arrived = null;
         arrivalCallback?.Invoke();
@@ -1170,10 +1169,5 @@ public sealed class TruckArrivalController : MonoBehaviour
         }
 
         return false;
-    }
-
-    private void OnDestroy()
-    {
-        InteractionLock.Remove("truck_arrival");
     }
 }

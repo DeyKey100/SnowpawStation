@@ -264,6 +264,16 @@ public sealed class StationHud : MonoBehaviour
             return;
         }
 
+        // После перехода в стартовую сцену менеджер дня появляется на кадр позже
+        // sceneLoaded: подписываемся, как только он есть, иначе HUD навсегда
+        // остаётся на снимке из комнаты и показывает «посетителей: 0/0».
+        if (DayLoopManager.Instance != null)
+        {
+            SubscribeToManagers();
+            RefreshValues();
+            return;
+        }
+
         if (SaveService.Pending != null && SaveService.Pending != shownSnapshot)
         {
             RefreshValues();
@@ -525,8 +535,14 @@ public sealed class StationHud : MonoBehaviour
         {
             ServiceDirector service = ServiceDirector.Instance;
             string clock = service != null ? service.Clock : "09:00";
-            int served = dayLoopManager != null ? dayLoopManager.CarsServed : 0;
-            int quota = dayLoopManager != null ? dayLoopManager.RegularCarQuota : 0;
+            int served = dayLoopManager != null
+                ? dayLoopManager.CarsServed
+                : snapshot != null ? snapshot.carsServed : 0;
+            // В комнате менеджера дня нет, но квота идёт из плана дня — иначе HUD
+            // показывает «посетителей: 0/0» до выхода на улицу.
+            int quota = dayLoopManager != null
+                ? dayLoopManager.RegularCarQuota
+                : DayPlans.GetRegularCarQuota(CurrentDay);
             storyTitle = $"{clock} · посетителей: {served}/{quota}";
 
             if (service != null && service.CurrentOrder != null)
