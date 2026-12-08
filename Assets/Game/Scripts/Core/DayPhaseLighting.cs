@@ -174,12 +174,31 @@ public class DayPhaseLighting : MonoBehaviour
     private void Start()
     {
         Initialise();
+        CurrentPhase = ResolvePhase();
+        SnapTo(GetPreset(CurrentPhase));
+    }
+
+    /// <summary>
+    /// Фаза дня из живого менеджера, а если его в сцене нет (комната без GameSystems,
+    /// старт «Продолжить» сразу в интерьере) — из отложенного сохранения. Иначе свет
+    /// в комнате оставался бы утренним до выхода на улицу.
+    /// </summary>
+    private DayLoopManager.DayState ResolvePhase()
+    {
         if (dayLoop != null)
         {
             CurrentPhase = dayLoop.CurrentState;
+            return CurrentPhase;
         }
 
-        SnapTo(GetPreset(CurrentPhase));
+        SaveData pending = SaveService.Pending;
+        if (pending != null)
+        {
+            CurrentPhase = (DayLoopManager.DayState)Mathf.Clamp(
+                pending.phase, 0, (int)DayLoopManager.DayState.NightTransition);
+        }
+
+        return CurrentPhase;
     }
 
     private void OnDestroy()
@@ -409,7 +428,10 @@ public class DayPhaseLighting : MonoBehaviour
     private void OnPhaseChanged(int day, DayLoopManager.DayState state)
     {
         CurrentPhase = state;
-        TransitionTo(GetPreset(state), -1f);
+        // Сразу после загрузки сцены (продолжение игры) свет ставим мгновенно —
+        // иначе первые секунды показывается фаза из сцены, а не сохранённая.
+        float seconds = Time.timeSinceLevelLoad < 1.5f ? 0f : -1f;
+        TransitionTo(GetPreset(state), seconds);
     }
 
     private void Update()

@@ -35836,7 +35836,7 @@ MonoBehaviour:
   cameraTarget: {fileID: 674207752}
   mouseDegreesPerUnit: 0.25
   gamepadScale: 0.25
-  smoothing: 12
+  smoothing: 16
   defaultPreset: {fileID: 11400000, guid: 58d281addcfd49d48a440ec39436ca0d, type: 2}
   horizontalYawLimit: 22.5
   verticalPitchLimit: 5
@@ -35875,9 +35875,9 @@ MonoBehaviour:
       YOffset: 0
     Strategy: 0
     MaximumEffort: 4
-    SmoothingTime: 0.2
-    Damping: 0.4
-    DampingWhenOccluded: 0.1
+    SmoothingTime: 0.3
+    Damping: 0.6
+    DampingWhenOccluded: 0.25
   ShotQualityEvaluation:
     Enabled: 0
     OptimalDistance: 10
@@ -35907,7 +35907,7 @@ MonoBehaviour:
       Offset: {x: 0, y: 0}
   CenterOnActivate: 1
   TargetOffset: {x: 0, y: -0.25, z: 0}
-  Damping: {x: 0.3, y: 0.3}
+  Damping: {x: 0.5, y: 0.5}
   Lookahead:
     Enabled: 1
     Time: 0.2
@@ -35928,7 +35928,7 @@ MonoBehaviour:
   TargetOffset: {x: 0, y: -0.25, z: 0}
   TrackerSettings:
     BindingMode: 4
-    PositionDamping: {x: 0.45, y: 0.45, z: 0.45}
+    PositionDamping: {x: 0.65, y: 0.65, z: 0.65}
     AngularDampingMode: 0
     RotationDamping: {x: 1, y: 1, z: 1}
     QuaternionDamping: 1
@@ -35953,8 +35953,8 @@ MonoBehaviour:
     Wrap: 0
     Recentering:
       Enabled: 0
-      Wait: 1.8
-      Time: 0.7
+      Wait: 2
+      Time: 1
     Restrictions: 0
   VerticalAxis:
     Value: 34
@@ -35963,8 +35963,8 @@ MonoBehaviour:
     Wrap: 0
     Recentering:
       Enabled: 0
-      Wait: 1.8
-      Time: 0.7
+      Wait: 2
+      Time: 1
     Restrictions: 0
   RadialAxis:
     Value: 1
@@ -37056,7 +37056,7 @@ Transform:
   m_GameObject: {fileID: 595496702}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.95, y: 0.75, z: -3}
+  m_LocalPosition: {x: -20.82, y: 0.75, z: -10.83}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -52998,8 +52998,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 3.3266606, y: 2.320844, z: 4.13937}
-  m_Center: {x: -0.34700337, y: 0.20837688, z: -1.7362103}
+  m_Size: {x: 2.00847, y: 1.9535499, z: 3.7749434}
+  m_Center: {x: -0.6494566, y: 0.024726821, z: -1.9184237}
 --- !u!64 &882455354
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -76263,6 +76263,7 @@ MonoBehaviour:
   activateDistance: 1.5
   maxVerticalDifference: 3
   inputLockDuration: 0.35
+  pressBufferDuration: 0.45
 --- !u!4 &1270411829
 Transform:
   m_ObjectHideFlags: 0
@@ -76272,7 +76273,7 @@ Transform:
   m_GameObject: {fileID: 1270411827}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
-  m_LocalPosition: {x: -3.63, y: 0.877, z: -3.323}
+  m_LocalPosition: {x: -3.63, y: 0.502, z: -3.328}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -79510,7 +79511,7 @@ Transform:
   m_GameObject: {fileID: 1319087892}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -6.1, y: 0.75, z: -10.77}
+  m_LocalPosition: {x: -10.59, y: 0.75, z: -10.77}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -87890,6 +87891,7 @@ MonoBehaviour:
   activateDistance: 1.5
   maxVerticalDifference: 3
   inputLockDuration: 0.35
+  pressBufferDuration: 0.45
 --- !u!1001 &1461286020
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -110152,7 +110154,7 @@ Transform:
   m_GameObject: {fileID: 1785965519}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -10, y: 0.75, z: 0}
+  m_LocalPosition: {x: -9.793, y: 0.75, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -130296,6 +130298,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6821208839323542744, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
+      propertyPath: MoveSpeed
+      value: 3.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6821208839323542744, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
       propertyPath: MovementReference
       value: 
       objectReference: {fileID: 1572513109}
@@ -130344,7 +130350,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stepDistance: 0.48
   lifetime: 3
-  footOffset: 0.11
+  footOffset: 0.145
   tint: {r: 0.32, g: 0.4, b: 0.48, a: 0.6}
 --- !u!4 &2487761743079760343 stripped
 Transform:

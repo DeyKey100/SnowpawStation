@@ -212,9 +212,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 2
-  m_Color: {r: 1, g: 0.38823533, b: 0.054901965, a: 1}
-  m_Intensity: 1
-  m_Range: 1.5
+  m_Color: {r: 1, g: 0.43513662, b: 0.1273585, a: 1}
+  m_Intensity: 4.03
+  m_Range: 2.91
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
@@ -401,6 +401,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6821208839323542744, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
+      propertyPath: MoveSpeed
+      value: 3.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6821208839323542744, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
       propertyPath: MovementReference
       value: 
       objectReference: {fileID: 1179374226}
@@ -415,7 +419,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5074120791496582921, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 256596217}
   m_SourcePrefab: {fileID: 100100000, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
 --- !u!4 &256596214 stripped
 Transform:
@@ -433,6 +440,41 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e087ecce43ebbff45a1b360637807d93, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &256596216 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5074120791496582921, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
+  m_PrefabInstance: {fileID: 256596213}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &256596217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 256596216}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0ba45da6d6b3cd45b44bc63cc0087e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  visual: {fileID: 256596219}
+  characterController: {fileID: 256596218}
+  minSpeed: 0.3
+  referenceSpeed: 4
+  hopsPerMeter: 1.1
+  hopHeight: 0.09
+  squash: 0.06
+  blendSpeed: 8
+--- !u!143 &256596218 stripped
+CharacterController:
+  m_CorrespondingSourceObject: {fileID: 6821208839323542741, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
+  m_PrefabInstance: {fileID: 256596213}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &256596219 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2405109743886900305, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
+  m_PrefabInstance: {fileID: 256596213}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &258680344
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -601,7 +643,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.9805689, b: 0.8915094, a: 1}
-  m_Intensity: 4.5400004
+  m_Intensity: 1.8160002
   m_Range: 28.9
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -758,7 +800,9 @@ MonoBehaviour:
   roomLights:
   - {fileID: 954575575}
   - {fileID: 448665218}
-  roomLightBase: []
+  roomLightBase:
+  - 4.5400004
+  - 4.5400004
   deskLamp: {fileID: 0}
   targetSceneName: GasStationInterior
   transitionSeconds: 2
@@ -1372,7 +1416,7 @@ Light:
   m_Type: 2
   m_Color: {r: 0, g: 1, b: 0.2509804, a: 1}
   m_Intensity: 1.2
-  m_Range: 3
+  m_Range: 4.9
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
@@ -2024,7 +2068,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.9805689, b: 0.8915094, a: 1}
-  m_Intensity: 4.5400004
+  m_Intensity: 1.8160002
   m_Range: 28.9
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -3040,10 +3084,12 @@ MonoBehaviour:
   movePlayerToSpawn: 1
   spawnPosition: {x: -10, y: 0.615, z: -1.6}
   spawnYaw: 0
+  cameraPreset: {fileID: 0}
   playerTag: Player
   activateDistance: 1.7
   maxVerticalDifference: 3
   inputLockDuration: 0.35
+  pressBufferDuration: 0.45
 --- !u!4 &1331789014
 Transform:
   m_ObjectHideFlags: 0
@@ -4147,10 +4193,12 @@ MonoBehaviour:
   movePlayerToSpawn: 1
   spawnPosition: {x: 0, y: 0, z: 0.65}
   spawnYaw: 180
+  cameraPreset: {fileID: 0}
   playerTag: Player
   activateDistance: 1.5
   maxVerticalDifference: 3
   inputLockDuration: 0.35
+  pressBufferDuration: 0.45
 --- !u!1 &2121603639
 GameObject:
   m_ObjectHideFlags: 0

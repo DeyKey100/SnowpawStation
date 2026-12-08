@@ -19,6 +19,12 @@ public class BedInteractable : MonoBehaviour, IInteractable
     [SerializeField] private float fadeDuration = 0.5f;
     [SerializeField] private float sleepDuration = 0.8f;
 
+    [Header("Day Three Ending")]
+    [SerializeField] private float endingMenuDelay = 3.5f;
+
+    /// <summary>Идёт сон или финальная заставка — HUD смены в этот момент не рисуется.</summary>
+    public static bool IsSleeping { get; private set; }
+
     private bool sleeping;
     private float fadeAlpha;
     private float sleepStartedAt;
@@ -32,6 +38,7 @@ public class BedInteractable : MonoBehaviour, IInteractable
     internal void CancelSleep()
     {
         StopAllCoroutines();
+        IsSleeping = false;
         if (sleeping)
         {
             sleeping = false;
@@ -91,6 +98,7 @@ public class BedInteractable : MonoBehaviour, IInteractable
     private IEnumerator SleepRoutine()
     {
         sleeping = true;
+        IsSleeping = true;
         sleepingDay = DayLoopManager.Instance != null ? DayLoopManager.Instance.CurrentDay : 0;
         sleepStartedAt = Time.time;
         InteractionLock.Add("sleeping");
@@ -130,9 +138,19 @@ public class BedInteractable : MonoBehaviour, IInteractable
             DayLoopManager.Instance.NotifyNightCompleted();
         }
 
-        // Финал третьего дня остаётся на заставке: персонаж не просыпается.
+        // Финал третьего дня: заставка «Продолжение следует…» висит пару секунд,
+        // затем возвращаем главное меню. Сохранение к этому моменту уже записано.
         if (sleepingDay == 3)
         {
+            yield return new WaitForSecondsRealtime(endingMenuDelay);
+
+            fadeAlpha = 0f;
+            sleeping = false;
+            IsSleeping = false;
+            InteractionLock.Remove("sleeping");
+            PlayerControlLock.Remove("sleeping");
+
+            MenuBootstrap.ReturnToMenu();
             yield break;
         }
 
@@ -160,6 +178,7 @@ public class BedInteractable : MonoBehaviour, IInteractable
         InteractionLock.Remove("sleeping");
         PlayerControlLock.Remove("sleeping");
         sleeping = false;
+        IsSleeping = false;
         Debug.Log("[Snowpaw Station] Рыжиков проснулся. Наступило утро.");
     }
 

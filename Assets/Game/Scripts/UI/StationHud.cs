@@ -264,6 +264,16 @@ public sealed class StationHud : MonoBehaviour
             return;
         }
 
+        // После перехода в стартовую сцену менеджер дня появляется на кадр позже
+        // sceneLoaded: подписываемся, как только он есть, иначе HUD навсегда
+        // остаётся на снимке из комнаты и показывает «посетителей: 0/0».
+        if (DayLoopManager.Instance != null)
+        {
+            SubscribeToManagers();
+            RefreshValues();
+            return;
+        }
+
         if (SaveService.Pending != null && SaveService.Pending != shownSnapshot)
         {
             RefreshValues();
@@ -311,9 +321,10 @@ public sealed class StationHud : MonoBehaviour
             return;
         }
 
-        // HUD переживает смену сцен: пока идёт загрузка или открыта страница блокнота,
-        // поверх ничего не рисуем.
-        if (SceneLoadingScreen.IsCoveringScreen || MainMenuUI.IsOpen || IntroCutscene.IsPlaying)
+        // HUD переживает смену сцен: пока идёт загрузка, открыта страница блокнота
+        // или идёт заставка сна, поверх ничего не рисуем.
+        if (SceneLoadingScreen.IsCoveringScreen || MainMenuUI.IsOpen || NotebookUI.IsOpen || IntroCutscene.IsPlaying
+            || BedInteractable.IsSleeping)
         {
             return;
         }
@@ -523,10 +534,19 @@ public sealed class StationHud : MonoBehaviour
         }
         else if (CurrentPhase == DayLoopManager.DayState.WorkShift)
         {
-            ServiceDirector service = ServiceDirector.Instance;
+            // В комнате менеджера дня нет, и смена на улице начнётся заново: часы и
+            // счётчик туда не переносятся, поэтому показываем старт смены, а не
+            // застрявший в постоянном объекте «SnowpawStory» прошлый заказ.
+            ServiceDirector service = dayLoopManager != null ? ServiceDirector.Instance : null;
             string clock = service != null ? service.Clock : "09:00";
+            // В комнате менеджера дня нет, и смена на улице начнётся заново:
+            // сохранённый счётчик туда не переносится, поэтому и в комнате показываем 0.
             int served = dayLoopManager != null ? dayLoopManager.CarsServed : 0;
-            int quota = dayLoopManager != null ? dayLoopManager.RegularCarQuota : 0;
+            // В комнате менеджера дня нет, но квота идёт из плана дня — иначе HUD
+            // показывает «посетителей: 0/0» до выхода на улицу.
+            int quota = dayLoopManager != null
+                ? dayLoopManager.RegularCarQuota
+                : DayPlans.GetRegularCarQuota(CurrentDay);
             storyTitle = $"{clock} · посетителей: {served}/{quota}";
 
             if (service != null && service.CurrentOrder != null)

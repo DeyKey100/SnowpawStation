@@ -14,6 +14,24 @@ public sealed class CameraZoneTrigger : MonoBehaviour
     [SerializeField] private bool activateFromTrigger;
     [SerializeField] private string playerTag = "Player";
 
+    [Header("Zoom instead of close-up")]
+    [Tooltip("Во время диалогов и мини-игр не переключать камеру крупным планом, а только слегка приблизить объектив.")]
+    [SerializeField] private bool zoomInsteadOfCut = true;
+    [Tooltip("Во сколько раз сузить поле зрения основной камеры в момент взаимодействия.")]
+    [SerializeField, Range(0.5f, 1f)] private float zoomFactor = 0.75f;
+    [Tooltip("Скорость изменения поля зрения, градусов в секунду.")]
+    [SerializeField] private float zoomSpeed = 18f;
+
+    [Tooltip("Камера, которой даётся лёгкий зум. Пусто — играющая камера от третьего лица.")]
+    [SerializeField] private CinemachineCamera zoomCamera;
+
+    private static CameraZoneTrigger zoomOwner;
+    private CinemachineCamera defaultCinemachine;
+    private CinemachineCamera zoomCinemachine;
+    private float baseFieldOfView = 40f;
+    private bool baseFieldOfViewKnown;
+    private bool zoomRequested;
+
     private Collider triggerCollider;
     private int defaultCameraPriority;
     private int zoneCameraPriority;
@@ -77,6 +95,15 @@ public sealed class CameraZoneTrigger : MonoBehaviour
         }
 
         zoneCameraPriority = zoneCamera.Priority.Value;
+        defaultCinemachine = defaultCamera as CinemachineCamera;
+        float knownFieldOfView = defaultCinemachine != null
+            ? defaultCinemachine.Lens.FieldOfView
+            : (GetComponent<Camera>() != null ? GetComponent<Camera>().fieldOfView : 0f);
+        if (knownFieldOfView > 1f)
+        {
+            baseFieldOfView = knownFieldOfView;
+        }
+
         SetCameraActive(false);
     }
 
@@ -88,6 +115,7 @@ public sealed class CameraZoneTrigger : MonoBehaviour
     private void Update()
     {
         RefreshState();
+        ApplyZoom();
 
         if (!dialogueSubscribed && DialogueManager.Instance != null)
         {
@@ -96,17 +124,6 @@ public sealed class CameraZoneTrigger : MonoBehaviour
             dialogueSubscribed = true;
             RefreshState();
         }
-    }
-
-    private void OnDisable()
-    {
-        PlayerControlLock.LockStateChanged -= OnControlLockChanged;
-        UnsubscribeDialogue();
-    }
-
-    private void OnDestroy()
-    {
-        UnsubscribeDialogue();
     }
 
     private void OnDialogueStarted(DialogueScript script)
@@ -153,9 +170,170 @@ public sealed class CameraZoneTrigger : MonoBehaviour
 
     private void RefreshState()
     {
-        bool active = (DialogueManager.IsActive || PlayerControlLock.IsLocked) ||
-                      (activateFromTrigger && triggerActive);
-        SetCameraActive(active);
+        bool interaction = DialogueManager.IsActive || PlayerControlLock.IsLocked;
+        bool active = interaction || (activateFromTrigger && triggerActive);
+        // Диалоги и мини-игры вместо крупного плана дают только лёгкий зум основной камеры.
+        bool zoom = zoomInsteadOfCut && interaction;
+        SetZoomTarget(zoom);
+        SetCameraActive(active && !zoom);
+    }
+
+    /// <summary>Запоминает, что камера должна остаться на месте и только подзумиться.</summary>
+    private void SetZoomTarget(bool request)
+    {
+        if (!zoomInsteadOfCut)
+        {
+            return;
+        }
+
+        if (!request)
+        {
+            if (!zoomRequested)
+            {
+                return;
+            }
+
+            zoomRequested = false;
+            if (zoomOwner == this)
+            {
+                zoomOwner = null;
+            }
+
+            return;
+        }
+
+        if (zoomOwner == null || zoomOwner == this)
+        {
+            zoomOwner = this;
+            zoomRequested = true;
+        }
+    }
+
+    private void ApplyZoom()
+    {
+        if (!zoomInsteadOfCut)
+        {
+            return;
+        }
+
+        CinemachineCamera lensCamera = ResolveZoomCamera();
+        if (lensCamera == null)
+        {
+            return;
+        }
+
+        // Поле зрения в покое запоминаем один раз: если снимать его в момент
+        // повторного зума, камера «залипает» всё ближе с каждым взаимодействием.
+        if (!baseFieldOfViewKnown)
+        {
+            baseFieldOfView = lensCamera.Lens.FieldOfView;
+            baseFieldOfViewKnown = true;
+        }
+
+        bool owned = zoomOwner == this || zoomOwner == null;
+        LensSettings lens = lensCamera.Lens;
+        float step = Mathf.Max(1f, zoomSpeed) * Time.unscaledDeltaTime;
+        if (!(zoomRequested && owned))
+        {
+            // Отпускаем зум плавно, возвращаясь к полю зрения, которое было до него.
+            if (Mathf.Approximately(lens.FieldOfView, baseFieldOfView))
+            {
+                return;
+            }
+
+            lens.FieldOfView = Mathf.MoveTowards(lens.FieldOfView, baseFieldOfView, step);
+            lensCamera.Lens = lens;
+            return;
+        }
+
+        float target = Mathf.Clamp(baseFieldOfView * Mathf.Clamp01(zoomFactor), 15f, 90f);
+        if (Mathf.Approximately(lens.FieldOfView, target))
+        {
+            return;
+        }
+
+        lens.FieldOfView = Mathf.MoveTowards(lens.FieldOfView, target, step);
+        lensCamera.Lens = lens;
+    }
+
+    /// <summary>Камера, которой даётся лёгкий зум: назначенная, основная или играющая от третьего лица.</summary>
+    private CinemachineCamera ResolveZoomCamera()
+    {
+        if (zoomCamera != null)
+        {
+            return zoomCamera;
+        }
+
+        if (zoomCinemachine != null)
+        {
+            return zoomCinemachine;
+        }
+
+        GameObject thirdPerson = GameObject.Find("PlayerCamera_ThirdPerson");
+        if (thirdPerson != null && thirdPerson.TryGetComponent(out CinemachineCamera thirdPersonCamera))
+        {
+            return zoomCinemachine = thirdPersonCamera;
+        }
+
+        if (defaultCinemachine != null)
+        {
+            return zoomCinemachine = defaultCinemachine;
+        }
+
+        CinemachineCamera best = null;
+        foreach (CinemachineCamera candidate in FindObjectsByType<CinemachineCamera>(FindObjectsSortMode.None))
+        {
+            if (candidate == null || !candidate.isActiveAndEnabled)
+            {
+                continue;
+            }
+
+            if (zoneCamera != null && candidate.gameObject == zoneCamera.gameObject)
+            {
+                continue;
+            }
+
+            if (best == null || candidate.Priority.Value > best.Priority.Value)
+            {
+                best = candidate;
+            }
+        }
+
+        return zoomCinemachine = best;
+    }
+
+    private void OnDisable()
+    {
+        PlayerControlLock.LockStateChanged -= OnControlLockChanged;
+        UnsubscribeDialogue();
+        ReleaseZoom();
+    }
+
+    private void OnDestroy()
+    {
+        UnsubscribeDialogue();
+        ReleaseZoom();
+    }
+
+    /// <summary>Возвращает основной камере привычное поле зрения, если этот триггер держал зум.</summary>
+    private void ReleaseZoom()
+    {
+        if (zoomOwner != this)
+        {
+            return;
+        }
+
+        zoomRequested = false;
+        zoomOwner = null;
+        CinemachineCamera lensCamera = zoomCamera != null ? zoomCamera : zoomCinemachine;
+        if (lensCamera == null)
+        {
+            return;
+        }
+
+        LensSettings lens = lensCamera.Lens;
+        lens.FieldOfView = baseFieldOfView;
+        lensCamera.Lens = lens;
     }
 
     private void SetCameraActive(bool active)

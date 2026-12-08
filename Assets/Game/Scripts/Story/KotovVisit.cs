@@ -12,6 +12,7 @@ public sealed class KotovVisit : MonoBehaviour
     private const float GazeDotThreshold = 0.55f;
     private const float BreakAfterSeconds = 0.9f;
     private const float TurnDuration = 0.8f;
+    private const float ExitConfirmSeconds = 0.15f; // столько Котов должен пробыть вне кадра, чтобы исчезнуть
     private const float SpawnDoorDistance = 1.94f; // было 1.44: на полметра дальше от двери, stat_shop не задевается
     private const float DialogueAimHeightRatio = 0.6f;
     private const string TurnLockId = "kotov_turn";
@@ -30,6 +31,8 @@ public sealed class KotovVisit : MonoBehaviour
     private int visitDay;
     private float lookedAwayTimer;
     private Coroutine turnAway;
+    private Coroutine exitWatch;
+    private static readonly Plane[] FrustumPlanes = new Plane[6];
 
     private static bool AtStation => SceneManager.GetActiveScene().name == StationScene;
 
@@ -86,7 +89,11 @@ public sealed class KotovVisit : MonoBehaviour
         RemoveKotov();
     }
 
-    private void OnDisable() => StopTurnAway();
+    private void OnDisable()
+    {
+        StopExitWatch();
+        StopTurnAway();
+    }
 
     private void OnDayStarted(int day)
     {
@@ -342,7 +349,9 @@ public sealed class KotovVisit : MonoBehaviour
         RestoreDialogueCameraLookAt();
         State = VisitState.Done;
         GameState.SetGazeHeld(visitDay, true);
-        StartTurnAway(null);
+        // Котов больше не уходит сам: стоит на месте и исчезает, только когда игрок
+        // полностью перестанет видеть его (ушёл из кадра или отвернулся).
+        StartWatchingForExit();
     }
 
     private void StartTurnAway(System.Action afterVanish)
@@ -364,6 +373,66 @@ public sealed class KotovVisit : MonoBehaviour
             turnAway = null;
         }
         PlayerControlLock.Remove(TurnLockId);
+    }
+
+    /// <summary>Ждёт, пока Котов целиком выйдет из кадра, и только тогда убирает его.</summary>
+    private void StartWatchingForExit()
+    {
+        StopExitWatch();
+        if (kotov == null)
+        {
+            return;
+        }
+        exitWatch = StartCoroutine(VanishWhenOutOfView());
+    }
+
+    private void StopExitWatch()
+    {
+        if (exitWatch != null)
+        {
+            StopCoroutine(exitWatch);
+            exitWatch = null;
+        }
+    }
+
+    private IEnumerator VanishWhenOutOfView()
+    {
+        float outsideTimer = 0f;
+        while (kotov != null)
+        {
+            Camera camera = Camera.main;
+            Renderer model = kotov.Model;
+            if (camera == null || !camera.isActiveAndEnabled || model == null)
+            {
+                outsideTimer = 0f;
+                yield return null;
+                continue;
+            }
+
+            if (IsFullyOutOfView(camera, model))
+            {
+                outsideTimer += Time.deltaTime;
+                if (outsideTimer >= ExitConfirmSeconds)
+                {
+                    RemoveKotov();
+                    break;
+                }
+            }
+            else
+            {
+                outsideTimer = 0f;
+            }
+
+            yield return null;
+        }
+
+        exitWatch = null;
+    }
+
+    private static bool IsFullyOutOfView(Camera camera, Renderer model)
+    {
+        GeometryUtility.CalculateFrustumPlanes(camera, FrustumPlanes);
+        return !GeometryUtility.TestPlanesAABB(FrustumPlanes, model.bounds);
     }
 
     /// <summary>Насильно разворачивает камеру игрока спиной к Котову, после чего Котов исчезает.</summary>
