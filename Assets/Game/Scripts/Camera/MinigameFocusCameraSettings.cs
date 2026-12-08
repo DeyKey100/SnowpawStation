@@ -23,7 +23,7 @@ public sealed class MinigameFocusCameraSettings
 
     [Header("Линза и препятствия")]
     [Tooltip("Поле зрения виртуальной камеры (градусы).")]
-    [Range(20f, 75f)] public float fieldOfView = 40f;
+    [Range(20f, 75f)] public float fieldOfView = 55f;
 
     [Tooltip("Приоритет виртуальной камеры мини-игры (выше DialogueCamera = 20).")]
     public int priority = 30;
