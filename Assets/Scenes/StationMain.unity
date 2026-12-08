@@ -76263,6 +76263,7 @@ MonoBehaviour:
   activateDistance: 1.5
   maxVerticalDifference: 3
   inputLockDuration: 0.35
+  pressBufferDuration: 0.45
 --- !u!4 &1270411829
 Transform:
   m_ObjectHideFlags: 0
@@ -87890,6 +87891,7 @@ MonoBehaviour:
   activateDistance: 1.5
   maxVerticalDifference: 3
   inputLockDuration: 0.35
+  pressBufferDuration: 0.45
 --- !u!1001 &1461286020
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -130294,6 +130296,10 @@ PrefabInstance:
     - target: {fileID: 6188541686207102565, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6821208839323542744, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
+      propertyPath: MoveSpeed
+      value: 3.6
       objectReference: {fileID: 0}
     - target: {fileID: 6821208839323542744, guid: e81d08a646d50c6428cee932f21ae959, type: 3}
       propertyPath: MovementReference
