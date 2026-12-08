@@ -42,10 +42,15 @@ public class SceneDoorTrigger : MonoBehaviour
     [SerializeField] private float maxVerticalDifference = 3f;
     [SerializeField] private float inputLockDuration = 0.35f;
 
+    // Сколько помним нажатие E, если дверь в этот момент занята. Игрок жмёт кнопку
+    // один раз, а дверь откроется, как только отпустит замок или заставка.
+    [SerializeField] private float pressBufferDuration = 0.45f;
+
     private Transform playerTransform;
     private Camera viewCamera;
     private bool playerInRange;
     private float inputUnlockTime;
+    private float pressBufferUntil;
     private Texture2D plateBackground;
 
     public bool PlayerInRange => playerInRange;
@@ -130,6 +135,7 @@ public class SceneDoorTrigger : MonoBehaviour
         if (playerTransform == null)
         {
             playerInRange = false;
+            pressBufferUntil = 0f;
             return;
         }
 
@@ -138,51 +144,58 @@ public class SceneDoorTrigger : MonoBehaviour
         playerInRange = horizontalDistance <= activateDistance &&
                         Mathf.Abs(delta.y) <= maxVerticalDifference;
 
-        if (!playerInRange || !InteractPressed() || Time.unscaledTime < inputUnlockTime)
+        if (!playerInRange)
         {
+            // Нажатие вне зоны не копим: иначе E, нажатое по дороге, открывало бы
+            // дверь в момент, когда игрок просто подошёл.
+            pressBufferUntil = 0f;
             return;
         }
 
-        if (SceneLoadingScreen.IsLoading)
+        // Коротко запоминаем нажатие: дверь может быть занята замком мини-игры,
+        // заставкой загрузки или стартовым анлоком, и тогда E терялось — игроку
+        // приходилось жать повторно или отходить и подходить снова.
+        if (InteractPressed())
+        {
+            pressBufferUntil = Time.unscaledTime + pressBufferDuration;
+        }
+
+        if (pressBufferUntil <= 0f || Time.unscaledTime > pressBufferUntil)
         {
             return;
         }
 
         // Диалог важнее двери: пока окно открыто, E листает реплики и не уводит в сцену.
         // Проверяем сам факт диалога, а не только InteractionLock: замок снимается
-        // отложенно, и в кадре закрытия окна дверь успевала сработать.
-        if (DialogueManager.IsActive)
+        // отложенно, и в кадре закрытия окна дверь успевала сработать. Сюда же
+        // IsConsumed — нажатие уже разобрал предмет под ногами.
+        if (DialogueManager.IsActive || InputPriority.IsConsumed)
         {
-            return;
-        }
-
-        // Нажатие уже разобрали: диалог (он выше по порядку) или предмет под ногами.
-        // Без этой проверки E, которым закрывали реплику, в том же кадре уводило в дверь.
-        if (InputPriority.IsConsumed)
-        {
-            return;
-        }
-
-        // У порога может лежать открытка/записка: если предмет ближе, чем дверь,
-        // [E] отдаём ему. Если ближе дверь — открываемся (иначе плашка предмета
-        // «съедала» нажатие и дверь не работала вовсе).
-        if (InteractionLock.IsLocked)
-        {
+            pressBufferUntil = 0f;
             return;
         }
 
         ProximityInteractable focused = PlayerInteraction.Focused;
-        if (focused != null)
+        if (focused != null &&
+            (!focused.TryGetRange(playerTransform.position, out float markerDistance) ||
+             markerDistance < horizontalDistance))
         {
-            if (!focused.TryGetRange(playerTransform.position, out float markerDistance) ||
-                markerDistance < horizontalDistance)
-            {
-                return;
-            }
+            pressBufferUntil = 0f;
+            return;
         }
 
         // Открытка ещё не подобрана — дверь не открывается.
         if (LetterWaitingOnDoorstep || (focused != null && focused.ResolveTarget() is KotovInteractable))
+        {
+            pressBufferUntil = 0f;
+            return;
+        }
+
+        // Дверь занята не по воле игрока: нажатие не сбрасываем — сработает,
+        // как только дверь освободится (в пределах буфера).
+        if (Time.unscaledTime < inputUnlockTime ||
+            SceneLoadingScreen.IsLoading || SceneLoadingScreen.IsCoveringScreen ||
+            InteractionLock.IsLocked)
         {
             return;
         }
@@ -191,6 +204,8 @@ public class SceneDoorTrigger : MonoBehaviour
         {
             return;
         }
+
+        pressBufferUntil = 0f;
 
         if (movePlayerToSpawn)
         {
@@ -232,7 +247,11 @@ public class SceneDoorTrigger : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!playerInRange || viewCamera == null || plateBackground == null || SceneLoadingScreen.IsLoading)
+        // Плашка висит только на двери, которая сейчас действительно сработает:
+        // в загрузке/показе заставки и под замком мини-игры [E] всё равно не пройдёт.
+        if (!playerInRange || viewCamera == null || plateBackground == null ||
+            SceneLoadingScreen.IsLoading || SceneLoadingScreen.IsCoveringScreen ||
+            InteractionLock.IsLocked)
         {
             return;
         }
@@ -249,6 +268,18 @@ public class SceneDoorTrigger : MonoBehaviour
         if (LetterWaitingOnDoorstep || (focused != null && focused.ResolveTarget() is KotovInteractable))
         {
             return;
+        }
+
+        // Ближе к игроку стоит предмет — [E] заберёт он, значит дверь плашку не показывает.
+        if (focused != null && playerTransform != null)
+        {
+            Vector3 toDoor = playerTransform.position - transform.position;
+            float doorDistance = new Vector2(toDoor.x, toDoor.z).magnitude;
+            if (focused.TryGetRange(playerTransform.position, out float markerDistance) &&
+                markerDistance < doorDistance)
+            {
+                return;
+            }
         }
 
         if (string.IsNullOrWhiteSpace(promptText))
