@@ -519,6 +519,8 @@ public class DayLoopManager : MonoBehaviour
             RegisterDayGuests(DayPlans.GetGuestSchedule(currentDay));
         }
 
+        StoryDirector.Instance?.SetWoodShedCount(currentDay >= 3 ? GetTaskProgress("woodshed_6") : 0);
+
         DayChanged?.Invoke(currentDay);
         DayStarted?.Invoke(currentDay);
         PhaseChanged?.Invoke(currentDay, CurrentState);

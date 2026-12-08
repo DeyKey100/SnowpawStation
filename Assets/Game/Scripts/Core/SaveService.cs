@@ -95,6 +95,7 @@ public static class SaveService
         heatRestored = false;
         gameStateRestored = false;
         GameState.ResetRun();
+        StoryDirector.Instance?.SetWoodShedCount(0);
         SaveStore.Delete();
 
         if (StationHeatSystem.Active != null)

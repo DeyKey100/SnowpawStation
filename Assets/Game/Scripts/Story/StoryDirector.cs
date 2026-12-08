@@ -109,6 +109,12 @@ public sealed class StoryDirector : MonoBehaviour
         return true;
     }
 
+    internal void SetWoodShedCount(int count)
+    {
+        WoodShedCount = Mathf.Clamp(count, 0, MaxWoodShed);
+        WoodShedChanged?.Invoke(WoodShedCount);
+    }
+
     internal void ResetForDayTest()
     {
         GameState.ResetRun();
