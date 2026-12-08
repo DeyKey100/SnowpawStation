@@ -35836,7 +35836,7 @@ MonoBehaviour:
   cameraTarget: {fileID: 674207752}
   mouseDegreesPerUnit: 0.25
   gamepadScale: 0.25
-  smoothing: 12
+  smoothing: 16
   defaultPreset: {fileID: 11400000, guid: 58d281addcfd49d48a440ec39436ca0d, type: 2}
   horizontalYawLimit: 22.5
   verticalPitchLimit: 5
@@ -35875,9 +35875,9 @@ MonoBehaviour:
       YOffset: 0
     Strategy: 0
     MaximumEffort: 4
-    SmoothingTime: 0.2
-    Damping: 0.4
-    DampingWhenOccluded: 0.1
+    SmoothingTime: 0.3
+    Damping: 0.6
+    DampingWhenOccluded: 0.25
   ShotQualityEvaluation:
     Enabled: 0
     OptimalDistance: 10
@@ -35907,7 +35907,7 @@ MonoBehaviour:
       Offset: {x: 0, y: 0}
   CenterOnActivate: 1
   TargetOffset: {x: 0, y: -0.25, z: 0}
-  Damping: {x: 0.3, y: 0.3}
+  Damping: {x: 0.5, y: 0.5}
   Lookahead:
     Enabled: 1
     Time: 0.2
@@ -35928,7 +35928,7 @@ MonoBehaviour:
   TargetOffset: {x: 0, y: -0.25, z: 0}
   TrackerSettings:
     BindingMode: 4
-    PositionDamping: {x: 0.45, y: 0.45, z: 0.45}
+    PositionDamping: {x: 0.65, y: 0.65, z: 0.65}
     AngularDampingMode: 0
     RotationDamping: {x: 1, y: 1, z: 1}
     QuaternionDamping: 1
@@ -35953,8 +35953,8 @@ MonoBehaviour:
     Wrap: 0
     Recentering:
       Enabled: 0
-      Wait: 1.8
-      Time: 0.7
+      Wait: 2
+      Time: 1
     Restrictions: 0
   VerticalAxis:
     Value: 34
@@ -35963,8 +35963,8 @@ MonoBehaviour:
     Wrap: 0
     Recentering:
       Enabled: 0
-      Wait: 1.8
-      Time: 0.7
+      Wait: 2
+      Time: 1
     Restrictions: 0
   RadialAxis:
     Value: 1
