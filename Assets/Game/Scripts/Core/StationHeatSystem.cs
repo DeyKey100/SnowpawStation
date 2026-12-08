@@ -162,12 +162,18 @@ public class StationHeatSystem : MonoBehaviour
 
     private void ApplyDayStart(int day)
     {
-        float start = day == 1 ? 35f : 75f;
         heatSum = 0f;
         heatSamples = 0;
         sampleTimer = 0f;
-        SetHeat(start);
-        Debug.Log($"[Snowpaw Station] Тепло: день {day}, старт {start:0}%, потери {LossRate()}/мин.");
+
+        // Тепло переходит со вчерашнего дня: сброс только у самой первой смены.
+        // Дальше станция остывает сама, а поднять её можно только поленьями.
+        if (day <= 1)
+        {
+            SetHeat(35f);
+        }
+
+        Debug.Log($"[Snowpaw Station] Тепло: день {day}, старт {currentHeat:0}%, потери {LossRate()}/мин.");
     }
 
     public float LossRate() => BlizzardActive ? LossPerMinuteBlizzard : LossPerMinuteNormal;

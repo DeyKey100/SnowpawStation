@@ -92,6 +92,8 @@ public static class SaveService
     public static void NewGame()
     {
         pendingRestore = null;
+        heatRestored = false;
+        gameStateRestored = false;
         GameState.ResetRun();
         SaveStore.Delete();
 
@@ -124,7 +126,10 @@ public static class SaveService
             return;
         }
 
+        // Новый снимок — значит переносить его заново, даже если старый застрял в комнате.
         pendingRestore = data;
+        heatRestored = false;
+        gameStateRestored = false;
         TryCompleteRestore();
     }
 
@@ -136,6 +141,9 @@ public static class SaveService
 
     /// <summary>Тепло уже перенесено на живую систему (в комнате оно есть, а менеджера дня — нет).</summary>
     private static bool heatRestored;
+
+    /// <summary>Флаги и дневник уже восстановлены: они не зависят от менеджера дня.</summary>
+    private static bool gameStateRestored;
 
     /// <summary>
     /// Сохранение, которое ещё некуда накатить (сейчас игрок в комнате без GameSystems).
@@ -163,6 +171,7 @@ public static class SaveService
     {
         pendingRestore = null;
         heatRestored = false;
+        gameStateRestored = false;
     }
 
     public static void TryCompleteRestore()
@@ -180,6 +189,14 @@ public static class SaveService
             StationHeatSystem.Active.ResetHeat(pendingRestore.heat);
         }
 
+        // Флаги и дневник не зависят от менеджера дня: применяем их сразу, чтобы
+        // в комнате блокнот и руки уже были в сохранённом состоянии.
+        if (!gameStateRestored)
+        {
+            gameStateRestored = true;
+            GameState.ApplyFrom(pendingRestore);
+        }
+
         if (DayLoopManager.Instance == null)
         {
             return;
@@ -188,6 +205,7 @@ public static class SaveService
         SaveData data = pendingRestore;
         pendingRestore = null;
         heatRestored = false;
+        gameStateRestored = false;
 
 
         DayLoopManager.Instance.ApplyFrom(data);
