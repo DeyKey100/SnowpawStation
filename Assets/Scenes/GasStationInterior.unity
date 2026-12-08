@@ -212,9 +212,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 2
-  m_Color: {r: 1, g: 0.38823533, b: 0.054901965, a: 1}
-  m_Intensity: 1
-  m_Range: 1.5
+  m_Color: {r: 1, g: 0.43513662, b: 0.1273585, a: 1}
+  m_Intensity: 4.03
+  m_Range: 2.91
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
@@ -601,7 +601,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.9805689, b: 0.8915094, a: 1}
-  m_Intensity: 4.5400004
+  m_Intensity: 1.8160002
   m_Range: 28.9
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -758,7 +758,9 @@ MonoBehaviour:
   roomLights:
   - {fileID: 954575575}
   - {fileID: 448665218}
-  roomLightBase: []
+  roomLightBase:
+  - 4.5400004
+  - 4.5400004
   deskLamp: {fileID: 0}
   targetSceneName: GasStationInterior
   transitionSeconds: 2
@@ -1372,7 +1374,7 @@ Light:
   m_Type: 2
   m_Color: {r: 0, g: 1, b: 0.2509804, a: 1}
   m_Intensity: 1.2
-  m_Range: 3
+  m_Range: 4.9
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
@@ -2024,7 +2026,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 1, g: 0.9805689, b: 0.8915094, a: 1}
-  m_Intensity: 4.5400004
+  m_Intensity: 1.8160002
   m_Range: 28.9
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -3040,10 +3042,12 @@ MonoBehaviour:
   movePlayerToSpawn: 1
   spawnPosition: {x: -10, y: 0.615, z: -1.6}
   spawnYaw: 0
+  cameraPreset: {fileID: 0}
   playerTag: Player
   activateDistance: 1.7
   maxVerticalDifference: 3
   inputLockDuration: 0.35
+  pressBufferDuration: 0.45
 --- !u!4 &1331789014
 Transform:
   m_ObjectHideFlags: 0
@@ -4147,10 +4151,12 @@ MonoBehaviour:
   movePlayerToSpawn: 1
   spawnPosition: {x: 0, y: 0, z: 0.65}
   spawnYaw: 180
+  cameraPreset: {fileID: 0}
   playerTag: Player
   activateDistance: 1.5
   maxVerticalDifference: 3
   inputLockDuration: 0.35
+  pressBufferDuration: 0.45
 --- !u!1 &2121603639
 GameObject:
   m_ObjectHideFlags: 0
