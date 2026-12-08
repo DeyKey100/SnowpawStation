@@ -8,6 +8,8 @@ using UnityEngine.SceneManagement;
 [DisallowMultipleComponent]
 public sealed class Day1WorldBootstrap : MonoBehaviour
 {
+    public static readonly Vector3 WoodShedPosition = new Vector3(-1f, 0.6f, -3.5f);
+
     private GameObject note;
     private GameObject shed;
     private DayLoopManager dayManager;
@@ -161,28 +163,16 @@ public sealed class Day1WorldBootstrap : MonoBehaviour
             return;
         }
 
-        Transform woodPile = FindInScene(scene, "wood");
-        shed = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        shed = new GameObject("WoodShed");
         SceneManager.MoveGameObjectToScene(shed, scene);
-        shed.name = "WoodShed";
-        Vector3 pos = woodPile != null
-            ? woodPile.position + woodPile.right * 2.5f
-            : new Vector3(8f, 0.6f, 3f);
-        shed.transform.position = new Vector3(pos.x, 0.6f, pos.z);
-        shed.transform.localScale = new Vector3(1.4f, 1.2f, 0.8f);
+        shed.transform.SetPositionAndRotation(WoodShedPosition, Quaternion.identity);
+        shed.transform.localScale = Vector3.one;
         ApplyInteractableLayer(shed);
 
-        Renderer renderer = shed.GetComponent<Renderer>();
-        if (renderer != null)
-        {
-            Material mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            mat.color = new Color(0.28f, 0.19f, 0.13f);
-            renderer.sharedMaterial = mat;
-        }
-
+        WoodShedVisual.Setup(shed);
         shed.AddComponent<WoodShedInteractable>();
-        ProximityInteractable.EnsureOn(shed, 2.4f);
-        Debug.Log("[Snowpaw Station] Дровник создан у колоды (дровник до 6 поленьев).");
+        ProximityInteractable.EnsureOn(shed, 2.4f)?.RefreshBounds();
+        Debug.Log($"[Snowpaw Station] Дровник создан в {WoodShedPosition} (до 6 поленьев).");
     }
 
     private static Transform FindInScene(Scene scene, string namePart)

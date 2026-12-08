@@ -22,6 +22,7 @@ public sealed class DialogueManager : MonoBehaviour
 {
     private const float TextSpeed = 60f; // символов в секунду
     private const string AnswerPlate = "ВАШ ОТВЕТ";
+    private static readonly Color ChoiceBackdrop = new Color(0f, 0f, 0f, 0.32f);
 
     /// <summary>Идентификатор замка движения на время диалога.</summary>
     private const string DialogueLockId = "dialogue_move";
@@ -526,6 +527,9 @@ public sealed class DialogueManager : MonoBehaviour
             }
 
             bool selected = i == selectedChoice;
+
+            // Затемняем подложку варианта, чтобы ответы визуально отделялись от реплики вопроса.
+            UiTheme.Fill(row, ChoiceBackdrop);
 
             // Выбранная строка — единственный «активный» элемент: белая черта слева
             // и полный белый текст. Остальные приглушены, но остаются белыми.
