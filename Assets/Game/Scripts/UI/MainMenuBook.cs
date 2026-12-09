@@ -58,9 +58,6 @@ public sealed class MainMenuBook : MonoBehaviour
     private TextMesh startText;
     private TextMesh continueText;
 
-    // Надпись модели, к которой дорисовываем подсказку «E — ».
-    private Renderer backWord;
-
     private Transform sliderSound;
     private Transform sliderMusic;
     private BoxCollider trackSound;
@@ -103,6 +100,13 @@ public sealed class MainMenuBook : MonoBehaviour
 
     public bool IsOpen => opened;
 
+    /// <summary>
+    /// Открыт ли разворот меню прямо сейчас. Другие полноэкранные оверлеи
+    /// (например, предупреждение о нехватке тепла) по этому флагу уступают
+    /// место странице меню.
+    /// </summary>
+    public static bool IsOpenAnywhere { get; private set; }
+
     private void Awake()
     {
         if (animator == null)
@@ -136,7 +140,10 @@ public sealed class MainMenuBook : MonoBehaviour
         trackMusic = MakeTrack("Шкала музыка");
 
         BuildRows();
-        CacheWords();
+
+        // Базовая раскраска подписей ставится сразу: иначе до первого наведения
+        // строки светят цветом ассета и «сереют» при первом же ховере.
+        ApplyHover();
 
         // Модель меню лежит ровно на месте обычного дневника, поэтому в комнате
         // видна только одна из двух: дневник — до старта, блокнот меню — на странице.
@@ -158,48 +165,6 @@ public sealed class MainMenuBook : MonoBehaviour
         rows[3] = new Row { Path = "Выйти из игры", Renderer = quitRenderer, Collider = MakeCollider("Выйти из игры"), Action = QuitGame };
         // «Назад» — единственный кликабельный пункт страницы настроек.
         rows[4] = new Row { Path = "Назад", Renderer = backRenderer, Collider = MakeCollider("Назад"), Action = CloseSettings };
-    }
-
-    // Надпись модели, рядом с которой рисуется подсказка.
-    private void CacheWords()
-    {
-        backWord = FindRenderer("Назад");
-    }
-
-    /// <summary>
-    /// Текст на страницах — выжженная геометрия модели, поэтому подсказку «E — »
-    /// дорисовываем поверх кадра у экранной позиции надписи «Назад».
-    /// </summary>
-    private void OnGUI()
-    {
-        if (!opened || viewCamera == null || flipPending || Event.current.type != EventType.Repaint)
-        {
-            return;
-        }
-
-        float pixels = Mathf.Clamp(Screen.height * 0.0125f, 8f, 30f);
-        if (backWord == null)
-        {
-            CacheWords();
-        }
-
-        if (!onSettings || backWord == null)
-        {
-            return;
-        }
-
-        Vector3 point = viewCamera.WorldToScreenPoint(backWord.bounds.center);
-        if (point.z <= 0f)
-        {
-            return;
-        }
-
-        GUIStyle style = UiTheme.Label(pixels, Ink);
-        Vector2 word = style.CalcSize(new GUIContent("Назад"));
-        Vector2 hint = style.CalcSize(new GUIContent("E — "));
-        float centerY = Screen.height - point.y;
-        GUI.Label(new Rect(point.x - word.x * 0.5f - pixels * 2.6f - hint.x,
-            centerY - hint.y * 0.5f, hint.x, hint.y), "E — ", style);
     }
 
     // ================= ЖИЗНЕННЫЙ ЦИКЛ =================
@@ -236,6 +201,7 @@ public sealed class MainMenuBook : MonoBehaviour
         Cursor.visible = true;
 
         opened = true;
+        IsOpenAnywhere = true;
         hover = -1;
         dragging = -1;
         onSettings = false;
@@ -261,6 +227,7 @@ public sealed class MainMenuBook : MonoBehaviour
         }
 
         opened = false;
+        IsOpenAnywhere = false;
         choosing = false;
         hover = -1;
         dragging = -1;
@@ -285,6 +252,7 @@ public sealed class MainMenuBook : MonoBehaviour
 
     private void OnDestroy()
     {
+        IsOpenAnywhere = false;
         UnbindAudio();
         ShowHud();
 
@@ -435,12 +403,7 @@ public sealed class MainMenuBook : MonoBehaviour
             }
         }
 
-        // Страница настроек закрывается и по Esc, и по E — так же, как подписано на ней.
-        if (onSettings && !flipPending && (PressedEscape() || PressedInteract()))
-        {
-            CloseSettings();
-        }
-
+        // Клавиатура в главном меню не работает: страницы перелистываются только мышью.
         // Клипы перелистывания не несут событий, поэтому конец переворота
         // отсчитывается по времени, а не по анимации.
         if (flipPending && Time.unscaledTime >= flipUntil)
@@ -615,12 +578,7 @@ public sealed class MainMenuBook : MonoBehaviour
 
     private void RefreshContinue()
     {
-        if (continueRenderer == null)
-        {
-            return;
-        }
-
-        continueRenderer.material.color = hasProgress ? Ink : Disabled;
+        ApplyHover();
     }
 
     private void ApplyHover()
@@ -632,13 +590,9 @@ public sealed class MainMenuBook : MonoBehaviour
                 // «Назад» подсвечивается только когда открыта страница настроек,
                 // «Продолжить» — только когда есть сохранение.
                 bool lit = i == hover && (i != 4 || onSettings) && (i != 1 || hasProgress);
-                rows[i].Renderer.material.color = lit ? Accent : Ink;
+                bool disabled = i == 1 && !hasProgress;
+                rows[i].Renderer.material.color = disabled ? Disabled : (lit ? Accent : Ink);
             }
-        }
-
-        if (continueRenderer != null && !hasProgress)
-        {
-            continueRenderer.material.color = Disabled;
         }
     }
 
@@ -676,24 +630,6 @@ public sealed class MainMenuBook : MonoBehaviour
     private static bool PressedClick()
     {
         return ClickDown();
-    }
-
-    private static bool PressedEscape()
-    {
-#if ENABLE_INPUT_SYSTEM
-        return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
-#else
-        return Input.GetKeyDown(KeyCode.Escape);
-#endif
-    }
-
-    private static bool PressedInteract()
-    {
-#if ENABLE_INPUT_SYSTEM
-        return Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
-#else
-        return Input.GetKeyDown(KeyCode.E);
-#endif
     }
 
     private int Pick(Vector2 screen)

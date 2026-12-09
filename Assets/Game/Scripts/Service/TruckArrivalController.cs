@@ -76,19 +76,18 @@ public sealed class TruckArrivalController : MonoBehaviour
     // Сторона островка задаётся заказом, а не жребием: машины должны объезжать все шесть мест.
     private PumpSide forcedSide = PumpSide.Auto;
 
-    // Доводка на последних сантиметрах: вместо телепорта в точку машина плавно «докатывается» до неё.
-    private Vector3 parkFrom;
-    private Vector3 parkTo;
-    private float parkYawFrom;
+    // Ось островка: к ней доворачивается корпус на последних метрах подъезда.
     private float parkYawTo;
-    private float parkProgress;
-    private const float ParkingBlendSeconds = 0.35f;
 
     // Выравнивание перед остановкой: последние метры подъезда корпус доворачивается
     // по оси островка, иначе машина замирала под углом, в который её завёл кривой
     // участок сплайна, и на парковке это выглядело как «поворот перед остановкой».
     private const float StraightenDistance = 2.2f;
     private const float StraightenRate = 140f;
+
+    // Перед самой остановкой руль плавно возвращается в ноль: водитель не выкручивает
+    // колёса до упора на последних метрах, а выравнивает их к моменту остановки.
+    private const float SteerStraightenDistance = 3.5f;
 
     // Руль: машина поворачивает не «поворотом ломаной», а поворотом передних
     // колёс — курс интегрируется велосипедной моделью (Ackermann).
@@ -129,7 +128,6 @@ public sealed class TruckArrivalController : MonoBehaviour
     {
         None,
         Arriving,
-        Parking,
         Parked,
         Leaving,
     }
@@ -778,11 +776,6 @@ public sealed class TruckArrivalController : MonoBehaviour
         // Едет машина каждый кадр — иначе на 60 fps она бы дёргалась целиком.
         AdvanceMotion(dt);
 
-        if (motion == Motion.Parking)
-        {
-            AdvanceParking(dt);
-        }
-
         // А вот кузов качается покадрово: поза раскачки пересчитывается ровно
         // 12 раз в секунду. Между пересчётами кузов держит наклон как на кадре
         // анимации, и это заметно именно на покачивании.
@@ -807,9 +800,8 @@ public sealed class TruckArrivalController : MonoBehaviour
 
             if (reached)
             {
-                // Не телепорт: последние сантиметры машина проезжает в отдельной фазе Parking,
-                // иначе на 60 fps виден рывок ровно в момент остановки.
-                BeginParking(arrivalTarget);
+                // Точку остановки не доводим: машина встаёт там, где доехала.
+                FinishArrival();
             }
 
             return;
@@ -836,50 +828,28 @@ public sealed class TruckArrivalController : MonoBehaviour
     }
 
     /// <summary>
-    /// Начать финальную доводку: запоминаем текущую позу и точку остановки, движение
-    /// переводим в короткий плавный переход. Без этого машина телепортировалась в точку
-    /// одним кадром и заметно «дёргалась» в момент парковки.
+    /// Приехали. Машина останавливается там, где доехала: точку остановки не «доводим»,
+    /// как встала — так и стоит. Руль к этому моменту уже выровнен на подъезде.
     /// </summary>
-    private void BeginParking(Vector3 target)
+    private void FinishArrival()
     {
-        parkFrom = truck.position;
-        parkTo = target;
-        parkYawFrom = truck.eulerAngles.y;
-        // Курс доводки — ось островка (колонки стоят вдоль неё), а не тот угол,
-        // с которым машина доехала по кривой: иначе она замирала наискосок.
-        float aligned = parkYawTo;
-        parkYawTo = Mathf.Abs(Mathf.DeltaAngle(parkYawFrom, aligned)) <= 90f ? aligned : aligned + 180f;
-        parkProgress = 0f;
         speed = 0f;
         lastSpeed = 0f;
-        motion = Motion.Parking;
-    }
-
-    private void AdvanceParking(float dt)
-    {
-        parkProgress = Mathf.Min(1f, parkProgress + dt / ParkingBlendSeconds);
-        float t = Mathf.SmoothStep(0f, 1f, parkProgress);
-        truck.position = Vector3.Lerp(parkFrom, parkTo, t);
-        truck.rotation = Quaternion.Euler(0f, Mathf.LerpAngle(parkYawFrom, parkYawTo, t), 0f);
-
-        if (parkProgress < 1f)
-        {
-            return;
-        }
-
-        truck.position = parkTo;
-        lastPosition = parkTo;
-        if (route != null)
-        {
-            routeDistance = route.StopDistance;
-        }
-        motion = Motion.Parked;
         steer = 0f;
         if (wheelSpin != null)
         {
             wheelSpin.SetSteer(0f);
         }
+
+        if (route != null)
+        {
+            routeDistance = Mathf.Min(routeDistance, route.StopDistance);
+        }
+
+        lastPosition = truck.position;
+        motion = Motion.Parked;
         settleTimer = SettleDuration;
+
         Action arrivalCallback = arrived;
         arrived = null;
         arrivalCallback?.Invoke();
@@ -891,7 +861,7 @@ public sealed class TruckArrivalController : MonoBehaviour
     /// </summary>
     private void AdvanceMotion(float dt)
     {
-        if (motion == Motion.Parked || motion == Motion.Parking)
+        if (motion == Motion.Parked)
         {
             settleTimer = Mathf.Max(0f, settleTimer - dt);
             return;
@@ -912,9 +882,9 @@ public sealed class TruckArrivalController : MonoBehaviour
 
             // Последние метры — дотормаживание без ступеньки: на дистанции меньше полутора
             // метров скорость гасим линейно, иначе в момент остановки машина «клюёт».
-            if (remaining < 2.5f)
+            if (remaining < 1.6f)
             {
-                speed = Mathf.Min(speed, Mathf.Max(0.30f, remaining * 0.9f));
+                speed = Mathf.Min(speed, Mathf.Max(0.50f, remaining * 1.0f));
             }
 
             // Скорость гасим в повороте: угол между касательными на участке
@@ -949,6 +919,15 @@ public sealed class TruckArrivalController : MonoBehaviour
             }
 
             targetSteer = Mathf.Clamp(targetSteer, -MaxSteerAngle, MaxSteerAngle);
+
+            // На последних метрах руль плавно возвращается в ноль: водитель выравнивает
+            // колёса к остановке, а не выкручивает их в упор, подруливая к точке в упор.
+            if (motion == Motion.Arriving)
+            {
+                float steerFade = Mathf.Clamp01((travelTarget - routeDistance) / SteerStraightenDistance);
+                targetSteer *= Mathf.SmoothStep(0f, 1f, steerFade);
+            }
+
             steer = Mathf.MoveTowards(steer, targetSteer, SteerRate * dt);
 
             // Курс меняется от угла руля, а не от касательной ломаной.
