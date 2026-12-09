@@ -14,11 +14,11 @@ using UnityEngine.InputSystem;
 [DisallowMultipleComponent]
 public sealed class MainMenuBook : MonoBehaviour
 {
-    private static readonly Color Ink = new Color(0.231f, 0.290f, 0.271f);
-    private static readonly Color Accent = new Color(0.659f, 0.251f, 0.180f);
+    private static readonly Color Ink = new Color(0.18f, 0.21f, 0.20f);
+    private static readonly Color Accent = new Color(0.62f, 0.23f, 0.16f);
     // Выцветший цвет для недоступного пункта: на кремовой бумаге он читается
     // как серая надпись, а не как обычный тёмный текст.
-    private static readonly Color Disabled = new Color(0.58f, 0.55f, 0.48f);
+    private static readonly Color Disabled = new Color(0.46f, 0.44f, 0.38f);
 
     /// <summary>Длина клипов перелистывания (TurnMenuToSettings / TurnSettingsToMenu).</summary>
     private const float FlipDuration = 2f;
@@ -44,6 +44,10 @@ public sealed class MainMenuBook : MonoBehaviour
 
     /// <summary>Пункт уже выбран: ждём подмены дневника и больше не ловим мышь.</summary>
     private bool choosing;
+    private bool confirmingNewGame;
+    private int confirmOpenedFrame = -1;
+    private int confirmClosedFrame = -1;
+    private Mesh runtimeStartMesh;
 
     private AnimationClip menuPose;
     private AnimationClip settingsPose;
@@ -99,6 +103,8 @@ public sealed class MainMenuBook : MonoBehaviour
     }
 
     public bool IsOpen => opened;
+    public bool IsConfirmingNewGame => confirmingNewGame;
+    public bool IsChoosing => choosing;
 
     /// <summary>
     /// Открыт ли разворот меню прямо сейчас. Другие полноэкранные оверлеи
@@ -149,6 +155,7 @@ public sealed class MainMenuBook : MonoBehaviour
         trackSound = MakeTrack("Шкала звуки");
         trackMusic = MakeTrack("Шкала музыка");
 
+        EnsureStartNewGameMesh();
         BuildRows();
 
         // Базовая раскраска подписей ставится сразу: иначе до первого наведения
@@ -167,14 +174,53 @@ public sealed class MainMenuBook : MonoBehaviour
         }
     }
 
+    private void EnsureStartNewGameMesh()
+    {
+        Transform startNode = Find("Начать игру");
+        if (startNode == null)
+        {
+            return;
+        }
+
+        MeshFilter filter = startNode.GetComponent<MeshFilter>();
+        if (filter == null)
+        {
+            return;
+        }
+
+        // Если к префабу/сцене ещё не привязан запечённый меш «Начать новую игру»
+        // (старый «Начать игру» был шириной ~0.079 м, новый ~0.123 м), строим его в рантайме.
+        if (filter.sharedMesh == null || filter.sharedMesh.bounds.size.x < 0.10f)
+        {
+            runtimeStartMesh = MainMenuTextMeshBuilder.CreateStartNewGameMesh();
+            filter.sharedMesh = runtimeStartMesh;
+        }
+    }
+
     private void BuildRows()
     {
+        // Имя узла «Начать игру» в иерархии сохранено для Avatar и анимаций перелистывания;
+        // отображаемый на нём меш — «Начать новую игру».
         rows[0] = new Row { Path = "Начать игру", Renderer = startRenderer, Collider = MakeCollider("Начать игру"), Action = StartGame };
         rows[1] = new Row { Path = "Продолжить", Renderer = continueRenderer, Collider = MakeCollider("Продолжить"), Action = ContinueGame };
         rows[2] = new Row { Path = "Настройки", Renderer = settingsRenderer, Collider = MakeCollider("Настройки"), Action = OpenSettings };
         rows[3] = new Row { Path = "Выйти из игры", Renderer = quitRenderer, Collider = MakeCollider("Выйти из игры"), Action = QuitGame };
         // «Назад» — единственный кликабельный пункт страницы настроек.
         rows[4] = new Row { Path = "Назад", Renderer = backRenderer, Collider = MakeCollider("Назад"), Action = CloseSettings };
+
+        // Неравномерный свет ламп на наклонной странице высветлял правую часть длинной
+        // строки («ую игру»): Unlit-шейдер сохраняет ровный цвет чернил по всей ширине кнопок.
+        Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
+        if (unlit != null)
+        {
+            for (int i = 0; i < rows.Length; i++)
+            {
+                if (rows[i].Renderer != null)
+                {
+                    rows[i].Renderer.material.shader = unlit;
+                }
+            }
+        }
     }
 
     // ================= ЖИЗНЕННЫЙ ЦИКЛ =================
@@ -212,6 +258,9 @@ public sealed class MainMenuBook : MonoBehaviour
 
         opened = true;
         IsOpenAnywhere = true;
+        confirmingNewGame = false;
+        confirmOpenedFrame = -1;
+        confirmClosedFrame = -1;
         hover = -1;
         dragging = -1;
         onSettings = false;
@@ -239,6 +288,9 @@ public sealed class MainMenuBook : MonoBehaviour
         opened = false;
         IsOpenAnywhere = false;
         choosing = false;
+        confirmingNewGame = false;
+        confirmOpenedFrame = -1;
+        confirmClosedFrame = -1;
         hover = -1;
         dragging = -1;
         EnsureMenuLight(false);
@@ -265,6 +317,12 @@ public sealed class MainMenuBook : MonoBehaviour
         IsOpenAnywhere = false;
         UnbindAudio();
         ShowHud();
+
+        if (runtimeStartMesh != null)
+        {
+            Destroy(runtimeStartMesh);
+            runtimeStartMesh = null;
+        }
 
         // Ассет рендерера общий: не оставляем в нём крупный пиксель меню.
         PsxPixelSize.Apply(PsxPixelSize.Game);
@@ -380,6 +438,39 @@ public sealed class MainMenuBook : MonoBehaviour
             return;
         }
 
+        if (hasProgress && !SaveStore.Exists)
+        {
+            hasProgress = false;
+            ApplyHover();
+        }
+
+        if (AdminPanel.IsOpen)
+        {
+            if (hover != -1 || dragging != -1)
+            {
+                hover = -1;
+                dragging = -1;
+                ApplyHover();
+            }
+
+            return;
+        }
+
+        if (confirmingNewGame)
+        {
+            if (Time.frameCount > confirmOpenedFrame && EscapePressed())
+            {
+                CancelNewGameConfirmation();
+            }
+
+            return;
+        }
+
+        if (Time.frameCount == confirmClosedFrame)
+        {
+            return;
+        }
+
         Vector2 pointer = PointerPosition();
         bool overBook = pointer.x >= 0f && pointer.x <= Screen.width && pointer.y >= 0f && pointer.y <= Screen.height;
 
@@ -429,11 +520,65 @@ public sealed class MainMenuBook : MonoBehaviour
 
     public void StartGame()
     {
-        if (!IsOpen || choosing)
+        if (!IsOpen || choosing || confirmingNewGame)
         {
             return;
         }
 
+        hasProgress = SaveService.HasProgress;
+        ApplyHover();
+
+        if (hasProgress)
+        {
+            OpenNewGameConfirmation();
+            return;
+        }
+
+        BeginNewGameChoice();
+    }
+
+    public void ConfirmNewGame()
+    {
+        if (!IsOpen || !confirmingNewGame || choosing)
+        {
+            return;
+        }
+
+        confirmingNewGame = false;
+        confirmOpenedFrame = -1;
+        SaveService.DeleteProgress();
+        hasProgress = false;
+        ApplyHover();
+        BeginNewGameChoice();
+    }
+
+    public void CancelNewGameConfirmation()
+    {
+        if (!confirmingNewGame)
+        {
+            return;
+        }
+
+        confirmingNewGame = false;
+        confirmOpenedFrame = -1;
+        confirmClosedFrame = Time.frameCount;
+        hover = -1;
+        ApplyHover();
+        Sound(false);
+    }
+
+    private void OpenNewGameConfirmation()
+    {
+        confirmingNewGame = true;
+        confirmOpenedFrame = Time.frameCount;
+        hover = -1;
+        dragging = -1;
+        ApplyHover();
+        Sound(true);
+    }
+
+    private void BeginNewGameChoice()
+    {
         choosing = true;
         hover = -1;
         ApplyHover();
@@ -443,7 +588,7 @@ public sealed class MainMenuBook : MonoBehaviour
 
     private void ContinueGame()
     {
-        if (!hasProgress || choosing)
+        if (!hasProgress || choosing || confirmingNewGame)
         {
             Sound(false);
             return;
@@ -454,6 +599,77 @@ public sealed class MainMenuBook : MonoBehaviour
         ApplyHover();
         Sound(false);
         StartCoroutine(FinishChoice(onContinue));
+    }
+
+    private void OnGUI()
+    {
+        if (!opened || !confirmingNewGame || choosing || AdminPanel.IsOpen || SceneLoadingScreen.IsCoveringScreen)
+        {
+            return;
+        }
+
+        int previousDepth = GUI.depth;
+        GUI.depth = -50;
+        try
+        {
+            float s = UiTheme.Scale;
+            UiTheme.Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0f, 0f, 0f, 0.62f));
+
+            float width = Mathf.Min(460f * s, Screen.width - 32f * s);
+            float pad = 24f * s;
+            float innerWidth = Mathf.Max(120f, width - pad * 2f);
+
+            const string titleText = "Начать новую игру?";
+            const string bodyText = "Все текущие сохранения будут удалены.\nНачать игру с самого начала?";
+
+            GUIStyle titleStyle = UiTheme.Label(22f, UiTheme.Cream, FontStyle.Bold, TextAnchor.MiddleCenter);
+            GUIStyle bodyStyle = UiTheme.Label(16f, UiTheme.Text, FontStyle.Normal, TextAnchor.MiddleCenter, wordWrap: true);
+
+            float titleHeight = 32f * s;
+            float bodyHeight = UiTheme.TextHeight(bodyStyle, bodyText, innerWidth);
+            float buttonHeight = 38f * s;
+            float gap = 12f * s;
+            float panelHeight = pad + titleHeight + 10f * s + bodyHeight + 18f * s + buttonHeight + pad;
+
+            Rect panelRect = new Rect(
+                (Screen.width - width) * 0.5f,
+                (Screen.height - panelHeight) * 0.5f,
+                width,
+                panelHeight);
+
+            UiTheme.Frame(panelRect, UiTheme.Night, UiTheme.Frost);
+
+            float y = panelRect.y + pad;
+            GUI.Label(new Rect(panelRect.x + pad, y, innerWidth, titleHeight), titleText, titleStyle);
+            y += titleHeight + 10f * s;
+
+            GUI.Label(new Rect(panelRect.x + pad, y, innerWidth, bodyHeight), bodyText, bodyStyle);
+            y += bodyHeight + 18f * s;
+
+            float buttonWidth = (innerWidth - gap) * 0.5f;
+            Rect confirmRect = new Rect(panelRect.x + pad, y, buttonWidth, buttonHeight);
+            Rect cancelRect = new Rect(panelRect.x + pad + buttonWidth + gap, y, buttonWidth, buttonHeight);
+
+            bool canClick = Time.frameCount > confirmOpenedFrame;
+            bool confirmClicked = UiTheme.Button(confirmRect, "Подтвердить", 17f);
+            bool cancelClicked = UiTheme.Button(cancelRect, "Отмена", 17f);
+
+            if (canClick)
+            {
+                if (confirmClicked)
+                {
+                    ConfirmNewGame();
+                }
+                else if (cancelClicked)
+                {
+                    CancelNewGameConfirmation();
+                }
+            }
+        }
+        finally
+        {
+            GUI.depth = previousDepth;
+        }
     }
 
     /// <summary>
@@ -640,6 +856,15 @@ public sealed class MainMenuBook : MonoBehaviour
     private static bool PressedClick()
     {
         return ClickDown();
+    }
+
+    private static bool EscapePressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.Escape);
+#endif
     }
 
     private int Pick(Vector2 screen)

@@ -35741,6 +35741,7 @@ GameObject:
   - component: {fileID: 576089652}
   - component: {fileID: 576089651}
   - component: {fileID: 576089650}
+  - component: {fileID: 576089655}
   m_Layer: 0
   m_Name: PlayerCamera_ThirdPerson
   m_TagString: Untagged
@@ -35795,7 +35796,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 576089648}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dbe43d662878a7c43bcd44d43c9e2094, type: 3}
   m_Name: 
@@ -35809,7 +35810,7 @@ MonoBehaviour:
     m_Bits: 0
   MinimumDistanceFromTarget: 0.3
   AvoidObstacles:
-    Enabled: 1
+    Enabled: 0
     DistanceLimit: 0
     MinimumOcclusionTime: 0
     CameraRadius: 0.25
@@ -35962,6 +35963,32 @@ MonoBehaviour:
       BarrelClipping: 0.25
       Anamorphism: 0
   BlendHint: 0
+--- !u!114 &576089655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 576089648}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bcb6b1e68f782848ada9726c06a30f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 674207752}
+  targetCamera: {fileID: 0}
+  occlusionLayers:
+    serializedVersion: 2
+    m_Bits: 3
+  targetVerticalOffset: -0.25
+  castRadius: 0.3
+  cameraOverlapRadius: 0.45
+  targetClearance: 0.35
+  maxTerrainDimension: 80
+  fadedAlpha: 0.15
+  fadeOutSpeed: 10
+  fadeInSpeed: 6
+  restoreDelay: 0.08
 --- !u!1001 &576118822
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -38224,6 +38251,22 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -7335086194383108179, guid: 9e9e21d57a573f04d9656ea970d1e45f, type: 3}
+--- !u!114 &610724244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610724236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7c415b234ce63c4f9bf94eace70063c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mergeGap: 0.25
+  ignoreFlatGroundHeight: 0
+  flatGroundMaxY: 1
+  linkedRoofRenderers: []
 --- !u!1 &611166916
 GameObject:
   m_ObjectHideFlags: 0
@@ -52689,6 +52732,11 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -1261312527183447255, guid: 9e9e21d57a573f04d9656ea970d1e45f, type: 3}
+--- !u!23 &871450546 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 3638655144875140556, guid: 9e9e21d57a573f04d9656ea970d1e45f, type: 3}
+  m_PrefabInstance: {fileID: 1464941206}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &871926898
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -54877,6 +54925,23 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -9195664814420193456, guid: 9e9e21d57a573f04d9656ea970d1e45f, type: 3}
+--- !u!114 &920783562
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 920783550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7c415b234ce63c4f9bf94eace70063c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mergeGap: 0
+  ignoreFlatGroundHeight: 0.15
+  flatGroundMaxY: 1
+  linkedRoofRenderers:
+  - {fileID: 871450546}
 --- !u!1001 &923491472
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -88063,9 +88128,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -6768046723230340336, guid: 9e9e21d57a573f04d9656ea970d1e45f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 920783554}
+    - targetCorrespondingSourceObject: {fileID: -6768046723230340336, guid: 9e9e21d57a573f04d9656ea970d1e45f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 920783562}
     - targetCorrespondingSourceObject: {fileID: -7895960806692541773, guid: 9e9e21d57a573f04d9656ea970d1e45f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 610724240}
+    - targetCorrespondingSourceObject: {fileID: -7895960806692541773, guid: 9e9e21d57a573f04d9656ea970d1e45f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 610724244}
     - targetCorrespondingSourceObject: {fileID: -7017571306864801893, guid: 9e9e21d57a573f04d9656ea970d1e45f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 871450544}
@@ -100871,6 +100942,7 @@ GameObject:
   - component: {fileID: 1669763866}
   - component: {fileID: 1669763865}
   - component: {fileID: 1669763864}
+  - component: {fileID: 1669763867}
   m_Layer: 0
   m_Name: Ground
   m_TagString: Untagged
@@ -100969,6 +101041,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1669763862}
   m_Mesh: {fileID: 4300000, guid: 9bc455d9f013c9a448a113a52446c41d, type: 2}
+--- !u!114 &1669763867
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1669763862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0c80aeed2e0b044993dc7041bf60284, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ignoreOcclusion: 1
+  extraRenderers: []
 --- !u!1 &1670880232
 GameObject:
   m_ObjectHideFlags: 0

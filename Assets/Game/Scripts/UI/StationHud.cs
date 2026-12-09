@@ -97,6 +97,8 @@ public sealed class StationHud : MonoBehaviour
         shownSnapshot = snapshot;
         if (snapshot == null)
         {
+            displayedDay = 1;
+            phaseLabel = GetPhaseLabel(DayLoopManager.DayState.Morning);
             return;
         }
 
@@ -274,7 +276,7 @@ public sealed class StationHud : MonoBehaviour
             return;
         }
 
-        if (SaveService.Pending != null && SaveService.Pending != shownSnapshot)
+        if (SaveService.Pending != shownSnapshot)
         {
             RefreshValues();
         }

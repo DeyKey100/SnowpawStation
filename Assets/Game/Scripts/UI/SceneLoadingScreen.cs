@@ -69,6 +69,12 @@ public class SceneLoadingScreen : MonoBehaviour
 
     private static string activeZoneKey = string.Empty;
 
+    public static void ClearSavedFacings()
+    {
+        SavedFacings.Clear();
+        activeZoneKey = string.Empty;
+    }
+
     /// <summary>Домен не перезагружается между запусками Play Mode — сбрасываем статики вручную.</summary>
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()

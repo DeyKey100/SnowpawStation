@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: AZS_LampGlow
+    second: {fileID: 2100000, guid: 6e83a6d833ca5204595135710b14ab1a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: "\u0410\u0417\u0421 \u2022 Snowpaw Station"
     second: {fileID: 2100000, guid: 33152e4eb20ac5e44ac75da038bf3cc4, type: 2}
   - first:
@@ -15,11 +20,6 @@ ModelImporter:
       name: "\u0411\u0435\u043D\u0437\u043E\u043A\u043E\u043B\u043E\u043D\u043A\u0438
         \u2022 Snowpaw"
     second: {fileID: 2100000, guid: 0e3d55e113224634db022fb243dfef18, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: AZS_LampGlow
-    second: {fileID: 2100000, guid: 6e83a6d833ca5204595135710b14ab1a, type: 2}
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
@@ -57,7 +57,7 @@ ModelImporter:
     extraExposedTransformPaths: []
     extraUserProperties: []
     clipAnimations: []
-    isReadable: 0
+    isReadable: 1
   meshes:
     lODScreenPercentages: []
     globalScale: 1
