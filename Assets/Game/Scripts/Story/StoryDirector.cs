@@ -63,9 +63,10 @@ public sealed class StoryDirector : MonoBehaviour
         Service = gameObject.AddComponent<ServiceDirector>();
         gameObject.AddComponent<Day1WorldBootstrap>();
         gameObject.AddComponent<PlayerColdEffects>();
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+
+        // Чит-меню нужно и в релизном билде: раньше панель добавлялась только
+        // в редакторе и development-сборке, поэтому в игре `~` ничего не открывал.
         gameObject.AddComponent<AdminPanel>();
-#endif
         RegisterDialogueActions();
     }
 
