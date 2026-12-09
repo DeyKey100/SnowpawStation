@@ -708,47 +708,7 @@ MonoBehaviour:
           y: 0
           z: 0
           w: 1
-    - Position:
-        x: -48.19683
-        y: 0.77500004
-        z: -36.16324
-      TangentIn:
-        x: 1.0331358
-        y: -0
-        z: 1.8959513
-      TangentOut:
-        x: -1.0331358
-        y: 0
-        z: -1.8959513
-      Rotation:
-        value:
-          x: 0
-          y: 0
-          z: 0
-          w: 1
-    - Position:
-        x: -51.180313
-        y: 0.77500004
-        z: -41.36808
-      TangentIn:
-        x: 1.1059854
-        y: -0
-        z: 1.8547491
-      TangentOut:
-        x: -1.1059854
-        y: 0
-        z: -1.8547491
-      Rotation:
-        value:
-          x: 0
-          y: 0
-          z: 0
-          w: 1
     m_MetaData:
-    - Mode: 4
-      Tension: 0.5
-    - Mode: 4
-      Tension: 0.5
     - Mode: 4
       Tension: 0.5
     - Mode: 4
@@ -24934,47 +24894,7 @@ MonoBehaviour:
           y: 0
           z: 0
           w: 1
-    - Position:
-        x: -47.10002
-        y: 0.77500004
-        z: -34.117104
-      TangentIn:
-        x: 1.0014073
-        y: -0
-        z: 1.912693
-      TangentOut:
-        x: -1.0014073
-        y: 0
-        z: -1.912693
-      Rotation:
-        value:
-          x: 0
-          y: 0
-          z: 0
-          w: 1
-    - Position:
-        x: -50.002457
-        y: 0.77500004
-        z: -39.3674
-      TangentIn:
-        x: 1.079853
-        y: -0
-        z: 1.8699734
-      TangentOut:
-        x: -1.079853
-        y: 0
-        z: -1.8699734
-      Rotation:
-        value:
-          x: 0
-          y: 0
-          z: 0
-          w: 1
     m_MetaData:
-    - Mode: 4
-      Tension: 0.5
-    - Mode: 4
-      Tension: 0.5
     - Mode: 4
       Tension: 0.5
     - Mode: 4
@@ -34902,6 +34822,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   storage: {fileID: 420484902}
+  focusPoint: {fileID: 0}
+  choppingSettings:
+    baseSpeed: 1.4
+    speedPerMiss: 0.05
+    maxSpeed: 1.9
+    maxStepPerFrame: 0.12
+    sweetSpotMin: 0.4
+    sweetSpotMax: 0.6
+    exactHitMin: 0.45
+    exactHitMax: 0.55
+    missGracePadding: 0.035
+    missGraceDuration: 0.18
+    hitFeedbackDuration: 0.8
+    missFeedbackDuration: 0.7
+    resultDisplayDuration: 0.35
+  cameraSettings:
+    playerClearRadius: 0.75
+    sidePadding: 0.35
+    maxSideOffset: 3.5
+    lookAtYOffset: 0.05
+    fieldOfView: 55
+    priority: 30
+    obstacleRadius: 0.22
 --- !u!65 &558208270
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -59569,47 +59512,7 @@ MonoBehaviour:
           y: 0
           z: 0
           w: 1
-    - Position:
-        x: -47.958126
-        y: 0.77500004
-        z: -35.72486
-      TangentIn:
-        x: 1.0263723
-        y: -0
-        z: 1.8995852
-      TangentOut:
-        x: -1.0263723
-        y: 0
-        z: -1.8995852
-      Rotation:
-        value:
-          x: 0
-          y: 0
-          z: 0
-          w: 1
-    - Position:
-        x: -50.924957
-        y: 0.77500004
-        z: -40.93917
-      TangentIn:
-        x: 1.1005892
-        y: -0
-        z: 1.857933
-      TangentOut:
-        x: -1.1005892
-        y: 0
-        z: -1.857933
-      Rotation:
-        value:
-          x: 0
-          y: 0
-          z: 0
-          w: 1
     m_MetaData:
-    - Mode: 4
-      Tension: 0.5
-    - Mode: 4
-      Tension: 0.5
     - Mode: 4
       Tension: 0.5
     - Mode: 4
@@ -81497,6 +81400,13 @@ MonoBehaviour:
   letterboxHeight: 0.1
   letterboxFade: 0.8
   allowSkip: 1
+  showTitle: 1
+  titleText: Snowpaw Station
+  titleDelay: 1.7
+  titleFadeIn: 2.5
+  titleHold: 3
+  titleFadeOut: 2.5
+  titleVerticalPosition: 0.28
   previewWhenStartedHere: 0
   validationClearance: 2.5
 --- !u!4 &1341641246
