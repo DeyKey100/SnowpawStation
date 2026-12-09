@@ -307,6 +307,9 @@ public sealed class TruckArrivalController : MonoBehaviour
         bodyPivot = null;
         route = null;
         routeDistance = 0f;
+        speed = 0f;
+        lastSpeed = 0f;
+        steer = 0f;
         motion = Motion.None;
     }
 
@@ -808,7 +811,8 @@ public sealed class TruckArrivalController : MonoBehaviour
         }
 
         bool gone = route != null
-            ? (truck.position - route.Sample(route.TotalLength, out _)).sqrMagnitude <= 1.0f
+            ? routeDistance >= route.TotalLength - 0.1f ||
+              (truck.position - route.Sample(route.TotalLength, out _)).sqrMagnitude <= 1.0f
             : (truck.position - leavePoint).sqrMagnitude <= ArriveTolerance * ArriveTolerance;
 
         if (gone)
@@ -957,6 +961,18 @@ public sealed class TruckArrivalController : MonoBehaviour
                 {
                     bestDist = d;
                     bestS = s;
+                }
+            }
+
+            {
+                Vector3 qEnd = route.Sample(toS, out _);
+                float dxEnd = qEnd.x - truck.position.x;
+                float dzEnd = qEnd.z - truck.position.z;
+                float dEnd = dxEnd * dxEnd + dzEnd * dzEnd;
+                if (dEnd < bestDist)
+                {
+                    bestDist = dEnd;
+                    bestS = toS;
                 }
             }
 

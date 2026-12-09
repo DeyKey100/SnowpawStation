@@ -33,10 +33,13 @@ namespace Snowpaw.Service
         private const float HonkMinDelay = 4f;
         private const float HonkMaxDelay = 8f;
 
-        /// <summary>Ближе этого игрок уже подошёл — молчим, чтобы не орать в лицо.</summary>
-        private const float NearPlayerDistance = 6.5f;
+        /// <summary>Ближе этого от борта машины игрок уже подошёл — молчим, чтобы не орать в лицо.</summary>
+        private const float NearPlayerDistance = 1.6f;
+        private const float VerticalNearLimit = 3f;
+        private const string PlayerTag = "Player";
 
         private TruckArrivalController driver;
+        private Collider bodyCollider;
         private AudioSource idle;
         private AudioSource drive;
         private AudioSource horn;
@@ -79,6 +82,7 @@ namespace Snowpaw.Service
         private void Setup(string assetPath, TruckArrivalController owner)
         {
             driver = owner;
+            bodyCollider = GetComponent<Collider>();
 
             int seed = StableHash(assetPath);
             int variant = Mathf.Abs(seed) % 2;
@@ -91,6 +95,7 @@ namespace Snowpaw.Service
 
             idle = EnsureSource("EngineIdleAudio");
             idle.clip = Resources.Load<AudioClip>(ClipFolder + idleName);
+            EnsureClipLoaded(idle.clip);
             idle.loop = true;
             idle.volume = IdleVolumeParked;
             idle.pitch = IdlePitchParked;
@@ -98,6 +103,7 @@ namespace Snowpaw.Service
 
             drive = EnsureSource("EngineDriveAudio");
             drive.clip = Resources.Load<AudioClip>(ClipFolder + driveName);
+            EnsureClipLoaded(drive.clip);
             drive.loop = true;
             drive.volume = 0f;
             drive.pitch = DrivePitchLow;
@@ -116,6 +122,7 @@ namespace Snowpaw.Service
 
             horn = EnsureSource("HornAudio");
             horn.clip = Resources.Load<AudioClip>(ClipFolder + "horn_car");
+            EnsureClipLoaded(horn.clip);
             horn.loop = false;
             horn.volume = HornVolume;
             horn.pitch = hornVariant == 0 ? 0.94f : 1.06f;
@@ -127,6 +134,11 @@ namespace Snowpaw.Service
 
             // Новая машина — сигнал снова разрешён: флаг принадлежит конкретному водителю.
             silenced = false;
+        }
+
+        private void OnDisable()
+        {
+            CancelInvoke(nameof(HonkSecond));
         }
 
         /// <summary>
@@ -234,8 +246,7 @@ namespace Snowpaw.Service
 
             // Игрок уже у машины — не сигналим, иначе гудок гремит прямо в ухо.
             Transform player = PlayerTransform();
-            bool playerNear = player != null && Vector3.Distance(player.position, transform.position) < NearPlayerDistance;
-            if (playerNear)
+            if (IsPlayerNear(player))
             {
                 honkTicking = false;
                 honkTimer = 0f;
@@ -258,6 +269,43 @@ namespace Snowpaw.Service
             Honk();
         }
 
+        private bool IsPlayerNear(Transform player)
+        {
+            if (player == null)
+            {
+                return false;
+            }
+
+            if (bodyCollider == null)
+            {
+                bodyCollider = GetComponent<Collider>();
+            }
+
+            Bounds carBounds = bodyCollider != null
+                ? bodyCollider.bounds
+                : new Bounds(transform.position, Vector3.zero);
+            return IsWithinNearDistance(player.position, carBounds, NearPlayerDistance, VerticalNearLimit);
+        }
+
+        public static bool IsWithinNearDistance(Vector3 playerPosition, Bounds carBounds, float nearDistance, float verticalLimit)
+        {
+            Vector3 center = carBounds.center;
+            Vector3 size = carBounds.size;
+            float dx = Mathf.Max(Mathf.Abs(playerPosition.x - center.x) - size.x * 0.5f, 0f);
+            float dz = Mathf.Max(Mathf.Abs(playerPosition.z - center.z) - size.z * 0.5f, 0f);
+            float flat = Mathf.Sqrt(dx * dx + dz * dz);
+            float dy = Mathf.Abs(playerPosition.y - center.y);
+            return flat <= nearDistance && dy <= verticalLimit;
+        }
+
+        private static void EnsureClipLoaded(AudioClip clip)
+        {
+            if (clip != null && clip.loadState == AudioDataLoadState.Unloaded)
+            {
+                clip.LoadAudioData();
+            }
+        }
+
         /// <summary>Двойной короткий сигнал — так слышно, что это именно «подойди», а не гудок в потоке.</summary>
         private void Honk()
         {
@@ -266,6 +314,7 @@ namespace Snowpaw.Service
                 return;
             }
 
+            EnsureClipLoaded(horn.clip);
             horn.Stop();
             horn.Play();
             Invoke(nameof(HonkSecond), 0.34f);
@@ -273,33 +322,37 @@ namespace Snowpaw.Service
 
         private void HonkSecond()
         {
-            if (horn != null && horn.clip != null)
+            if (silenced || driver == null || !driver.IsParked || horn == null || horn.clip == null)
             {
-                horn.Play();
+                return;
             }
+
+            horn.Play();
         }
 
         private static Transform PlayerTransform()
         {
-            if (cachedPlayer != null)
+            if (cachedPlayer != null && cachedPlayer.gameObject.activeInHierarchy)
             {
                 return cachedPlayer;
             }
 
+            GameObject tagged = GameObject.FindGameObjectWithTag(PlayerTag);
+            if (tagged != null && tagged.activeInHierarchy)
+            {
+                cachedPlayer = tagged.transform;
+                return cachedPlayer;
+            }
+
             GameObject player = GameObject.Find("PlayerCapsule");
-            if (player != null)
+            if (player != null && player.activeInHierarchy)
             {
                 cachedPlayer = player.transform;
                 return cachedPlayer;
             }
 
             Camera main = Camera.main;
-            if (main != null)
-            {
-                cachedPlayer = main.transform;
-            }
-
-            return cachedPlayer;
+            return main != null ? main.transform : null;
         }
 
         private static int StableHash(string text)

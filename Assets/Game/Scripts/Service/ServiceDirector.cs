@@ -65,6 +65,7 @@ public sealed class ServiceDirector : MonoBehaviour
     private int plannedOrders = 1;
     private DialogueManager dialogue;
     private Coroutine arrivalRoutine;
+    private Coroutine completeDialogueRoutine;
     private TruckArrivalController truckArrival;
 
     private const float MinArrivalDelay = 2.5f;
@@ -128,6 +129,18 @@ public sealed class ServiceDirector : MonoBehaviour
         {
             BindDayManager();
         }
+
+        // Страховка: если заказ ждёт подъезда во дворе, а корутина и машина по какой-то
+        // причине не активны (например, подъезд прервался входом в магазин), перезапускаем.
+        if (CurrentOrder != null &&
+            CurrentStage == OrderStage.Arriving &&
+            arrivalRoutine == null &&
+            truckArrival != null &&
+            !truckArrival.IsActive &&
+            CanCarArrive)
+        {
+            StartArrivalRoutine(CurrentOrder);
+        }
     }
 
     private void OnDestroy()
@@ -181,6 +194,8 @@ public sealed class ServiceDirector : MonoBehaviour
     {
         CurrentState = "morning";
         queue.Clear();
+        StopArrivalRoutine();
+        StopCompleteDialogueRoutine();
         truckArrival?.CancelArrival();
     }
 
@@ -208,16 +223,31 @@ public sealed class ServiceDirector : MonoBehaviour
         }
 
         // Вернулись во двор станции:
+        // Если подъезд был отменён при уходе в помещение — запускаем его заново.
+        if (CurrentStage == OrderStage.Arriving)
+        {
+            if (arrivalRoutine == null && !truckArrival.IsActive)
+            {
+                StartArrivalRoutine(CurrentOrder);
+            }
+            return;
+        }
+
         // Если машина уже приехала (ждёт заправки или товар из магазина) — восстанавливаем её на месте.
         if (CurrentStage == OrderStage.Refueling || CurrentStage == OrderStage.AwaitingItem)
         {
             Transform pump = FindPump(CurrentOrder.pumpIndex);
             if (pump != null && truckArrival.SpawnParked(pump, CurrentOrder.side))
             {
-                // Вернулись из магазина — приветствие снова ждёт подхода игрока.
-                if (CurrentStage == OrderStage.Refueling)
+                // Если посетитель этого заказа ещё не здоровался — взводим ожидание подхода,
+                // иначе глушим гудок, чтобы уже поприветствовавшая машина не сигналила снова.
+                if (CurrentStage == OrderStage.Refueling && greetingShownFor != CurrentOrder.id)
                 {
                     ArmGreeting(CurrentOrder);
+                }
+                else
+                {
+                    truckArrival.SilenceHonk();
                 }
             }
         }
@@ -242,11 +272,8 @@ public sealed class ServiceDirector : MonoBehaviour
             CarriedGood = null;
             ItemDelivered = false;
             greetingShownFor = null;
-            if (arrivalRoutine != null)
-            {
-                StopCoroutine(arrivalRoutine);
-                arrivalRoutine = null;
-            }
+            StopArrivalRoutine();
+            StopCompleteDialogueRoutine();
 
             if (truckArrival != null && truckArrival.IsActive)
             {
@@ -360,6 +387,33 @@ public sealed class ServiceDirector : MonoBehaviour
         return new Order { id = guest.id, displayName = guest.displayName, liters = guest.liters, item = guest.item, isGuest = true, pumpIndex = pump, side = TruckArrivalController.PumpSide.Auto };
     }
 
+    private void StartArrivalRoutine(Order order)
+    {
+        StopArrivalRoutine();
+        if (order != null)
+        {
+            arrivalRoutine = StartCoroutine(WaitForCarArrivalRoutine(order));
+        }
+    }
+
+    private void StopArrivalRoutine()
+    {
+        if (arrivalRoutine != null)
+        {
+            StopCoroutine(arrivalRoutine);
+            arrivalRoutine = null;
+        }
+    }
+
+    private void StopCompleteDialogueRoutine()
+    {
+        if (completeDialogueRoutine != null)
+        {
+            StopCoroutine(completeDialogueRoutine);
+            completeDialogueRoutine = null;
+        }
+    }
+
     private void NextOrder()
     {
         CarriedGood = null;
@@ -369,84 +423,108 @@ public sealed class ServiceDirector : MonoBehaviour
         CurrentOrder = queue.Count > 0 ? queue[0] : null;
         CurrentStage = CurrentOrder != null ? OrderStage.Arriving : OrderStage.None;
 
-        if (arrivalRoutine != null)
-        {
-            StopCoroutine(arrivalRoutine);
-            arrivalRoutine = null;
-        }
+        StopArrivalRoutine();
+        StopCompleteDialogueRoutine();
 
         if (CurrentOrder != null)
         {
             Debug.Log($"[Snowpaw Station] Заказ: {CurrentOrder.displayName} — {CurrentOrder.liters:0} л{(CurrentOrder.item != null ? $", {Goods.DisplayName(CurrentOrder.item)}" : "")}.");
             OrderChanged?.Invoke(CurrentOrder);
 
-            arrivalRoutine = StartCoroutine(WaitForCarArrivalRoutine(CurrentOrder));
+            StartArrivalRoutine(CurrentOrder);
         }
     }
 
     private System.Collections.IEnumerator WaitForCarArrivalRoutine(Order order)
     {
-        // 1. Ждём, пока игрок выйдет во двор станции, экран загрузки скроется и закроются диалоги.
-        while (!CanCarArrive || DialogueManager.IsActive)
+        while (CurrentOrder == order && CurrentStage == OrderStage.Arriving)
         {
-            yield return null;
-        }
+            // 1. Ждём, пока игрок выйдет во двор станции, экран загрузки скроется и закроются диалоги.
+            while (CurrentOrder == order &&
+                   CurrentStage == OrderStage.Arriving &&
+                   (!CanCarArrive || DialogueManager.IsActive))
+            {
+                yield return null;
+            }
 
-        // 2. Случайное время ожидания между машинами во дворе.
-        float targetDelay = Random.Range(MinArrivalDelay, MaxArrivalDelay);
-        float elapsed = 0f;
+            if (CurrentOrder != order || CurrentStage != OrderStage.Arriving)
+            {
+                break;
+            }
 
-        while (elapsed < targetDelay)
-        {
+            // 2. Случайное время ожидания между машинами во дворе.
+            float targetDelay = Random.Range(MinArrivalDelay, MaxArrivalDelay);
+            float elapsed = 0f;
+
+            while (elapsed < targetDelay && CurrentOrder == order && CurrentStage == OrderStage.Arriving)
+            {
+                if (!CanCarArrive || DialogueManager.IsActive)
+                {
+                    // Если игрок ушёл в магазин или открыл диалог во время ожидания — сбрасываем паузу,
+                    // чтобы после возвращения во двор машина не появилась мгновенно.
+                    elapsed = 0f;
+                    yield return null;
+                    continue;
+                }
+
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+
+            if (CurrentOrder != order || CurrentStage != OrderStage.Arriving)
+            {
+                break;
+            }
+
             if (!CanCarArrive || DialogueManager.IsActive)
             {
-                // Если игрок ушёл в магазин или открыл диалог во время ожидания — сбрасываем паузу,
-                // чтобы после возвращения во двор машина не появилась мгновенно.
-                elapsed = 0f;
-                yield return null;
                 continue;
             }
 
-            elapsed += Time.deltaTime;
-            yield return null;
-        }
+            Transform pump = FindPump(order.pumpIndex);
+            if (pump == null)
+            {
+                EnsurePumps(SceneManager.GetActiveScene());
+                pump = FindPump(order.pumpIndex);
+                if (pump == null)
+                {
+                    Debug.LogError($"[Snowpaw Station] Не найдена колонка №{order.pumpIndex + 1} для подъезда машины.");
+                    yield return null;
+                    continue;
+                }
+            }
 
-        if (!CanCarArrive || CurrentOrder != order || CurrentStage != OrderStage.Arriving)
-        {
-            arrivalRoutine = null;
-            yield break;
-        }
+            // 3. Запускаем физический подъезд машины (без задержки внутри контроллера).
+            // Обычный посетитель приезжает на случайной модели из Assets/NpcCars,
+            // сюжетный гость — пока на заглушке: у него будет своя машина.
+            // На площадке могла остаться машина прошлого заказа (игрок ушёл в магазин
+            // посреди смены): без уборки Begin вернёт false, и очередь навсегда
+            // застрянет в Arriving — ровно так и ломался каждый следующий посетитель.
+            if (truckArrival.IsActive)
+            {
+                truckArrival.CancelArrival();
+            }
 
-        Transform pump = FindPump(order.pumpIndex);
-        if (pump == null)
-        {
-            Debug.LogError($"[Snowpaw Station] Не найдена колонка №{order.pumpIndex + 1} для подъезда машины.");
-            arrivalRoutine = null;
-            yield break;
-        }
+            string carModel = NpcCarModels.RandomVisitorPath();
+            // Сторона места берётся из заказа: так все шесть точек под навесом получают машину.
+            if (truckArrival.Begin(carModel, pump, () =>
+            {
+                if (CurrentOrder != order || CurrentStage != OrderStage.Arriving)
+                {
+                    return;
+                }
 
-        // 3. Запускаем физический подъезд машины (без задержки внутри контроллера).
-        // Обычный посетитель приезжает на случайной модели из Assets/NpcCars,
-        // сюжетный гость — пока на заглушке: у него будет своя машина.
-        // На площадке могла остаться машина прошлого заказа (игрок ушёл в магазин
-        // посреди смены): без уборки Begin вернёт false, и очередь навсегда
-        // застрянет в Arriving — ровно так и ломался каждый следующий посетитель.
-        if (truckArrival.IsActive)
-        {
-            truckArrival.CancelArrival();
-        }
+                CurrentStage = OrderStage.Refueling;
+                // Приветствие не выскакивает через весь двор: посетитель заговорит,
+                // когда игрок сам подойдёт к машине.
+                ArmGreeting(order);
+            }, null, order.side))
+            {
+                break;
+            }
 
-        string carModel = NpcCarModels.RandomVisitorPath();
-        // Сторона места берётся из заказа: так все шесть точек под навесом получают машину.
-        if (!truckArrival.Begin(carModel, pump, () =>
-        {
-            CurrentStage = OrderStage.Refueling;
-            // Приветствие не выскакивает через весь двор: посетитель заговорит,
-            // когда игрок сам подойдёт к машине.
-            ArmGreeting(order);
-        }, null, order.side))
-        {
             Debug.LogWarning($"[Snowpaw Station] Не удалось запустить подъезд машины для заказа '{order.displayName}'.");
+            yield return new WaitForSeconds(1f);
         }
 
         arrivalRoutine = null;
@@ -675,11 +753,8 @@ public sealed class ServiceDirector : MonoBehaviour
         }
 
         dialogue?.DiscardForDaySkip();
-        if (arrivalRoutine != null)
-        {
-            StopCoroutine(arrivalRoutine);
-            arrivalRoutine = null;
-        }
+        StopArrivalRoutine();
+        StopCompleteDialogueRoutine();
 
         truckArrival?.CancelArrival();
         CarriedGood = null;
@@ -710,7 +785,8 @@ public sealed class ServiceDirector : MonoBehaviour
         CurrentStage = OrderStage.Departing;
         if (DialogueManager.IsActive)
         {
-            StartCoroutine(WaitForDialogueThenComplete(CurrentOrder));
+            StopCompleteDialogueRoutine();
+            completeDialogueRoutine = StartCoroutine(WaitForDialogueThenComplete(CurrentOrder));
             return;
         }
 
@@ -725,6 +801,8 @@ public sealed class ServiceDirector : MonoBehaviour
             yield return null;
         }
         while (CurrentOrder == order && CurrentStage == OrderStage.Departing && DialogueManager.IsActive);
+
+        completeDialogueRoutine = null;
 
         if (CurrentOrder == order && CurrentStage == OrderStage.Departing)
         {
