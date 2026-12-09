@@ -146,7 +146,8 @@ public sealed class DialogueManager : MonoBehaviour
             revealed += TextSpeed * Time.unscaledDeltaTime;
         }
 
-        if (Time.frameCount == inputBlockedFrame || PauseMenu.IsPaused || AdminPanel.IsOpen)
+        if (Time.frameCount == inputBlockedFrame || PauseMenu.IsPaused || AdminPanel.IsOpen ||
+            MainMenuBook.IsOpenAnywhere)
         {
             return;
         }

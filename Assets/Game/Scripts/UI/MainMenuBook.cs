@@ -107,6 +107,16 @@ public sealed class MainMenuBook : MonoBehaviour
     /// </summary>
     public static bool IsOpenAnywhere { get; private set; }
 
+    /// <summary>
+    /// Домен не перезагружается между запусками Play Mode: без сброса флаг
+    /// остался бы поднятым и глушил E в следующей сессии.
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        IsOpenAnywhere = false;
+    }
+
     private void Awake()
     {
         if (animator == null)

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -95,7 +95,10 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         // Диалог/мини-игра/заправка держат InteractionLock: мир не интерактивен.
-        if (PauseMenu.IsPaused || InteractionLock.IsLocked || SceneLoadingScreen.IsCoveringScreen)
+        // Главное меню замком не пользуется, но там E тоже не должно ничего
+        // открывать — иначе нажатие уводит игрока из комнаты под страницей меню.
+        if (PauseMenu.IsPaused || InteractionLock.IsLocked || SceneLoadingScreen.IsCoveringScreen ||
+            MainMenuBook.IsOpenAnywhere)
         {
             ClearFocus();
             return;
