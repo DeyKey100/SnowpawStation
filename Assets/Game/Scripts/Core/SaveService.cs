@@ -95,12 +95,15 @@ public static class SaveService
         heatRestored = false;
         gameStateRestored = false;
         GameState.ResetRun();
+        FirewoodStorage.Active?.Clear();
         StoryDirector.Instance?.SetWoodShedCount(0);
+        StoryDirector.Instance?.Dialogue?.Abort();
+        SceneLoadingScreen.ClearSavedFacings();
         SaveStore.Delete();
 
         if (StationHeatSystem.Active != null)
         {
-            StationHeatSystem.Active.ResetHeat(75f);
+            StationHeatSystem.Active.ResetHeat(35f);
         }
 
         if (DayLoopManager.Instance != null)

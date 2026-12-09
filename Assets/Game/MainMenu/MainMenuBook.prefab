@@ -52,6 +52,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: MainMenuBook
       objectReference: {fileID: 0}
+    - target: {fileID: 1878796045601772134, guid: 116414e6378f14141982c66322291fb8, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: f324d9dcf28b13244849fbe07216c5c3, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -140,8 +144,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.09430241, y: 0.0114681525, z: 0.0076454305}
-  m_Center: {x: -0.039574243, y: 0.0036389616, z: -0.000000024921269}
+  m_Size: {x: 0.122816585, y: 0.0114681525, z: 0.0076454305}
+  m_Center: {x: -0.061408293, y: 0.00363901, z: 0}
 --- !u!1 &7271872670908154523 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7028605092989926594, guid: 116414e6378f14141982c66322291fb8, type: 3}
