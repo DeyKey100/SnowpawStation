@@ -35782,7 +35782,7 @@ MonoBehaviour:
   gamepadScale: 0.25
   smoothing: 16
   defaultPreset: {fileID: 11400000, guid: 58d281addcfd49d48a440ec39436ca0d, type: 2}
-  horizontalYawLimit: 22.5
+  horizontalYawLimit: 20
   verticalPitchLimit: 5
   recenterMinSpeed: 0.5
   dialogueSensitivity: 0.35
