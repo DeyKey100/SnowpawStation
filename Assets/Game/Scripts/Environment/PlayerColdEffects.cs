@@ -50,7 +50,7 @@ public sealed class PlayerColdEffects : MonoBehaviour
     private void OnGUI()
     {
         if (Event.current.type != EventType.Repaint || effect <= 0f ||
-            SceneLoadingScreen.IsLoading)
+            SceneLoadingScreen.IsLoading || MainMenuBook.IsOpenAnywhere)
         {
             return;
         }
