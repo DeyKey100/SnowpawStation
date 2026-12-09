@@ -15,12 +15,25 @@ public static class InputPriority
     private static int consumedFrame = -1;
 
     /// <summary>Клавишу уже разобрали в этом кадре — остальным нажатие не достаётся.</summary>
-    public static bool IsConsumed => consumedFrame == Time.frameCount;
+    public static bool IsConsumed
+    {
+        get
+        {
+            // В главном меню E не принадлежит миру: иначе дверь комнаты уводила
+            // игрока из-под открытой страницы меню и сессия стартовала не оттуда.
+            if (MainMenuBook.IsOpenAnywhere)
+            {
+                return true;
+            }
+
+            return consumedFrame == Time.frameCount;
+        }
+    }
 
     /// <summary>Забрать нажатие себе. false — в этом кадре его уже забрал кто-то выше по приоритету.</summary>
     public static bool TryConsume()
     {
-        if (consumedFrame == Time.frameCount)
+        if (MainMenuBook.IsOpenAnywhere || consumedFrame == Time.frameCount)
         {
             return false;
         }
