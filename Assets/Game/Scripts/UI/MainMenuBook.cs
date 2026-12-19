@@ -20,7 +20,10 @@ public sealed class MainMenuBook : MonoBehaviour
     // как серая надпись, а не как обычный тёмный текст.
     private static readonly Color Disabled = new Color(0.46f, 0.44f, 0.38f);
 
-    /// <summary>Длина клипов перелистывания (TurnMenuToSettings / TurnSettingsToMenu).</summary>
+    /// <summary>
+    /// Запасная длина переворота, если клипы ещё не закешированы: обычно
+    /// длительность берётся из самих клипов TurnMenuToSettings / TurnSettingsToMenu.
+    /// </summary>
     private const float FlipDuration = 2f;
 
     /// <summary>
@@ -438,6 +441,20 @@ public sealed class MainMenuBook : MonoBehaviour
             return;
         }
 
+        // Конец переворота обрабатывается ДО разбора ввода: ранние return ниже
+        // (клики по пунктам, админ-панель, диалог подтверждения) не должны
+        // отменять фиксацию позы — иначе Animator успевает зайти в Idle,
+        // который сбрасывает страницу и ползунки в позу модели.
+        // Клипы перелистывания не несут событий, поэтому конец переворота
+        // отсчитывается по времени, а не по анимации.
+        if (flipPending && Time.unscaledTime >= flipUntil)
+        {
+            flipPending = false;
+            // Последний кадр клипа фиксируем вручную: переход в Idle при
+            // скорости 0 не тикает, а при скорости 1 сбрасывает страницу.
+            FreezeAt(onSettings ? settingsPose : menuPose);
+        }
+
         if (hasProgress && !SaveStore.Exists)
         {
             hasProgress = false;
@@ -471,6 +488,7 @@ public sealed class MainMenuBook : MonoBehaviour
             return;
         }
 
+        // Клавиатура в главном меню не работает: страницы перелистываются только мышью.
         Vector2 pointer = PointerPosition();
         bool overBook = pointer.x >= 0f && pointer.x <= Screen.width && pointer.y >= 0f && pointer.y <= Screen.height;
 
@@ -503,17 +521,24 @@ public sealed class MainMenuBook : MonoBehaviour
                 dragging = -1;
             }
         }
+    }
 
-        // Клавиатура в главном меню не работает: страницы перелистываются только мышью.
-        // Клипы перелистывания не несут событий, поэтому конец переворота
-        // отсчитывается по времени, а не по анимации.
-        if (flipPending && Time.unscaledTime >= flipUntil)
+    /// <summary>
+    /// Клипы перелистывания вписывают в точки ползунков свои запечённые координаты
+    /// (обе у левого края дорожки), а переход в Idle с Write Defaults и вовсе
+    /// сбрасывает их в позу модели — поэтому точки возвращаются к реальной громкости
+    /// каждый кадр ПОСЛЕ фазы анимации. Пока идёт переворот, точка держится на
+    /// дорожке и вместе с ней едет на перелистываемой странице, поэтому слайдеры
+    /// не «сбрасываются» ни в момент клика по «Назад», ни во время самого переворота.
+    /// </summary>
+    private void LateUpdate()
+    {
+        if (!opened)
         {
-            flipPending = false;
-            // Последний кадр клипа фиксируем вручную: переход в Idle при
-            // скорости 0 не тикает, а при скорости 1 сбрасывает страницу.
-            FreezeAt(onSettings ? settingsPose : menuPose);
+            return;
         }
+
+        SyncSliderVisuals();
     }
 
     // ================= ДЕЙСТВИЯ =================
@@ -698,9 +723,7 @@ public sealed class MainMenuBook : MonoBehaviour
 
         Sound(true);
         onSettings = true;
-        flipPending = true;
-        flipUntil = Time.unscaledTime + FlipDuration;
-        PlayFlip("ToSettingsState");
+        BeginFlip(true);
     }
 
     private void CloseSettings()
@@ -712,9 +735,20 @@ public sealed class MainMenuBook : MonoBehaviour
 
         Sound(true);
         onSettings = false;
+        BeginFlip(false);
+    }
+
+    /// <summary>
+    /// Переворот длится ровно столько, сколько сам клип: фиксация позы в конце
+    /// должна совпадать с последним кадром клипа, иначе Animator успевает зайти
+    /// в Idle и сбросить страницу и ползунки в позу модели.
+    /// </summary>
+    private void BeginFlip(bool toSettings)
+    {
         flipPending = true;
-        flipUntil = Time.unscaledTime + FlipDuration;
-        PlayFlip("ToMenuState");
+        AnimationClip clip = toSettings ? settingsPose : menuPose;
+        flipUntil = Time.unscaledTime + (clip != null && clip.length > 0f ? clip.length : FlipDuration);
+        PlayFlip(toSettings ? "ToSettingsState" : "ToMenuState");
     }
 
     /// <summary>Выход из игры: в редакторе просто останавливает Play Mode.</summary>
@@ -753,20 +787,21 @@ public sealed class MainMenuBook : MonoBehaviour
         animator.enabled = true;
         animator.Play(stateName, 0, 0f);
         animator.Update(0f);
+        // Нулевой кадр клипа уже вписал в точки ползунков запечённые координаты —
+        // возвращаем их к текущей громкости ещё до отрисовки кадра.
+        SyncSliderVisuals();
     }
 
     // Ставит модель в заданную позу и держит её, пока аниматор выключен.
     private void FreezeAt(AnimationClip clip)
     {
-        if (animator == null)
+        if (animator != null)
         {
-            return;
-        }
-
-        animator.enabled = false;
-        if (clip != null)
-        {
-            clip.SampleAnimation(gameObject, clip.length);
+            animator.enabled = false;
+            if (clip != null)
+            {
+                clip.SampleAnimation(gameObject, clip.length);
+            }
         }
 
         // Клип перелистывания вписывает свои координаты точкам ползунков —
