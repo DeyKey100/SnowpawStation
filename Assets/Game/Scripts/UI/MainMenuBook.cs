@@ -516,6 +516,15 @@ public sealed class MainMenuBook : MonoBehaviour
         }
     }
 
+    private void LateUpdate()
+    {
+        if (opened && flipPending)
+        {
+            SyncSliderVisuals();
+        }
+    }
+
+
     // ================= ДЕЙСТВИЯ =================
 
     public void StartGame()
